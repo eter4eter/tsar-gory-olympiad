@@ -108,6 +108,11 @@ def update_contest(conn: sqlite3.Connection, contest_id: str, **fields) -> Conte
     return contest
 
 
+def delete_contest(conn: sqlite3.Connection, contest_id: str) -> None:
+    conn.execute("DELETE FROM contests WHERE id = ?", (contest_id,))
+    conn.commit()
+
+
 def create_task(
     conn: sqlite3.Connection,
     contest_id: str,

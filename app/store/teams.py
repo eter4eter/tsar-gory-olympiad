@@ -86,6 +86,14 @@ def delete_team(conn: sqlite3.Connection, team_id: str) -> None:
     conn.commit()
 
 
+def reorder_teams(conn: sqlite3.Connection, event_id: str, ordered_ids: list[str]) -> None:
+    known = [team.id for team in list_teams(conn, event_id)]
+    order = [team_id for team_id in ordered_ids if team_id in known]
+    order += [team_id for team_id in known if team_id not in order]
+    _renumber(conn, order)
+    conn.commit()
+
+
 def team_by_code(conn: sqlite3.Connection, code: str) -> Team | None:
     return get_team(conn, code)
 

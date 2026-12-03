@@ -2,6 +2,8 @@
 {% block content %}
   {% if event %}
     <h2>{{ event.name }} · {{ event.date }}</h2>
+    <p class="links"><a class="link" href="/master/teams">Команды</a>
+      <a class="link" href="/master/contests">Конкурсы</a></p>
   {% else %}
     <p class="empty">Олимпиада ещё не заведена.</p>
   {% endif %}
