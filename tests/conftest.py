@@ -7,7 +7,7 @@ import pytest
 from app.config import Settings
 from app.db import connect, init_db
 from app.main import create_app
-from app.store.content import create_contest, create_task
+from app.store.content import create_contest, create_task, update_task
 from app.store.events import create_event
 from app.store.play import attempt_for, open_contest, save_draft, start_run
 from app.store.teams import create_team
@@ -161,6 +161,23 @@ def seeded_open(conn, seeded_event):
         now=1000.0,
     )
     return seeded_event | {"run": run}
+
+
+@pytest.fixture
+def seeded_c1_answered(conn, seeded_c1):
+    team = seeded_c1["teams"][0]
+    attempt = attempt_for(conn, seeded_c1["run"].id, seeded_c1["contest"].id, team.id)
+    update_task(conn, attempt["task_id"], answer={"correct": ["a", "b", "c"]})
+    save_draft(
+        conn,
+        seeded_c1["run"],
+        seeded_c1["contest"].id,
+        team.id,
+        attempt["task_id"],
+        {"selected": ["a", "b", "c"]},
+        now=time.time(),
+    )
+    return seeded_c1 | {"team": team, "task_id": attempt["task_id"]}
 
 
 @pytest.fixture

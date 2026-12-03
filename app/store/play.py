@@ -245,3 +245,88 @@ def list_attempts(conn: sqlite3.Connection, run_id: str, contest_id: str) -> lis
         }
         for row in rows
     ]
+
+
+def set_computed(
+    conn: sqlite3.Connection,
+    run_id: str,
+    contest_id: str,
+    team_id: str,
+    value: int,
+    now: float,
+) -> None:
+    conn.execute(
+        "INSERT INTO scores(run_id, contest_id, team_id, computed, override, reason, updated_at)"
+        " VALUES(?, ?, ?, ?, NULL, NULL, ?)"
+        " ON CONFLICT(run_id, contest_id, team_id) DO UPDATE SET"
+        " computed = excluded.computed, updated_at = excluded.updated_at",
+        (run_id, contest_id, team_id, value, now),
+    )
+    conn.commit()
+
+
+def set_override(
+    conn: sqlite3.Connection,
+    run_id: str,
+    contest_id: str,
+    team_id: str,
+    value: int,
+    reason: str,
+    now: float,
+) -> None:
+    conn.execute(
+        "INSERT INTO scores(run_id, contest_id, team_id, computed, override, reason, updated_at)"
+        " VALUES(?, ?, ?, 0, ?, ?, ?)"
+        " ON CONFLICT(run_id, contest_id, team_id) DO UPDATE SET"
+        " override = excluded.override, reason = excluded.reason, updated_at = excluded.updated_at",
+        (run_id, contest_id, team_id, value, reason, now),
+    )
+    conn.commit()
+
+
+def score_for(
+    conn: sqlite3.Connection, run_id: str, contest_id: str, team_id: str
+) -> dict | None:
+    row = conn.execute(
+        "SELECT computed, override, reason FROM scores"
+        " WHERE run_id = ? AND contest_id = ? AND team_id = ?",
+        (run_id, contest_id, team_id),
+    ).fetchone()
+    if row is None:
+        return None
+    return {"computed": row["computed"], "override": row["override"], "reason": row["reason"]}
+
+
+def audit(
+    conn: sqlite3.Connection,
+    run_id: str,
+    actor: str,
+    kind: str,
+    payload: dict,
+    now: float | None = None,
+) -> None:
+    conn.execute(
+        "INSERT INTO audit(run_id, at, actor, kind, payload) VALUES(?, ?, ?, ?, ?)",
+        (
+            run_id,
+            time.time() if now is None else now,
+            actor,
+            kind,
+            json.dumps(payload, ensure_ascii=False),
+        ),
+    )
+    conn.commit()
+
+
+def last_audit(conn: sqlite3.Connection) -> dict | None:
+    row = conn.execute("SELECT * FROM audit ORDER BY id DESC LIMIT 1").fetchone()
+    if row is None:
+        return None
+    return {
+        "id": row["id"],
+        "run_id": row["run_id"],
+        "at": row["at"],
+        "actor": row["actor"],
+        "kind": row["kind"],
+        "payload": json.loads(row["payload"]),
+    }

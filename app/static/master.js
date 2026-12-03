@@ -25,3 +25,11 @@
     }
   };
 })();
+
+document.querySelectorAll('button[data-points]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const form = button.closest('form');
+    const input = form && form.querySelector('input[name="value"]');
+    if (input) input.value = button.dataset.points;
+  });
+});

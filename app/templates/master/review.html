@@ -1,0 +1,38 @@
+{% extends "master/base.html" %}
+{% block content %}
+  <h2>{{ contest.title }} · разбор</h2>
+  <p class="current">{{ contest.kind }}, работа {{ contest.work_seconds or '—' }} с,
+    фаза {{ run.state.phase }}</p>
+
+  <table class="review">
+    <thead>
+      <tr><th>Команда</th><th>Ответ</th><th>Верно</th><th>Балл</th><th>Правка</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.team_name }}</td>
+          <td>{{ row.answer }}</td>
+          <td>{{ row.correct }}</td>
+          <td>
+            {{ row.computed }}
+            {% if row.override is not none %}<strong> → {{ row.override }}</strong>{% endif %}
+            {% if row.reason %}<div class="reason">{{ row.reason }}</div>{% endif %}
+          </td>
+          <td>
+            <form method="post" action="/master/score/{{ contest.id }}/{{ row.team_id }}" class="score-form">
+              <input name="reason" placeholder="причина правки" required>
+              <input name="value" type="number" value="{{ row.override if row.override is not none else row.computed }}">
+              {% for point in allowed %}
+                <button type="button" data-points="{{ point }}">{{ point }}</button>
+              {% endfor %}
+              <button type="submit">Поставить</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p><a class="link" href="/master">← назад к пульту</a></p>
+{% endblock %}

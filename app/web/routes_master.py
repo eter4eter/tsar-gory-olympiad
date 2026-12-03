@@ -3,22 +3,28 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
+from app.domain.scoring import MANUAL_RUBRICS
 from app.domain.timer import remaining
-from app.store.content import get_contest, list_contests
+from app.store.content import get_contest, get_task, list_contests
 from app.store.events import list_events
 from app.store.play import (
+    audit,
     close_contest,
     extend,
     find_run,
+    list_attempts,
     open_contest,
     pause,
     resume,
+    score_for,
+    set_override,
     start_run,
     team_deadline,
 )
-from app.store.teams import list_teams
+from app.store.teams import get_team, list_teams
 from app.web.broadcast import broadcast
 from app.web.deps import Conn
+from app.web.grading import compute_scores
 from app.web.templating import templates
 
 router = APIRouter()
@@ -80,6 +86,8 @@ async def open_route(request: Request, contest_id: str, conn: Conn):
 async def close_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
     run = close_contest(conn, _run(conn, contest.event_id), now=time.time())
+    if contest.kind in ("multi_choice3", "single_choice"):
+        compute_scores(conn, run, contest)
     broadcast(request.app, conn, run)
     return _back()
 
@@ -115,3 +123,87 @@ async def extend_route(request: Request, contest_id: str, conn: Conn):
 @router.get("/master/events")
 async def master_events(request: Request):
     return StreamingResponse(request.app.state.hub.stream("master"), media_type="text/event-stream")
+
+
+def _answer_text(answer: dict | None) -> str:
+    if not answer:
+        return "—"
+    if "selected" in answer:
+        selected = answer["selected"]
+        if isinstance(selected, list):
+            return ", ".join(selected) or "—"
+        return str(selected or "—")
+    return str(answer.get("text") or "—")
+
+
+def _correct_text(contest, task) -> str:
+    if task is None:
+        return "—"
+    if contest.kind == "multi_choice3":
+        return ", ".join(task.answer.get("correct") or []) or "—"
+    if contest.kind == "single_choice":
+        return str(task.answer.get("correct") or "—")
+    if contest.kind == "free_text":
+        return str(task.answer.get("reference") or "—")
+    return "—"
+
+
+@router.get("/master/contest/{contest_id}/review")
+async def review(request: Request, contest_id: str, conn: Conn):
+    contest = _contest(conn, contest_id)
+    run = _run(conn, contest.event_id)
+    names = {team.id: team.name for team in list_teams(conn, contest.event_id)}
+    rows = []
+    for attempt in list_attempts(conn, run.id, contest.id):
+        task = get_task(conn, attempt["task_id"])
+        score = score_for(conn, run.id, contest.id, attempt["team_id"]) or {
+            "computed": 0,
+            "override": None,
+            "reason": None,
+        }
+        rows.append(
+            {
+                "team_id": attempt["team_id"],
+                "team_name": names.get(attempt["team_id"], attempt["team_id"]),
+                "answer": _answer_text(attempt["answer"]),
+                "correct": _correct_text(contest, task),
+                "computed": score["computed"],
+                "override": score["override"],
+                "reason": score["reason"],
+            }
+        )
+    allowed = contest.rubric.get("allowed") or MANUAL_RUBRICS.get(contest.kind, [])
+    context = {
+        "request": request,
+        "contest": contest,
+        "run": run,
+        "rows": rows,
+        "allowed": allowed,
+    }
+    return templates.TemplateResponse(request, "master/review.html", context)
+
+
+@router.post("/master/score/{contest_id}/{team_id}")
+async def put_score(request: Request, contest_id: str, team_id: str, conn: Conn):
+    contest = _contest(conn, contest_id)
+    run = _run(conn, contest.event_id)
+    if get_team(conn, team_id) is None:
+        raise HTTPException(status_code=404, detail="команда не найдена")
+    form = await request.form()
+    reason = str(form.get("reason") or "").strip()
+    if not reason:
+        raise HTTPException(status_code=400, detail="нужна причина правки")
+    try:
+        value = int(form.get("value") or 0)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="оценка — целое число") from None
+    set_override(conn, run.id, contest.id, team_id, value, reason, time.time())
+    audit(
+        conn,
+        run.id,
+        "master",
+        "score_override",
+        {"contest_id": contest.id, "team_id": team_id, "value": value, "reason": reason},
+    )
+    broadcast(request.app, conn, run)
+    return RedirectResponse(f"/master/contest/{contest.id}/review", status_code=303)
