@@ -181,6 +181,26 @@ def seeded_c1_answered(conn, seeded_c1):
 
 
 @pytest.fixture
+def run_with_slides(conn, event, teams):
+    images = [f"/media/slide-{index}.png" for index in range(1, 6)]
+    contest = create_contest(
+        conn,
+        event.id,
+        1,
+        1,
+        "multi_choice3",
+        "Слайды",
+        120,
+        420,
+        payload={"slides": {"images": images, "seconds": 8}},
+    )
+    create_task(conn, contest.id, 1, payload={}, answer={})
+    run = start_run(conn, event.id)
+    open_contest(conn, run, contest, [team.id for team in teams], now=1000.0)
+    return run
+
+
+@pytest.fixture
 def app(settings: Settings):
     return create_app(settings)
 

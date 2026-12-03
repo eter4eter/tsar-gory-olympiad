@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Экран · олимпиада</title>
+  <link rel="stylesheet" href="/static/screen.css">
+</head>
+<body class="screen" data-phase="{{ state.phase or 'idle' }}">
+  <main class="stage">
+    <div class="brand">{{ event.name if event else "Олимпиада" }}</div>
+    <h1 class="scene-title" data-role="title">
+      {{ state.contest.title if state.contest else "ЦАРЬ ГОРЫ" }}
+    </h1>
+    <img class="slide" data-role="slide" alt="" hidden>
+    <div class="scene-message" data-role="message"></div>
+    <div class="timer" data-role="timer"></div>
+    <table class="board" data-role="board">
+      <tbody>
+        {% for team in state.teams %}
+          <tr><td>{{ loop.index }}</td><td>{{ team.name }}</td><td>{{ team.total }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+  <script src="/static/screen.js"></script>
+</body>
+</html>
