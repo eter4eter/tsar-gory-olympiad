@@ -302,6 +302,41 @@ def seeded_video(conn, event, teams, contest_video):
 
 
 @pytest.fixture
+def seeded_full(conn, event):
+    teams = [create_team(conn, event.id, f"Команда {index}") for index in range(1, 9)]
+    kinds = ("multi_choice3", "free_text", "single_choice", "quiz_board", "video_question")
+    contests = []
+    for index, kind in enumerate(kinds, start=1):
+        contest = create_contest(conn, event.id, 1, index, kind, f"Конкурс {index}", 60, 420)
+        if kind == "multi_choice3":
+            payload, answer = {"statements": []}, {"correct": []}
+        elif kind == "single_choice":
+            payload, answer = {"options": []}, {"correct": "a"}
+        elif kind == "free_text":
+            payload, answer = {"prompt": "?"}, {"reference": "ответ"}
+        elif kind == "quiz_board":
+            payload = {"category": "А", "value": 10, "question": "?", "answer_text": "!"}
+            answer = {}
+        else:
+            payload, answer = {"video": "/media/v.mp4", "question": "?"}, {"reference": "!"}
+        create_task(conn, contest.id, 1, payload=payload, answer=answer)
+        contests.append(contest)
+    run = start_run(conn, event.id)
+    leader = teams[4]
+    for contest in contests:
+        set_computed(conn, run.id, contest.id, leader.id, 10, now=1000.0)
+    run.state["phase"] = "final"
+    save_run(conn, run)
+    return {
+        "run": run,
+        "event": event,
+        "teams": teams,
+        "contests": contests,
+        "leader": leader,
+    }
+
+
+@pytest.fixture
 def app(settings: Settings):
     return create_app(settings)
 

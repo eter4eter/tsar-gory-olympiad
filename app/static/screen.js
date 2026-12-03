@@ -171,6 +171,10 @@
       renderTimer();
     }
     if (state.teams) renderBoard(state.teams);
+    if (state.board && state.board.winner && title) {
+      const winner = (state.teams || []).find((team) => team.id === state.board.winner);
+      if (winner) title.textContent = winner.name + ' — победитель';
+    }
     renderQuiz(state.board, state);
     renderVideo(state.board);
     renderVoice(state.voice);

@@ -26,6 +26,7 @@ from app.store.play import (
     close_contest,
     extend,
     find_run,
+    is_frozen,
     list_attempts,
     open_contest,
     pause,
@@ -130,11 +131,12 @@ async def open_route(request: Request, contest_id: str, conn: Conn):
 async def close_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
     run = close_contest(conn, _run(conn, contest.event_id), now=time.time())
-    if contest.kind in ("multi_choice3", "single_choice"):
-        compute_scores(conn, run, contest)
-    if contest.kind == "quiz_board" and not run.state.get("quiz_converted"):
-        convert_quiz_scores(conn, run, contest)
-        save_run(conn, run)
+    if not is_frozen(conn, run.id, contest.id):
+        if contest.kind in ("multi_choice3", "single_choice"):
+            compute_scores(conn, run, contest)
+        if contest.kind == "quiz_board" and not run.state.get("quiz_converted"):
+            convert_quiz_scores(conn, run, contest)
+            save_run(conn, run)
     broadcast(request.app, conn, run)
     return _back()
 

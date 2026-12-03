@@ -61,6 +61,7 @@ def convert_quiz_scores(
     }
     table = (contest.rubric or {}).get("places") or DEFAULT_PLACE_POINTS
     converted = quiz_points(raw, table)
+    run.state["quiz_raw"] = raw
     for team_id, points in converted.items():
         set_computed(conn, run.id, contest.id, team_id, points, moment)
     run.state["quiz_converted"] = True

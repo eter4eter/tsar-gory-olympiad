@@ -3,7 +3,9 @@
   {% if event %}
     <h2>{{ event.name }} · {{ event.date }}</h2>
     <p class="links"><a class="link" href="/master/teams">Команды</a>
-      <a class="link" href="/master/contests">Конкурсы</a></p>
+      <a class="link" href="/master/contests">Конкурсы</a>
+      <a class="link" href="/master/results.csv">Выгрузить CSV</a>
+      <form method="post" action="/master/final" class="inline"><button>Завершить олимпиаду</button></form></p>
   {% else %}
     <p class="empty">Олимпиада ещё не заведена.</p>
   {% endif %}
@@ -30,6 +32,8 @@
             <form method="post" action="/master/contest/{{ contest.id }}/pause"><button>Пауза</button></form>
             <form method="post" action="/master/contest/{{ contest.id }}/resume"><button>Продолжить</button></form>
             <a class="link" href="/master/contest/{{ contest.id }}/review">Разбор</a>
+            <form method="post" action="/master/contest/{{ contest.id }}/confirm"><button>Зафиксировать</button></form>
+            <form method="post" action="/master/contest/{{ contest.id }}/recalc"><button>Пересчитать</button></form>
           </td>
         </tr>
       {% endfor %}

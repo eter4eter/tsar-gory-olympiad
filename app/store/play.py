@@ -247,6 +247,28 @@ def list_attempts(conn: sqlite3.Connection, run_id: str, contest_id: str) -> lis
     ]
 
 
+def is_frozen(conn: sqlite3.Connection, run_id: str, contest_id: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM frozen WHERE run_id = ? AND contest_id = ?", (run_id, contest_id)
+    ).fetchone()
+    return row is not None
+
+
+def freeze(conn: sqlite3.Connection, run_id: str, contest_id: str, now: float) -> None:
+    conn.execute(
+        "INSERT OR REPLACE INTO frozen(run_id, contest_id, frozen_at) VALUES(?, ?, ?)",
+        (run_id, contest_id, now),
+    )
+    conn.commit()
+
+
+def unfreeze(conn: sqlite3.Connection, run_id: str, contest_id: str) -> None:
+    conn.execute(
+        "DELETE FROM frozen WHERE run_id = ? AND contest_id = ?", (run_id, contest_id)
+    )
+    conn.commit()
+
+
 def set_computed(
     conn: sqlite3.Connection,
     run_id: str,

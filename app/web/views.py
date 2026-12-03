@@ -2,6 +2,7 @@ import sqlite3
 import time
 
 from app.domain.run import Run
+from app.domain.standings import standings
 from app.domain.timer import remaining
 from app.store.content import get_contest, get_task, list_tasks
 from app.store.play import attempt_for, team_deadline
@@ -144,6 +145,19 @@ def snapshot(
         "voice": state.get("voice"),
         "board": _board(conn, run, contest, role),
     }
+    if payload["phase"] == "final":
+        names = {team["id"]: team["name"] for team in payload["teams"]}
+        ordered = standings([team["id"] for team in payload["teams"]], team_totals)
+        payload["board"]["standings"] = [
+            {
+                "team_id": standing.team_id,
+                "name": names.get(standing.team_id),
+                "place": standing.place,
+                "total": standing.total,
+            }
+            for standing in ordered
+        ]
+        payload["board"]["winner"] = ordered[0].team_id if ordered else None
 
     if role == "team" and team_id:
         deadline = team_deadline(run, team_id)
