@@ -6,6 +6,7 @@ import pytest
 from app.config import Settings
 from app.db import connect, init_db
 from app.main import create_app
+from app.store.events import create_event
 
 
 @pytest.fixture
@@ -24,6 +25,11 @@ def conn(settings: Settings):
     connection = connect(settings.db_path)
     yield connection
     connection.close()
+
+
+@pytest.fixture
+def event(conn):
+    return create_event(conn, "Олимпиада 2026", "2026-12-20")
 
 
 @pytest.fixture
