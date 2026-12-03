@@ -1,0 +1,18 @@
+{% extends "team/base.html" %}
+{% block content %}
+  <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
+  <h1 class="contest-title">{{ contest.title }}</h1>
+  {% if task and task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
+  <div class="task-images">
+    {% for image in (task.payload.images if task else []) %}
+      <img class="task-image" src="{{ image }}" alt="">
+    {% endfor %}
+  </div>
+  <textarea id="answer-text" class="answer-text" rows="4" placeholder="Ответ"
+            {% if submitted %}disabled{% endif %}>{{ text }}</textarea>
+  {% if submitted %}
+    <p class="done">Ответ принят</p>
+  {% else %}
+    <button id="finish" class="finish">Завершить досрочно</button>
+  {% endif %}
+{% endblock %}

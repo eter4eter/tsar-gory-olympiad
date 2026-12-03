@@ -15,6 +15,13 @@
     setInterval(render, 250);
   }
 
+  const post = (body) =>
+    fetch(location.pathname + '/answer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
   const boxes = Array.from(document.querySelectorAll('input[name="statement"]'));
   const counter = document.getElementById('counter');
   let pending = null;
@@ -28,14 +35,26 @@
       const selected = boxes.filter((item) => item.checked).map((item) => item.value);
       if (counter) counter.textContent = 'выбрано ' + selected.length + ' из 3';
       clearTimeout(pending);
-      pending = setTimeout(() => {
-        fetch(location.pathname + '/answer', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ selected: selected })
-        });
-      }, 300);
+      pending = setTimeout(() => post({ selected: selected }), 300);
     });
+  });
+
+  const textArea = document.getElementById('answer-text');
+  if (textArea) {
+    let saveTimer = null;
+    const save = () => post({ text: textArea.value });
+    textArea.addEventListener('input', () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 1500);
+    });
+    textArea.addEventListener('blur', () => {
+      clearTimeout(saveTimer);
+      save();
+    });
+  }
+
+  Array.from(document.querySelectorAll('input[name="option"]')).forEach((radio) => {
+    radio.addEventListener('change', () => post({ selected: radio.value }));
   });
 
   const finish = document.getElementById('finish');

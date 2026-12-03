@@ -81,6 +81,65 @@ def seeded_c1(conn, event, teams, contest_c1):
 
 
 @pytest.fixture
+def contest_c2(conn, event):
+    contest = create_contest(conn, event.id, 1, 2, "free_text", "Где логика?", 120, 420)
+    create_task(
+        conn,
+        contest.id,
+        1,
+        payload={"images": [], "prompt": "Что это?"},
+        answer={"reference": "кетоацидоз"},
+    )
+    return contest
+
+
+@pytest.fixture
+def seeded_c2(conn, event, teams, contest_c2):
+    run = start_run(conn, event.id)
+    open_contest(conn, run, contest_c2, [t.id for t in teams], now=time.time())
+    return {"run": run, "contest": contest_c2, "teams": teams, "event": event}
+
+
+@pytest.fixture
+def seeded_c2_expired(conn, event, teams, contest_c2):
+    run = start_run(conn, event.id)
+    past = time.time() - 600
+    open_contest(conn, run, contest_c2, [t.id for t in teams], now=past)
+    team = teams[0]
+    assignment = attempt_for(conn, run.id, contest_c2.id, team.id)
+    save_draft(
+        conn,
+        run,
+        contest_c2.id,
+        team.id,
+        assignment["task_id"],
+        {"text": "кетоацидоз"},
+        now=past + 10,
+    )
+    return {"run": run, "contest": contest_c2, "teams": teams, "event": event}
+
+
+@pytest.fixture
+def contest_c3(conn, event):
+    contest = create_contest(conn, event.id, 1, 3, "single_choice", "Пятый лишний", 60, 300)
+    create_task(
+        conn,
+        contest.id,
+        1,
+        payload={"items": [{"id": "i1", "text": "A"}, {"id": "i3", "text": "C"}]},
+        answer={"correct": "i3"},
+    )
+    return contest
+
+
+@pytest.fixture
+def seeded_c3(conn, event, teams, contest_c3):
+    run = start_run(conn, event.id)
+    open_contest(conn, run, contest_c3, [t.id for t in teams], now=time.time())
+    return {"run": run, "contest": contest_c3, "teams": teams, "event": event}
+
+
+@pytest.fixture
 def app(settings: Settings):
     return create_app(settings)
 

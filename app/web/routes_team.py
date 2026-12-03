@@ -57,6 +57,7 @@ def _page(request: Request, conn, team):
         "contest": contest,
         "task": task,
         "selected": (attempt["answer"] or {}).get("selected") or [],
+        "text": (attempt["answer"] or {}).get("text") or "",
         "submitted": attempt["submitted"] if attempt else False,
         "deadline": deadline,
         "server_now": time.time(),
@@ -64,6 +65,10 @@ def _page(request: Request, conn, team):
     }
     if contest.kind == "multi_choice3":
         return templates.TemplateResponse(request, "team/task_multi.html", context)
+    if contest.kind == "free_text":
+        return templates.TemplateResponse(request, "team/task_text.html", context)
+    if contest.kind == "single_choice":
+        return templates.TemplateResponse(request, "team/task_single.html", context)
     return templates.TemplateResponse(
         request, "team/wait.html", context | {"message": "Скоро здесь появится задание"}
     )

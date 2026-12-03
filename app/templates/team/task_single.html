@@ -1,0 +1,21 @@
+{% extends "team/base.html" %}
+{% block content %}
+  <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
+  <h1 class="contest-title">{{ contest.title }}</h1>
+  {% if task and task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
+  <div class="options">
+    {% for item in (task.payload.items if task else []) %}
+      <label class="option">
+        <input type="radio" name="option" value="{{ item.id }}"
+               {% if item.id == selected %}checked{% endif %}
+               {% if submitted %}disabled{% endif %}>
+        <span>{{ item.text }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  {% if submitted %}
+    <p class="done">Ответ принят</p>
+  {% else %}
+    <button id="finish" class="finish">Завершить досрочно</button>
+  {% endif %}
+{% endblock %}

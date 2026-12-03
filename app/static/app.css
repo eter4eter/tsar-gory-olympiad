@@ -72,3 +72,32 @@ body {
 }
 
 .done { color: var(--accent); font-size: 1.2rem; }
+
+.answer-text {
+  width: 100%;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.options { display: grid; gap: .6rem; margin: 1.5rem 0; }
+
+.option {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  padding: .75rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.task-images { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+.task-image { max-width: 22rem; max-height: 20rem; border-radius: 8px; }
