@@ -1,0 +1,25 @@
+from app.store.play import find_run, load_run, team_deadline
+from app.web.views import snapshot
+
+
+async def test_open_starts_work_and_close_stops(master_client, conn, seeded_event):
+    contest = seeded_event["c1"]
+    r = await master_client.post(f"/master/contest/{contest.id}/open", follow_redirects=False)
+    assert r.status_code == 303
+    run = find_run(conn, seeded_event["event"].id)
+    snap = snapshot(conn, run, "screen")
+    assert snap["phase"] == "work" and 118 <= snap["work_remaining"] <= 120
+    await master_client.post(f"/master/contest/{contest.id}/close", follow_redirects=False)
+    again = snapshot(conn, load_run(conn, run.id), "screen")
+    assert again["phase"] == "collect"
+
+
+async def test_extend_one_team(master_client, conn, seeded_open):
+    contest = seeded_open["c1"]
+    team = seeded_open["teams"][0]
+    await master_client.post(
+        f"/master/contest/{contest.id}/extend",
+        data={"seconds": "60", "team_id": team.id},
+        follow_redirects=False,
+    )
+    assert team_deadline(load_run(conn, seeded_open["run"].id), team.id) == 1180.0

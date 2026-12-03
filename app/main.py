@@ -8,6 +8,7 @@ from app.db import init_db
 from app.web.auth import MasterAuthMiddleware
 from app.web.auth import router as auth_router
 from app.web.hub import Hub
+from app.web.routes_master import router as master_router
 from app.web.routes_team import router as team_router
 
 STATIC_DIR = Path(__file__).with_name("static")
@@ -24,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     app.include_router(auth_router)
     app.include_router(team_router)
+    app.include_router(master_router)
 
     @app.get("/api/health")
     async def health() -> dict[str, bool]:

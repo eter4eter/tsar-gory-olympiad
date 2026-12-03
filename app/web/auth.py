@@ -1,16 +1,12 @@
 import hashlib
 import hmac
-from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
+from fastapi.responses import RedirectResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.config import Settings
-
-TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
-templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+from app.web.templating import templates
 
 COOKIE_NAME = "olympiad_master"
 
@@ -49,8 +45,3 @@ async def login(request: Request):
     response = RedirectResponse("/master", status_code=303)
     response.set_cookie(COOKIE_NAME, master_cookie(settings), httponly=True, samesite="lax")
     return response
-
-
-@router.get("/master")
-async def console(request: Request):
-    return HTMLResponse("<h1>Пульт</h1>")

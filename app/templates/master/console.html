@@ -1,0 +1,49 @@
+{% extends "master/base.html" %}
+{% block content %}
+  {% if event %}
+    <h2>{{ event.name }} · {{ event.date }}</h2>
+  {% else %}
+    <p class="empty">Олимпиада ещё не заведена.</p>
+  {% endif %}
+
+  {% if run %}
+    <p class="current">Текущий конкурс: <strong>{{ run.state.contest_id }}</strong>, фаза {{ run.state.phase }},
+      работа {{ work_remaining }} с, конкурс {{ contest_remaining }} с</p>
+  {% endif %}
+
+  <table class="contests">
+    <thead>
+      <tr><th>#</th><th>Конкурс</th><th>Работа</th><th>Конкурс</th><th>Действия</th></tr>
+    </thead>
+    <tbody>
+      {% for contest in contests %}
+        <tr>
+          <td>{{ contest.round_no }}.{{ contest.order_no }}</td>
+          <td>{{ contest.title }}</td>
+          <td>{{ contest.work_seconds or '—' }} с</td>
+          <td>{{ contest.contest_seconds or '—' }} с</td>
+          <td class="actions">
+            <form method="post" action="/master/contest/{{ contest.id }}/open"><button>Открыть</button></form>
+            <form method="post" action="/master/contest/{{ contest.id }}/close"><button>Закрыть</button></form>
+            <form method="post" action="/master/contest/{{ contest.id }}/pause"><button>Пауза</button></form>
+            <form method="post" action="/master/contest/{{ contest.id }}/resume"><button>Продолжить</button></form>
+            <a class="link" href="/master/contest/{{ contest.id }}/review">Разбор</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if run and teams %}
+    <h3>Продлить время команде</h3>
+    <div class="extend">
+      {% for team in teams %}
+        <form method="post" action="/master/contest/{{ run.state.contest_id }}/extend">
+          <input type="hidden" name="team_id" value="{{ team.id }}">
+          <input type="hidden" name="seconds" value="60">
+          <button>+60 с · {{ team.name }}</button>
+        </form>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

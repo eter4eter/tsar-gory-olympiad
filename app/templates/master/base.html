@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пульт · олимпиада</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/master.css">
+</head>
+<body class="master" data-phase="{{ run.state.phase if run else 'idle' }}">
+  <header class="master-head">
+    <a class="brand" href="/master">Пульт</a>
+    <span class="phase" data-role="phase">{{ run.state.phase if run else 'не начато' }}</span>
+    <span class="master-timer" data-role="timer"></span>
+  </header>
+  <main class="master-main">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="/static/master.js"></script>
+</body>
+</html>

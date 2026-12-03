@@ -140,6 +140,30 @@ def seeded_c3(conn, event, teams, contest_c3):
 
 
 @pytest.fixture
+def seeded_event(event, teams, contest_c1, contest_c2, contest_c3):
+    return {
+        "event": event,
+        "teams": teams,
+        "c1": contest_c1,
+        "c2": contest_c2,
+        "c3": contest_c3,
+    }
+
+
+@pytest.fixture
+def seeded_open(conn, seeded_event):
+    run = start_run(conn, seeded_event["event"].id)
+    open_contest(
+        conn,
+        run,
+        seeded_event["c1"],
+        [team.id for team in seeded_event["teams"]],
+        now=1000.0,
+    )
+    return seeded_event | {"run": run}
+
+
+@pytest.fixture
 def app(settings: Settings):
     return create_app(settings)
 
