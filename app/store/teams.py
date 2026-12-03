@@ -95,3 +95,10 @@ def team_by_ip(conn: sqlite3.Connection, event_id: str, ip: str) -> Team | None:
         "SELECT * FROM teams WHERE event_id = ? AND machine_ip = ?", (event_id, ip)
     ).fetchone()
     return _row_to_team(row) if row else None
+
+
+def team_by_machine_ip(conn: sqlite3.Connection, ip: str) -> Team | None:
+    row = conn.execute(
+        "SELECT * FROM teams WHERE machine_ip = ? ORDER BY rowid LIMIT 1", (ip,)
+    ).fetchone()
+    return _row_to_team(row) if row else None

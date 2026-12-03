@@ -1,0 +1,74 @@
+:root {
+  color-scheme: dark;
+  --bg: #12141a;
+  --panel: #1c1f28;
+  --line: #333846;
+  --text: #e9e9ef;
+  --muted: #9aa0ad;
+  --accent: #e4b04a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.team-head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.dot { width: .9rem; height: .9rem; border-radius: 50%; }
+
+.team-name { font-weight: 600; letter-spacing: .04em; }
+
+.team-score { margin-left: auto; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+
+.team-main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+.center { display: grid; place-items: center; min-height: 50vh; font-size: 1.6rem; color: var(--muted); }
+
+.timer { font-size: 3.5rem; font-variant-numeric: tabular-nums; text-align: center; letter-spacing: .08em; }
+.timer.over { color: #d96a6a; }
+
+.contest-title { font-size: 2rem; margin: 1rem 0; }
+
+.note { color: var(--muted); max-width: 48rem; line-height: 1.5; }
+
+.portrait { max-width: 18rem; border-radius: 8px; float: right; margin: 0 0 1rem 1.5rem; }
+
+.statements { display: grid; gap: .6rem; margin: 1.5rem 0; clear: both; }
+
+.statement {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  padding: .75rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.statement input { margin-top: .25rem; }
+
+.counter { color: var(--muted); }
+
+.finish {
+  font-size: 1.1rem;
+  padding: .8rem 1.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #12141a;
+  cursor: pointer;
+}
+
+.done { color: var(--accent); font-size: 1.2rem; }

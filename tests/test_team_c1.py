@@ -1,0 +1,31 @@
+import httpx
+
+from app.store.play import attempt_for
+from app.store.teams import update_team
+
+
+async def test_c1_flow(client, seeded_c1, conn):
+    team = seeded_c1["teams"][0]
+    page = await client.get(f"/team/{team.id}")
+    assert page.status_code == 200 and "Исправленному верить" in page.text
+    r = await client.post(f"/team/{team.id}/answer", json={"selected": ["a", "b", "c"]})
+    assert r.status_code == 200
+    r = await client.post(f"/team/{team.id}/finish")
+    assert r.status_code == 200
+    saved = attempt_for(conn, seeded_c1["run"].id, seeded_c1["contest"].id, team.id)
+    assert saved["submitted"] is True
+
+
+async def test_c1_rejects_four_selected(client, seeded_c1):
+    team = seeded_c1["teams"][0]
+    r = await client.post(f"/team/{team.id}/answer", json={"selected": ["a", "b", "c", "d"]})
+    assert r.status_code == 400
+
+
+async def test_bare_team_url_resolves_by_ip(app, conn, seeded_c1):
+    team = seeded_c1["teams"][0]
+    update_team(conn, team.id, machine_ip="10.0.0.11")
+    transport = httpx.ASGITransport(app=app, client=("10.0.0.11", 5000))
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as ip_client:
+        page = await ip_client.get("/team")
+    assert page.status_code == 200 and team.name in page.text

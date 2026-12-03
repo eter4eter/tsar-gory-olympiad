@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 
 import httpx
@@ -70,6 +71,13 @@ def two_attempts(conn, run, teams, contest_c1):
             now=1010.0,
         )
     return run
+
+
+@pytest.fixture
+def seeded_c1(conn, event, teams, contest_c1):
+    run = start_run(conn, event.id)
+    open_contest(conn, run, contest_c1, [t.id for t in teams], now=time.time())
+    return {"run": run, "contest": contest_c1, "teams": teams, "event": event}
 
 
 @pytest.fixture

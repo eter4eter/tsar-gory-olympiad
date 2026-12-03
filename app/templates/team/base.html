@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ team.name }} · олимпиада</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="team">
+  <header class="team-head">
+    <span class="dot" style="background: {{ team.color }}"></span>
+    <span class="team-name">{{ team.name }}</span>
+    <span class="team-score">{{ total }}</span>
+  </header>
+  <main class="team-main">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="/static/team.js"></script>
+</body>
+</html>
