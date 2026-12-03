@@ -1,0 +1,19 @@
+  <div class="video-panel">
+    <p class="current">
+      Видео {{ video.index + 1 }} из {{ video.count }}
+      {% if video_team %} · {{ video_team }}{% endif %}
+    </p>
+    {% if video_task %}
+      <p>{{ video_task.payload.question }}</p>
+      <video class="video-preview" src="{{ video_task.payload.video }}" controls></video>
+    {% endif %}
+    <form method="post" action="/master/video/next">
+      <button>Следующее видео</button>
+    </form>
+    <form method="post" action="/master/video/open_answers">
+      <button>Открыть ответы на 3 минуты</button>
+    </form>
+    <form method="post" action="/master/video/reveal">
+      <button>Показать верные ответы</button>
+    </form>
+  </div>

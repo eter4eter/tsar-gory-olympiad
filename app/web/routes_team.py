@@ -88,6 +88,13 @@ def _page(request: Request, conn, team):
             "quiz_task": current,
         }
         return templates.TemplateResponse(request, "team/quiz.html", context)
+    if contest.kind == "video_question":
+        video = run.state.get("video") or {}
+        context |= {
+            "video": video,
+            "answers_open": video.get("answers_deadline") is not None,
+        }
+        return templates.TemplateResponse(request, "team/video_answer.html", context)
     if contest.kind == "free_text":
         return templates.TemplateResponse(request, "team/task_text.html", context)
     if contest.kind == "single_choice":
@@ -148,7 +155,7 @@ async def team_answer(
         answer = {"selected": selected}
     elif contest.kind == "single_choice":
         answer = {"selected": payload.get("selected")}
-    elif contest.kind == "free_text":
+    elif contest.kind in ("free_text", "video_question"):
         answer = {"text": str(payload.get("text") or "")}
     else:
         raise HTTPException(status_code=400, detail="конкурс не принимает ответы")

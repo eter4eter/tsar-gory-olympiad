@@ -138,3 +138,36 @@ html, body { height: 100%; margin: 0; }
 
 [data-scene="quiz"] .timer,
 [data-scene="quiz"] .slide { display: none; }
+
+/* конкурс 5: видео и общие ответы */
+.video-screen { display: none; }
+
+[data-scene="video"] .video-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+[data-scene="video"] .video-screen video {
+  max-width: 78vw;
+  max-height: 62vh;
+  border-radius: 12px;
+  background: #000;
+}
+
+[data-scene="video"] .video-question {
+  font-size: 2rem;
+  max-width: 80vw;
+}
+
+[data-scene="video"] .video-answers {
+  display: grid;
+  gap: .4rem;
+  font-size: 1.5rem;
+  color: #e4b04a;
+}
+
+[data-scene="video"] .timer,
+[data-scene="video"] .slide,
+[data-scene="video"] .quiz-board { display: none; }

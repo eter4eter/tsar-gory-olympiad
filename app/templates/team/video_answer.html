@@ -1,0 +1,20 @@
+{% extends "team/base.html" %}
+{% block content %}
+  <h1 class="contest-title">Видео-вопрос</h1>
+  {% if not answers_open %}
+    <div class="center">Смотрим видео соперников — ответы откроются одновременно</div>
+  {% else %}
+    <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
+    {% if task %}
+      <div class="quiz-question">
+        <div class="quiz-question-head">{{ task.payload.question }}</div>
+      </div>
+    {% endif %}
+    <textarea id="answer-text" class="answer-text" placeholder="Ответ">{{ text }}</textarea>
+    {% if submitted %}
+      <p class="done">Ответ принят</p>
+    {% else %}
+      <button id="finish" class="finish">Завершить досрочно</button>
+    {% endif %}
+  {% endif %}
+{% endblock %}

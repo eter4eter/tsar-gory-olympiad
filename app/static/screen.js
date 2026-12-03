@@ -8,6 +8,10 @@
   const quizBox = document.querySelector('[data-role="quiz"]');
   const quizQuestion = document.querySelector('[data-role="quiz-question"]');
   const quizStatus = document.querySelector('[data-role="quiz-status"]');
+  const videoEl = document.querySelector('[data-role="video"]');
+  const videoQuestion = document.querySelector('[data-role="video-question"]');
+  const videoAnswers = document.querySelector('[data-role="video-answers"]');
+  let currentVideo = '';
 
   const MESSAGES = {
     idle: 'Скоро начало',
@@ -89,6 +93,38 @@
     }
   }
 
+  function renderVideo(board) {
+    const video = board && board.video;
+    if (!video) {
+      if (body.dataset.scene === 'video') body.dataset.scene = '';
+      if (videoEl) videoEl.removeAttribute('src');
+      currentVideo = '';
+      return;
+    }
+    body.dataset.scene = 'video';
+    if (video.src && video.src !== currentVideo) {
+      currentVideo = video.src;
+      if (videoEl) {
+        videoEl.src = video.src;
+        videoEl.play().catch(() => {});
+      }
+    }
+    if (videoQuestion) {
+      videoQuestion.textContent = video.src
+        ? video.question || ''
+        : 'Видео закончились — открывайте ответы';
+    }
+    if (videoAnswers) {
+      videoAnswers.textContent = '';
+      (video.answers || []).forEach((row) => {
+        const line = document.createElement('div');
+        line.className = 'video-answer';
+        line.textContent = row.team_name + ': ' + (row.reference || '—');
+        videoAnswers.append(line);
+      });
+    }
+  }
+
   function apply(state) {
     body.dataset.phase = state.phase || 'idle';
     if (title && state.contest) title.textContent = state.contest.title;
@@ -103,6 +139,7 @@
     }
     if (state.teams) renderBoard(state.teams);
     renderQuiz(state.board, state);
+    renderVideo(state.board);
   }
 
   const source = new EventSource('/screen/events');

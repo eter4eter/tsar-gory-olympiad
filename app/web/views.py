@@ -36,6 +36,32 @@ def _slides(contest, state: dict, now: float) -> tuple[dict | None, int, int]:
     return {"images": images, "seconds": seconds}, index, len(images)
 
 
+def _video_board(conn, run: Run, contest, role: str) -> dict:
+    video = run.state.get("video") or {}
+    order = video.get("order") or []
+    index = video.get("index", -1)
+    team_id = order[index] if 0 <= index < len(order) else None
+    names = {team.id: team.name for team in list_teams(conn, run.event_id)}
+    task = None
+    if team_id is not None:
+        attempt = attempt_for(conn, run.id, contest.id, team_id)
+        task = get_task(conn, attempt["task_id"]) if attempt else None
+    board = {
+        "team_id": team_id,
+        "team_name": names.get(team_id),
+        "src": (task.payload or {}).get("video") if task else None,
+        "question": (task.payload or {}).get("question") if task else None,
+        "index": index,
+        "count": len(order),
+        "answers_deadline": video.get("answers_deadline"),
+        "revealed": bool(video.get("revealed")),
+        "answers": [],
+    }
+    if board["revealed"] and role != "team":
+        board["answers"] = video.get("answers") or []
+    return board
+
+
 def _quiz_board(conn, contest, state: dict, role: str) -> dict:
     quiz = state.get("quiz") or {}
     board = {"quiz": quiz, "current": None, "tasks": []}
@@ -64,6 +90,17 @@ def _quiz_board(conn, contest, state: dict, role: str) -> dict:
                     task.payload.get("answer_text") if role != "team" else None
                 ),
             }
+    return board
+
+
+def _board(conn, run: Run, contest, role: str) -> dict:
+    board = {"quiz": None, "video": None, "current": None, "tasks": []}
+    if contest is None:
+        return board
+    if contest.kind == "quiz_board":
+        board |= _quiz_board(conn, contest, run.state, role)
+    if contest.kind == "video_question":
+        board["video"] = _video_board(conn, run, contest, role)
     return board
 
 
@@ -105,13 +142,8 @@ def snapshot(
         "slides_index": slides_index,
         "slides_count": slides_count,
         "voice": state.get("voice"),
-        "board": (
-            {"quiz": state.get("quiz"), "video": state.get("video"), "current": None, "tasks": []}
-            if contest is None
-            else _quiz_board(conn, contest, state, role)
-        ),
+        "board": _board(conn, run, contest, role),
     }
-    payload["board"]["video"] = state.get("video")
 
     if role == "team" and team_id:
         deadline = team_deadline(run, team_id)

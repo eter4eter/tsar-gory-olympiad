@@ -35,6 +35,14 @@ from app.web.quiz_flow import (
     store_quiz,
 )
 from app.web.templating import templates
+from app.web.video_flow import (
+    current_task,
+    current_team,
+    load_video,
+    open_answers,
+    reveal,
+    start_video_for,
+)
 
 router = APIRouter()
 
@@ -89,6 +97,9 @@ async def open_route(request: Request, contest_id: str, conn: Conn):
     open_contest(conn, run, contest, teams, now=time.time())
     if contest.kind == "quiz_board":
         start_quiz_for(conn, run, contest, now=time.time())
+        save_run(conn, run)
+    if contest.kind == "video_question":
+        start_video_for(conn, run, contest, now=time.time())
         save_run(conn, run)
     broadcast(request.app, conn, run)
     return _back()
@@ -160,6 +171,8 @@ def _correct_text(contest, task) -> str:
         return str(task.answer.get("correct") or "—")
     if contest.kind == "free_text":
         return str(task.answer.get("reference") or "—")
+    if contest.kind == "video_question":
+        return str(task.answer.get("reference") or "—")
     return "—"
 
 
@@ -204,6 +217,15 @@ async def review(request: Request, contest_id: str, conn: Conn):
             "quiz_task": current,
             "quiz_team": names.get(answering) if answering else None,
             "quiz_team_id": answering,
+            "teams": list_teams(conn, contest.event_id),
+        }
+    if contest.kind == "video_question":
+        video = load_video(run)
+        team_id = current_team(video)
+        context |= {
+            "video": video,
+            "video_task": current_task(conn, run, contest, video),
+            "video_team": names.get(team_id),
             "teams": list_teams(conn, contest.event_id),
         }
     return templates.TemplateResponse(request, "master/review.html", context)
@@ -284,6 +306,46 @@ async def quiz_tick(request: Request, conn: Conn):
     run = _active_run(conn)
     _, quiz = _active_quiz(conn, run)
     store_quiz(run, tick(quiz, time.time()))
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
+    return _back()
+
+
+def _active_video(conn, run):
+    contest = get_contest(conn, run.state.get("contest_id") or "")
+    if contest is None or contest.kind != "video_question":
+        raise HTTPException(status_code=400, detail="идёт не видео-конкурс")
+    return contest
+
+
+@router.post("/master/video/next")
+async def video_next(request: Request, conn: Conn):
+    run = _active_run(conn)
+    _active_video(conn, run)
+    video = load_video(run)
+    video["index"] = min(video.get("index", -1) + 1, len(video.get("order") or []))
+    video["revealed"] = False
+    video["answers_deadline"] = None
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
+    return _back()
+
+
+@router.post("/master/video/open_answers")
+async def video_open_answers(request: Request, conn: Conn):
+    run = _active_run(conn)
+    _active_video(conn, run)
+    open_answers(run, time.time())
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
+    return _back()
+
+
+@router.post("/master/video/reveal")
+async def video_reveal(request: Request, conn: Conn):
+    run = _active_run(conn)
+    contest = _active_video(conn, run)
+    reveal(conn, run, contest)
     save_run(conn, run)
     broadcast(request.app, conn, run)
     return _back()

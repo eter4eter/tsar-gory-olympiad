@@ -18,6 +18,7 @@ from app.store.play import (
     start_run,
 )
 from app.store.teams import create_team
+from app.web.video_flow import start_video_for
 
 
 @pytest.fixture
@@ -255,6 +256,32 @@ def seeded_quiz_scored(conn, seeded_quiz):
     set_computed(conn, run.id, contest.id, teams[1].id, -20, now=time.time())
     set_computed(conn, run.id, contest.id, teams[2].id, 10, now=time.time())
     return seeded_quiz
+
+
+@pytest.fixture
+def contest_video(conn, event):
+    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео-вопрос", 0, 0)
+    for number in (1, 2, 3):
+        create_task(
+            conn,
+            contest.id,
+            number,
+            payload={"video": f"/media/video{number}.mp4", "question": f"Вопрос {number}"},
+            answer={"reference": f"Ответ {number}"},
+        )
+    return contest
+
+
+@pytest.fixture
+def seeded_video(conn, event, teams, contest_video):
+    prior = create_contest(conn, event.id, 1, 1, "free_text", "Разминка", 0, 0)
+    run = start_run(conn, event.id)
+    leader = teams[1]
+    set_computed(conn, run.id, prior.id, leader.id, 10, now=1900.0)
+    open_contest(conn, run, contest_video, [team.id for team in teams], now=1900.0)
+    start_video_for(conn, run, contest_video, now=1900.0)
+    save_run(conn, run)
+    return {"run": run, "contest": contest_video, "teams": teams, "leader": leader}
 
 
 @pytest.fixture

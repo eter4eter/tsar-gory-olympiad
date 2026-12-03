@@ -7,6 +7,9 @@
   {% if contest.kind == 'quiz_board' %}
     {% include "master/quiz.html" %}
   {% endif %}
+  {% if contest.kind == 'video_question' %}
+    {% include "master/video.html" %}
+  {% endif %}
 
   <table class="review">
     <thead>
