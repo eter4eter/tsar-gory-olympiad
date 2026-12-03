@@ -1,0 +1,28 @@
+  <div class="quiz-panel">
+    <p class="current">
+      фаза {{ quiz.phase }}, выбирает {{ quiz.chooser }}, перехват {{ quiz.buzz or '—' }}
+    </p>
+    {% if quiz_task %}
+      <p>{{ quiz_task.payload.question }}</p>
+      <p class="quiz-answer">Ответ: {{ quiz_task.payload.answer_text }}</p>
+    {% endif %}
+    {% if quiz.phase in ('think', 'answering') %}
+      <form method="post" action="/master/quiz/judge" class="quiz-judge">
+        <input type="hidden" name="team_id" value="{{ quiz_team_id }}">
+        <span class="quiz-answerer">Отвечает {{ quiz_team }}</span>
+        <button name="correct" value="1">Верно</button>
+        <button name="correct" value="0">Неверно</button>
+      </form>
+    {% endif %}
+    <form method="post" action="/master/quiz/tick" class="quiz-tick">
+      <button>Время вышло</button>
+    </form>
+    <table class="review">
+      <thead><tr><th>Команда</th><th>Очки</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr><td>{{ row.team_name }}</td><td>{{ row.computed }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>

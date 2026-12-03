@@ -1,0 +1,43 @@
+{% extends "team/base.html" %}
+{% block content %}
+  <div class="quiz" data-phase="{{ quiz.phase or 'select' }}" data-chooser="{{ quiz.chooser or '' }}"
+       data-team="{{ team.id }}" data-watch="/team/{{ team.id }}/events">
+    <h1 class="contest-title">{{ contest.title }}</h1>
+    {% if quiz_task and quiz.phase in ('think', 'answering') %}
+      <div class="quiz-question">
+        <div class="quiz-question-head">
+          {{ quiz_task.payload.category }} · {{ quiz_task.payload.value }}
+        </div>
+        <p>{{ quiz_task.payload.question }}</p>
+      </div>
+      {% if quiz.phase == 'think' and is_chooser %}
+        <p class="note">Ваш вопрос. Отвечайте ведущему.</p>
+      {% endif %}
+    {% endif %}
+    {% if quiz.phase == 'steal' %}
+      <button class="buzz" id="buzz" data-team="{{ team.id }}">ПЕРЕХВАТ</button>
+    {% elif quiz.phase == 'answering' and quiz.buzz == team.id %}
+      <p class="note">Перехват ваш. Отвечайте ведущему.</p>
+    {% endif %}
+    {% if quiz.phase == 'select' %}
+      <p class="note">
+        {% if is_chooser %}Выбирайте вопрос{% else %}Вопрос выбирает соперник{% endif %}
+      </p>
+    {% endif %}
+    <div class="quiz-grid">
+      {% for category, items in questions|groupby("category") %}
+        <div class="quiz-category">{{ category }}</div>
+        {% for item in items %}
+          {% if item.status == 'open' %}
+            <button class="quiz-cell" data-task="{{ item.id }}"
+                    {% if not is_chooser or quiz.phase != 'select' %}disabled{% endif %}>
+              {{ item.value }}
+            </button>
+          {% else %}
+            <span class="quiz-cell closed">{{ item.value }}</span>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

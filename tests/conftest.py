@@ -7,9 +7,16 @@ import pytest
 from app.config import Settings
 from app.db import connect, init_db
 from app.main import create_app
-from app.store.content import create_contest, create_task, update_task
+from app.store.content import create_contest, create_task, list_tasks, update_task
 from app.store.events import create_event
-from app.store.play import attempt_for, open_contest, save_draft, start_run
+from app.store.play import (
+    attempt_for,
+    open_contest,
+    save_draft,
+    save_run,
+    set_computed,
+    start_run,
+)
 from app.store.teams import create_team
 
 
@@ -198,6 +205,56 @@ def run_with_slides(conn, event, teams):
     run = start_run(conn, event.id)
     open_contest(conn, run, contest, [team.id for team in teams], now=1000.0)
     return run
+
+
+@pytest.fixture
+def contest_quiz(conn, event):
+    contest = create_contest(conn, event.id, 2, 1, "quiz_board", "Свояк", None, 2400)
+    create_task(
+        conn,
+        contest.id,
+        1,
+        payload={"category": "А", "value": 10, "question": "Вопрос 10", "answer_text": "Ответ"},
+        answer={},
+    )
+    create_task(
+        conn,
+        contest.id,
+        2,
+        payload={"category": "А", "value": 30, "question": "Вопрос 30", "answer_text": "Ответ"},
+        answer={},
+    )
+    return contest
+
+
+@pytest.fixture
+def seeded_quiz(conn, event, teams, contest_quiz):
+    run = start_run(conn, event.id)
+    open_contest(conn, run, contest_quiz, [team.id for team in teams], now=time.time())
+    run.state["quiz"] = {
+        "questions": {task.id: "open" for task in list_tasks(conn, contest_quiz.id)},
+        "chooser": teams[0].id,
+        "fallback_chooser": teams[1].id,
+        "current": None,
+        "phase": "select",
+        "think_deadline": None,
+        "steal_deadline": None,
+        "excluded": [],
+        "buzz": None,
+    }
+    save_run(conn, run)
+    return {"run": run, "contest": contest_quiz, "teams": teams, "event": event}
+
+
+@pytest.fixture
+def seeded_quiz_scored(conn, seeded_quiz):
+    run = seeded_quiz["run"]
+    contest = seeded_quiz["contest"]
+    teams = seeded_quiz["teams"]
+    set_computed(conn, run.id, contest.id, teams[0].id, 30, now=time.time())
+    set_computed(conn, run.id, contest.id, teams[1].id, -20, now=time.time())
+    set_computed(conn, run.id, contest.id, teams[2].id, 10, now=time.time())
+    return seeded_quiz
 
 
 @pytest.fixture

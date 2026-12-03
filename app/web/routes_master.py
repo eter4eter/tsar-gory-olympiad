@@ -3,6 +3,7 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
+from app.domain.quiz import judge, tick
 from app.domain.scoring import MANUAL_RUBRICS
 from app.domain.timer import remaining
 from app.store.content import get_contest, get_task, list_contests
@@ -16,6 +17,7 @@ from app.store.play import (
     open_contest,
     pause,
     resume,
+    save_run,
     score_for,
     set_override,
     start_run,
@@ -25,6 +27,13 @@ from app.store.teams import get_team, list_teams
 from app.web.broadcast import broadcast
 from app.web.deps import Conn
 from app.web.grading import compute_scores
+from app.web.quiz_flow import (
+    apply_outcome,
+    convert_quiz_scores,
+    load_quiz,
+    start_quiz_for,
+    store_quiz,
+)
 from app.web.templating import templates
 
 router = APIRouter()
@@ -78,6 +87,9 @@ async def open_route(request: Request, contest_id: str, conn: Conn):
     run = find_run(conn, contest.event_id) or start_run(conn, contest.event_id)
     teams = [team.id for team in list_teams(conn, contest.event_id)]
     open_contest(conn, run, contest, teams, now=time.time())
+    if contest.kind == "quiz_board":
+        start_quiz_for(conn, run, contest, now=time.time())
+        save_run(conn, run)
     broadcast(request.app, conn, run)
     return _back()
 
@@ -88,6 +100,9 @@ async def close_route(request: Request, contest_id: str, conn: Conn):
     run = close_contest(conn, _run(conn, contest.event_id), now=time.time())
     if contest.kind in ("multi_choice3", "single_choice"):
         compute_scores(conn, run, contest)
+    if contest.kind == "quiz_board" and not run.state.get("quiz_converted"):
+        convert_quiz_scores(conn, run, contest)
+        save_run(conn, run)
     broadcast(request.app, conn, run)
     return _back()
 
@@ -180,6 +195,17 @@ async def review(request: Request, contest_id: str, conn: Conn):
         "rows": rows,
         "allowed": allowed,
     }
+    if contest.kind == "quiz_board":
+        quiz = load_quiz(run)
+        current = get_task(conn, quiz.current) if quiz and quiz.current else None
+        answering = (quiz.buzz or quiz.chooser) if quiz else None
+        context |= {
+            "quiz": quiz,
+            "quiz_task": current,
+            "quiz_team": names.get(answering) if answering else None,
+            "quiz_team_id": answering,
+            "teams": list_teams(conn, contest.event_id),
+        }
     return templates.TemplateResponse(request, "master/review.html", context)
 
 
@@ -207,3 +233,57 @@ async def put_score(request: Request, contest_id: str, team_id: str, conn: Conn)
     )
     broadcast(request.app, conn, run)
     return RedirectResponse(f"/master/contest/{contest.id}/review", status_code=303)
+
+
+def _active_run(conn):
+    events = list_events(conn)
+    if not events:
+        raise HTTPException(status_code=404, detail="нет событий")
+    return _run(conn, events[-1].id)
+
+
+def _active_quiz(conn, run):
+    contest = get_contest(conn, run.state.get("contest_id") or "")
+    if contest is None or contest.kind != "quiz_board":
+        raise HTTPException(status_code=400, detail="идёт не «Свояк»")
+    quiz = load_quiz(run)
+    if quiz is None:
+        raise HTTPException(status_code=409, detail="«Свояк» не начат")
+    return contest, quiz
+
+
+@router.post("/master/quiz/judge")
+async def quiz_judge(request: Request, conn: Conn):
+    run = _active_run(conn)
+    contest, quiz = _active_quiz(conn, run)
+    form = await request.form()
+    team_id = str(form.get("team_id") or "")
+    correct = str(form.get("correct") or "") == "1"
+    now = time.time()
+    task = get_task(conn, quiz.current) if quiz.current else None
+    value = int((task.payload or {}).get("value") or 0) if task else 0
+    quiz = tick(quiz, now)
+    if quiz.phase in ("think", "answering"):
+        quiz, outcome = judge(quiz, team_id, correct, value, now)
+        apply_outcome(conn, run, contest, outcome, now)
+        audit(
+            conn,
+            run.id,
+            "master",
+            "quiz_judge",
+            {"team_id": team_id, "correct": correct, "value": value},
+        )
+    store_quiz(run, quiz)
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
+    return RedirectResponse(f"/master/contest/{contest.id}/review", status_code=303)
+
+
+@router.post("/master/quiz/tick")
+async def quiz_tick(request: Request, conn: Conn):
+    run = _active_run(conn)
+    _, quiz = _active_quiz(conn, run)
+    store_quiz(run, tick(quiz, time.time()))
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
+    return _back()

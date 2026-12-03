@@ -5,6 +5,9 @@
   const timer = document.querySelector('[data-role="timer"]');
   const slide = document.querySelector('[data-role="slide"]');
   const boardBody = document.querySelector('[data-role="board"] tbody');
+  const quizBox = document.querySelector('[data-role="quiz"]');
+  const quizQuestion = document.querySelector('[data-role="quiz-question"]');
+  const quizStatus = document.querySelector('[data-role="quiz-status"]');
 
   const MESSAGES = {
     idle: 'Скоро начало',
@@ -44,6 +47,48 @@
   }
   setInterval(renderTimer, 250);
 
+  function renderQuiz(board, state) {
+    if (!quizBox) return;
+    const tasks = (board && board.tasks) || [];
+    if (!tasks.length) {
+      body.dataset.scene = '';
+      quizBox.textContent = '';
+      if (quizQuestion) quizQuestion.textContent = '';
+      if (quizStatus) quizStatus.textContent = '';
+      return;
+    }
+    body.dataset.scene = 'quiz';
+    quizBox.textContent = '';
+    let category = null;
+    tasks.forEach((task) => {
+      if (task.category !== category) {
+        category = task.category;
+        const head = document.createElement('div');
+        head.className = 'quiz-category';
+        head.textContent = category;
+        quizBox.append(head);
+      }
+      const cell = document.createElement('div');
+      cell.className = 'quiz-cell' + (task.status === 'closed' ? ' closed' : '');
+      cell.textContent = String(task.value);
+      quizBox.append(cell);
+    });
+    if (quizQuestion) {
+      quizQuestion.textContent = board.current ? board.current.text : '';
+    }
+    if (quizStatus) {
+      const names = new Map((state.teams || []).map((team) => [team.id, team.name]));
+      const quiz = board.quiz || {};
+      const name = (id) => names.get(id) || id || '';
+      if (quiz.phase === 'select') quizStatus.textContent = 'Выбирает: ' + name(quiz.chooser);
+      else if (quiz.phase === 'think') quizStatus.textContent = 'Отвечает: ' + name(quiz.chooser);
+      else if (quiz.phase === 'steal') quizStatus.textContent = 'Перехват';
+      else if (quiz.phase === 'answering') quizStatus.textContent = 'Отвечает: ' + name(quiz.buzz);
+      else if (quiz.phase === 'finished') quizStatus.textContent = 'Вопросы закончились';
+      else quizStatus.textContent = '';
+    }
+  }
+
   function apply(state) {
     body.dataset.phase = state.phase || 'idle';
     if (title && state.contest) title.textContent = state.contest.title;
@@ -57,6 +102,7 @@
       renderTimer();
     }
     if (state.teams) renderBoard(state.teams);
+    renderQuiz(state.board, state);
   }
 
   const source = new EventSource('/screen/events');

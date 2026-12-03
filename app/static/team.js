@@ -64,4 +64,39 @@
       location.reload();
     });
   }
+
+  const quiz = document.querySelector('.quiz');
+  if (quiz) {
+    const postQuiz = (path, body) =>
+      fetch(location.pathname + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+    document.querySelectorAll('.quiz-cell[data-task]').forEach((cell) => {
+      cell.addEventListener('click', async () => {
+        if (cell.disabled) return;
+        const response = await postQuiz('/quiz/select', { task_id: cell.dataset.task });
+        if (response.ok) location.reload();
+      });
+    });
+    const buzz = document.getElementById('buzz');
+    if (buzz) {
+      const hit = async () => {
+        const response = await postQuiz('/buzz');
+        if (response.ok) location.reload();
+      };
+      buzz.addEventListener('click', hit);
+      window.addEventListener('keydown', (event) => {
+        if (event.code === 'Space') {
+          event.preventDefault();
+          hit();
+        }
+      });
+    }
+    if (quiz.dataset.watch) {
+      const source = new EventSource(quiz.dataset.watch);
+      source.onmessage = () => location.reload();
+    }
+  }
 })();

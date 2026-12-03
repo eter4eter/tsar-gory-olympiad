@@ -4,17 +4,21 @@ from typing import Annotated
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from app.domain.quiz import buzz, select_question, tick
 from app.domain.timer import remaining
-from app.store.content import get_contest, get_task
+from app.store.content import get_contest, get_task, list_tasks
 from app.store.play import (
     attempt_for,
     find_run,
     save_draft,
+    save_run,
     submit,
     team_deadline,
 )
 from app.store.teams import team_by_code, team_by_machine_ip
+from app.web.broadcast import broadcast
 from app.web.deps import Conn
+from app.web.quiz_flow import load_quiz, store_quiz
 from app.web.templating import templates
 from app.web.views import totals
 
@@ -65,6 +69,25 @@ def _page(request: Request, conn, team):
     }
     if contest.kind == "multi_choice3":
         return templates.TemplateResponse(request, "team/task_multi.html", context)
+    if contest.kind == "quiz_board":
+        quiz = load_quiz(run)
+        questions = [
+            {
+                "id": item.id,
+                "category": item.payload.get("category") or "",
+                "value": item.payload.get("value") or 0,
+                "status": (quiz.questions if quiz else {}).get(item.id, "open"),
+            }
+            for item in list_tasks(conn, contest.id)
+        ]
+        current = get_task(conn, quiz.current) if quiz and quiz.current else None
+        context |= {
+            "quiz": quiz,
+            "questions": questions,
+            "is_chooser": bool(quiz and quiz.chooser == team.id),
+            "quiz_task": current,
+        }
+        return templates.TemplateResponse(request, "team/quiz.html", context)
     if contest.kind == "free_text":
         return templates.TemplateResponse(request, "team/task_text.html", context)
     if contest.kind == "single_choice":
@@ -143,4 +166,54 @@ async def team_finish(code: str, conn: Conn):
         raise HTTPException(status_code=400, detail="ничего не выбрано")
     if not submit(conn, run, contest.id, team.id, attempt["task_id"], answer, now):
         raise HTTPException(status_code=409, detail="время вышло")
+    return {"ok": True}
+
+
+def _quiz(conn, team):
+    run, contest, _ = _open_contest(conn, team)
+    if contest.kind != "quiz_board":
+        raise HTTPException(status_code=400, detail="идёт не «Свояк»")
+    quiz = load_quiz(run)
+    if quiz is None:
+        raise HTTPException(status_code=409, detail="«Свояк» не начат")
+    return run, contest, quiz
+
+
+@router.post("/team/{code}/quiz/select")
+async def quiz_select(
+    code: str,
+    request: Request,
+    payload: Annotated[dict, Body()],
+    conn: Conn,
+):
+    team = _team(conn, code)
+    run, _, quiz = _quiz(conn, team)
+    now = time.time()
+    quiz = tick(quiz, now)
+    task = get_task(conn, str(payload.get("task_id") or ""))
+    if task is None:
+        raise HTTPException(status_code=404, detail="вопрос не найден")
+    if quiz.phase != "select" or quiz.chooser != team.id:
+        raise HTTPException(status_code=409, detail="сейчас выбирает другая команда")
+    quiz = select_question(quiz, task.id, team.id, int(task.payload.get("value") or 0), now)
+    store_quiz(run, quiz)
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
+    return {"ok": True}
+
+
+@router.post("/team/{code}/buzz")
+async def quiz_buzz(code: str, request: Request, conn: Conn):
+    team = _team(conn, code)
+    run, _, quiz = _quiz(conn, team)
+    now = time.time()
+    quiz = tick(quiz, now)
+    if quiz.phase != "steal":
+        raise HTTPException(status_code=409, detail="перехват сейчас недоступен")
+    quiz = buzz(quiz, team.id, now)
+    if quiz.buzz != team.id:
+        raise HTTPException(status_code=409, detail="перехват уже занят")
+    store_quiz(run, quiz)
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
     return {"ok": True}

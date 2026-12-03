@@ -4,6 +4,10 @@
   <p class="current">{{ contest.kind }}, работа {{ contest.work_seconds or '—' }} с,
     фаза {{ run.state.phase }}</p>
 
+  {% if contest.kind == 'quiz_board' %}
+    {% include "master/quiz.html" %}
+  {% endif %}
+
   <table class="review">
     <thead>
       <tr><th>Команда</th><th>Ответ</th><th>Верно</th><th>Балл</th><th>Правка</th></tr>

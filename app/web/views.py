@@ -3,7 +3,7 @@ import time
 
 from app.domain.run import Run
 from app.domain.timer import remaining
-from app.store.content import get_contest, get_task
+from app.store.content import get_contest, get_task, list_tasks
 from app.store.play import attempt_for, team_deadline
 from app.store.teams import list_teams
 
@@ -34,6 +34,37 @@ def _slides(contest, state: dict, now: float) -> tuple[dict | None, int, int]:
             index %= len(images)
         index = min(index, len(images) - 1)
     return {"images": images, "seconds": seconds}, index, len(images)
+
+
+def _quiz_board(conn, contest, state: dict, role: str) -> dict:
+    quiz = state.get("quiz") or {}
+    board = {"quiz": quiz, "current": None, "tasks": []}
+    if contest is None:
+        return board
+    tasks = list_tasks(conn, contest.id)
+    board["tasks"] = [
+        {
+            "id": task.id,
+            "category": task.payload.get("category") or "",
+            "value": task.payload.get("value") or 0,
+            "status": quiz.get("questions", {}).get(task.id, "open"),
+        }
+        for task in tasks
+    ]
+    current_id = quiz.get("current")
+    if current_id:
+        task = get_task(conn, current_id)
+        if task is not None:
+            board["current"] = {
+                "id": task.id,
+                "category": task.payload.get("category") or "",
+                "value": task.payload.get("value") or 0,
+                "text": task.payload.get("question") or "",
+                "answer": (
+                    task.payload.get("answer_text") if role != "team" else None
+                ),
+            }
+    return board
 
 
 def snapshot(
@@ -74,8 +105,13 @@ def snapshot(
         "slides_index": slides_index,
         "slides_count": slides_count,
         "voice": state.get("voice"),
-        "board": {"quiz": state.get("quiz"), "video": state.get("video")},
+        "board": (
+            {"quiz": state.get("quiz"), "video": state.get("video"), "current": None, "tasks": []}
+            if contest is None
+            else _quiz_board(conn, contest, state, role)
+        ),
     }
+    payload["board"]["video"] = state.get("video")
 
     if role == "team" and team_id:
         deadline = team_deadline(run, team_id)
