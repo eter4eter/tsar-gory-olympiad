@@ -116,13 +116,17 @@ async def open_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
     run = find_run(conn, contest.event_id) or start_run(conn, contest.event_id)
     teams = [team.id for team in list_teams(conn, contest.event_id)]
-    open_contest(conn, run, contest, teams, now=time.time())
+    try:
+        open_contest(conn, run, contest, teams, now=time.time())
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
     if contest.kind == "quiz_board":
         start_quiz_for(conn, run, contest, now=time.time())
         save_run(conn, run)
     if contest.kind == "video_question":
         start_video_for(conn, run, contest, now=time.time())
         save_run(conn, run)
+    audit(conn, run.id, "master", "contest_open", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -137,6 +141,7 @@ async def close_route(request: Request, contest_id: str, conn: Conn):
         if contest.kind == "quiz_board" and not run.state.get("quiz_converted"):
             convert_quiz_scores(conn, run, contest)
             save_run(conn, run)
+    audit(conn, run.id, "master", "contest_close", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -145,6 +150,7 @@ async def close_route(request: Request, contest_id: str, conn: Conn):
 async def pause_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
     run = pause(conn, _run(conn, contest.event_id), now=time.time())
+    audit(conn, run.id, "master", "contest_pause", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -153,6 +159,7 @@ async def pause_route(request: Request, contest_id: str, conn: Conn):
 async def resume_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
     run = resume(conn, _run(conn, contest.event_id), now=time.time())
+    audit(conn, run.id, "master", "contest_resume", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -165,6 +172,13 @@ async def extend_route(request: Request, contest_id: str, conn: Conn):
     seconds = int(form.get("seconds") or 0)
     team_id = form.get("team_id") or None
     extend(conn, run, seconds, team_id=team_id, now=time.time())
+    audit(
+        conn,
+        run.id,
+        "master",
+        "contest_extend",
+        {"contest_id": contest.id, "seconds": seconds, "team_id": team_id},
+    )
     broadcast(request.app, conn, run)
     return _back()
 
@@ -307,7 +321,6 @@ async def quiz_judge(request: Request, conn: Conn):
     now = time.time()
     task = get_task(conn, quiz.current) if quiz.current else None
     value = int((task.payload or {}).get("value") or 0) if task else 0
-    quiz = tick(quiz, now)
     if quiz.phase in ("think", "answering"):
         quiz, outcome = judge(quiz, team_id, correct, value, now)
         apply_outcome(conn, run, contest, outcome, now)
@@ -318,6 +331,7 @@ async def quiz_judge(request: Request, conn: Conn):
             "quiz_judge",
             {"team_id": team_id, "correct": correct, "value": value},
         )
+    quiz = tick(quiz, now)
     store_quiz(run, quiz)
     save_run(conn, run)
     broadcast(request.app, conn, run)
@@ -350,6 +364,7 @@ async def video_next(request: Request, conn: Conn):
     video["revealed"] = False
     video["answers_deadline"] = None
     save_run(conn, run)
+    audit(conn, run.id, "master", "video_next", {"index": video["index"]})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -360,6 +375,7 @@ async def video_open_answers(request: Request, conn: Conn):
     _active_video(conn, run)
     open_answers(run, time.time())
     save_run(conn, run)
+    audit(conn, run.id, "master", "video_open_answers", {})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -370,6 +386,7 @@ async def video_reveal(request: Request, conn: Conn):
     contest = _active_video(conn, run)
     reveal(conn, run, contest)
     save_run(conn, run)
+    audit(conn, run.id, "master", "video_reveal", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -611,6 +628,9 @@ async def tasks_delete(task_id: str, conn: Conn):
     task = get_task(conn, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="задание не найдено")
+    contest = get_contest(conn, task.contest_id)
+    if contest is not None and find_run(conn, contest.event_id) is not None:
+        raise HTTPException(status_code=409, detail="партия уже начата")
     delete_task(conn, task_id)
     return RedirectResponse(f"/master/contests/{task.contest_id}/tasks", status_code=303)
 
@@ -632,6 +652,7 @@ async def voice_play(request: Request, conn: Conn):
         "started_at": time.time(),
     }
     save_run(conn, run)
+    audit(conn, run.id, "master", "voice_play", {"line_id": line_id})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -641,5 +662,6 @@ async def voice_stop(request: Request, conn: Conn):
     run = _active_run(conn)
     run.state["voice"] = None
     save_run(conn, run)
+    audit(conn, run.id, "master", "voice_stop", {})
     broadcast(request.app, conn, run)
     return _back()

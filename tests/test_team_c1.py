@@ -22,10 +22,19 @@ async def test_c1_rejects_four_selected(client, seeded_c1):
     assert r.status_code == 400
 
 
+async def test_pause_blocks_team_answer(master_client, client, seeded_open):
+    contest = seeded_open["c1"]
+    await master_client.post(f"/master/contest/{contest.id}/pause", follow_redirects=False)
+    team = seeded_open["teams"][0]
+    response = await client.post(f"/team/{team.id}/answer", json={"selected": []})
+    assert response.status_code == 409
+
+
 async def test_bare_team_url_resolves_by_ip(app, conn, seeded_c1):
     team = seeded_c1["teams"][0]
     update_team(conn, team.id, machine_ip="10.0.0.11")
     transport = httpx.ASGITransport(app=app, client=("10.0.0.11", 5000))
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as ip_client:
-        page = await ip_client.get("/team")
+        page = await ip_client.get("/team", follow_redirects=True)
     assert page.status_code == 200 and team.name in page.text
+    assert str(page.url).endswith(f"/team/{team.id}")

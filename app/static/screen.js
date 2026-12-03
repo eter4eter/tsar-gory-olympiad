@@ -158,13 +158,33 @@
     });
   }
 
+  let slidesInfo = null;
+
+  function renderSlide() {
+    if (!slide || !slidesInfo) return;
+    const nowSeconds = (Date.now() + slidesInfo.offsetMs) / 1000;
+    let index = Math.floor((nowSeconds - slidesInfo.started) / slidesInfo.seconds);
+    index = Math.max(0, Math.min(index, slidesInfo.images.length - 1));
+    slide.hidden = false;
+    slide.src = slidesInfo.images[index];
+  }
+  setInterval(renderSlide, 1000);
+
   function apply(state) {
     body.dataset.phase = state.phase || 'idle';
     if (title && state.contest) title.textContent = state.contest.title;
     if (message) message.textContent = MESSAGES[state.phase] || '';
     if (slide && state.slides && state.slides.images && state.slides.images.length) {
-      slide.hidden = false;
-      slide.src = state.slides.images[state.slides_index] || state.slides.images[0];
+      slidesInfo = {
+        images: state.slides.images,
+        seconds: state.slides.seconds || 8,
+        started: state.slides_started_at || state.server_now || 0,
+        offsetMs: (state.server_now || 0) * 1000 - Date.now()
+      };
+      renderSlide();
+    } else {
+      slidesInfo = null;
+      if (slide) slide.hidden = true;
     }
     if (typeof state.server_now === 'number') {
       deadline = state.work_remaining > 0 ? state.server_now + state.work_remaining : null;
@@ -178,6 +198,15 @@
     renderQuiz(state.board, state);
     renderVideo(state.board);
     renderVoice(state.voice);
+  }
+
+  const initial = document.getElementById('initial-state');
+  if (initial) {
+    try {
+      apply(JSON.parse(initial.textContent));
+    } catch (error) {
+      // initial snapshot is optional; SSE will refresh the scene
+    }
   }
 
   const source = new EventSource('/screen/events');

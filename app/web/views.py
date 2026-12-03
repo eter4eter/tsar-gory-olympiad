@@ -88,7 +88,7 @@ def _quiz_board(conn, contest, state: dict, role: str) -> dict:
                 "value": task.payload.get("value") or 0,
                 "text": task.payload.get("question") or "",
                 "answer": (
-                    task.payload.get("answer_text") if role != "team" else None
+                    task.payload.get("answer_text") if role == "master" else None
                 ),
             }
     return board
@@ -142,6 +142,7 @@ def snapshot(
         "slides": slides,
         "slides_index": slides_index,
         "slides_count": slides_count,
+        "slides_started_at": state.get("slides_started_at"),
         "voice": state.get("voice"),
         "board": _board(conn, run, contest, role),
     }
@@ -163,13 +164,16 @@ def snapshot(
         deadline = team_deadline(run, team_id)
         attempt = attempt_for(conn, run.id, state["contest_id"], team_id) if state.get("contest_id") else None
         task = get_task(conn, attempt["task_id"]) if attempt else None
+        task_payload = dict(task.payload) if task else None
+        if contest is not None and contest.kind == "quiz_board" and task_payload is not None:
+            task_payload.pop("answer_text", None)
         payload["work_remaining"] = remaining(deadline, moment) if deadline is not None else 0
         payload["my"] = {
             "team_id": team_id,
             "answer": attempt["answer"] if attempt else None,
             "deadline": deadline,
             "task": (
-                {"id": task.id, "no": task.no, "payload": task.payload} if task else None
+                {"id": task.id, "no": task.no, "payload": task_payload} if task else None
             ),
             "submitted": attempt["submitted"] if attempt else False,
         }

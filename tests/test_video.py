@@ -35,6 +35,12 @@ async def test_reveal_shows_reference_answers(master_client, conn, seeded_video)
     assert board["video"]["answers"][0]["reference"]
 
 
+async def test_answers_rejected_before_window(client, seeded_video):
+    team = seeded_video["teams"][0]
+    response = await client.post(f"/team/{team.id}/answer", json={"text": "рано"})
+    assert response.status_code == 409
+
+
 async def test_video_team_page_renders(client, seeded_video):
     team = seeded_video["teams"][0]
     page = await client.get(f"/team/{team.id}")

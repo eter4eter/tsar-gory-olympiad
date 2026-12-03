@@ -29,6 +29,8 @@ async def test_upload_rejects_html(master_client):
     files = {"file": ("x.html", b"<script>", "text/html")}
     response = await master_client.post("/master/media", files=files)
     assert response.status_code == 400
+    disguised = {"file": ("x.html", b"<script>", "image/png")}
+    assert (await master_client.post("/master/media", files=disguised)).status_code == 400
 
 
 async def test_media_is_served(master_client):
@@ -48,8 +50,8 @@ async def test_bad_task_json_rejected(master_client, conn, seeded_c1):
     assert response.status_code == 400
 
 
-async def test_create_and_delete_task(master_client, conn, seeded_c1):
-    contest = seeded_c1["contest"]
+async def test_create_and_delete_task(master_client, conn, seeded_event):
+    contest = seeded_event["c1"]
     before = len(list_tasks(conn, contest.id))
     await master_client.post(
         f"/master/contests/{contest.id}/tasks",

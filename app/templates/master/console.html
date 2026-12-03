@@ -6,6 +6,11 @@
       <a class="link" href="/master/contests">Конкурсы</a>
       <a class="link" href="/master/results.csv">Выгрузить CSV</a>
       <form method="post" action="/master/final" class="inline"><button>Завершить олимпиаду</button></form></p>
+    <p class="links">
+      <form method="post" action="/master/scene" class="inline"><input type="hidden" name="phase" value="rules"><button>Правила на экран</button></form>
+      <form method="post" action="/master/scene" class="inline"><input type="hidden" name="phase" value="results"><button>Итоги конкурса</button></form>
+      <form method="post" action="/master/scene" class="inline"><input type="hidden" name="phase" value="round_results"><button>Итоги раунда</button></form>
+    </p>
   {% else %}
     <p class="empty">Олимпиада ещё не заведена.</p>
   {% endif %}

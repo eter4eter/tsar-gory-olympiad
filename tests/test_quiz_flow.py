@@ -31,6 +31,21 @@ async def test_buzz_outside_steal_ignored(client, seeded_quiz):
     assert r.status_code == 409
 
 
+async def test_screen_snapshot_hides_quiz_answer(client, conn, seeded_quiz):
+    teams = seeded_quiz["teams"]
+    run = seeded_quiz["run"]
+    question = list_tasks(conn, seeded_quiz["contest"].id)[1]
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question.id})
+    current = load_run(conn, run.id)
+    screen = snapshot(conn, current, "screen")
+    assert screen["board"]["current"]["text"].startswith("Вопрос")
+    assert screen["board"]["current"]["answer"] is None
+    master = snapshot(conn, current, "master")
+    assert master["board"]["current"]["answer"]
+    team = snapshot(conn, current, "team", team_id=teams[0].id)
+    assert "answer_text" not in (team["my"]["task"]["payload"] or {})
+
+
 async def test_quiz_pages_render(client, master_client, seeded_quiz):
     teams = seeded_quiz["teams"]
     contest = seeded_quiz["contest"]

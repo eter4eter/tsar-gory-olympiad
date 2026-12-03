@@ -84,5 +84,28 @@ async def final(request: Request, conn: Conn):
         raise HTTPException(status_code=404, detail="партия не начата")
     run.state["phase"] = "final"
     save_run(conn, run)
+    audit(conn, run.id, "master", "olympiad_final", {})
+    broadcast(request.app, conn, run)
+    return RedirectResponse("/master", status_code=303)
+
+
+SCENES = ("rules", "results", "round_results")
+
+
+@router.post("/master/scene")
+async def scene(request: Request, conn: Conn):
+    events = list_events(conn)
+    if not events:
+        raise HTTPException(status_code=404, detail="нет событий")
+    run = find_run(conn, events[-1].id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="партия не начата")
+    form = await request.form()
+    phase = str(form.get("phase") or "")
+    if phase not in SCENES:
+        raise HTTPException(status_code=400, detail="неизвестная сцена")
+    run.state["phase"] = phase
+    save_run(conn, run)
+    audit(conn, run.id, "master", "scene", {"phase": phase})
     broadcast(request.app, conn, run)
     return RedirectResponse("/master", status_code=303)

@@ -94,9 +94,13 @@
         }
       });
     }
-    if (quiz.dataset.watch) {
-      const source = new EventSource(quiz.dataset.watch);
-      source.onmessage = () => location.reload();
-    }
   }
+
+  let reloading = false;
+  const source = new EventSource(location.pathname.replace(/\/$/, '') + '/events');
+  source.onmessage = () => {
+    if (reloading) return;
+    reloading = true;
+    setTimeout(() => location.reload(), 500);
+  };
 })();

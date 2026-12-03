@@ -68,6 +68,9 @@ def open_contest(
         raise ValueError("в конкурсе нет заданий")
     pool = tasks[:]
     random.shuffle(pool)
+    conn.execute(
+        "DELETE FROM attempts WHERE run_id = ? AND contest_id = ?", (run.id, contest.id)
+    )
     for index, team_id in enumerate(team_ids):
         conn.execute(
             "INSERT OR REPLACE INTO assignments(run_id, contest_id, team_id, task_id)"
@@ -85,8 +88,13 @@ def open_contest(
             "paused_remaining": None,
             "extensions": {},
             "slides_started_at": now,
+            "quiz": None,
+            "video": None,
+            "voice": None,
         }
     )
+    run.state.pop("quiz_converted", None)
+    run.state.pop("quiz_raw", None)
     save_run(conn, run)
     return run
 

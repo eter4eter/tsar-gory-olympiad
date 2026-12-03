@@ -2,7 +2,7 @@ import time
 from typing import Annotated
 
 from fastapi import APIRouter, Body, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import RedirectResponse, StreamingResponse
 
 from app.domain.quiz import buzz, select_question, tick
 from app.domain.timer import remaining
@@ -115,7 +115,7 @@ async def team_by_ip(request: Request, conn: Conn):
     team = team_by_machine_ip(conn, host)
     if team is None:
         raise HTTPException(status_code=404, detail="машина не привязана к команде")
-    return _page(request, conn, team)
+    return RedirectResponse(f"/team/{team.id}", status_code=303)
 
 
 @router.get("/team/{code}/events")
@@ -129,6 +129,8 @@ def _open_contest(conn, team):
     run = find_run(conn, team.event_id)
     if run is None or run.state.get("phase") != "work":
         raise HTTPException(status_code=409, detail="приём ответов закрыт")
+    if run.state.get("paused_remaining") is not None:
+        raise HTTPException(status_code=409, detail="конкурс на паузе")
     contest = get_contest(conn, run.state["contest_id"])
     attempt = attempt_for(conn, run.id, contest.id, team.id)
     if attempt is None:
@@ -145,6 +147,10 @@ async def team_answer(
     team = _team(conn, code)
     run, contest, attempt = _open_contest(conn, team)
     now = time.time()
+    if contest.kind == "video_question":
+        video = run.state.get("video") or {}
+        if video.get("answers_deadline") is None:
+            raise HTTPException(status_code=409, detail="окно ответов ещё не открыто")
     deadline = team_deadline(run, team.id)
     if deadline is not None and now > deadline:
         raise HTTPException(status_code=409, detail="время вышло")
@@ -169,6 +175,10 @@ async def team_finish(code: str, conn: Conn):
     run, contest, attempt = _open_contest(conn, team)
     now = time.time()
     answer = attempt["answer"] or {}
+    if contest.kind == "video_question":
+        video = run.state.get("video") or {}
+        if video.get("answers_deadline") is None:
+            raise HTTPException(status_code=409, detail="окно ответов ещё не открыто")
     if contest.kind == "multi_choice3" and not answer.get("selected"):
         raise HTTPException(status_code=400, detail="ничего не выбрано")
     if not submit(conn, run, contest.id, team.id, attempt["task_id"], answer, now):
