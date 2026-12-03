@@ -171,3 +171,30 @@ html, body { height: 100%; margin: 0; }
 [data-scene="video"] .timer,
 [data-scene="video"] .slide,
 [data-scene="video"] .quiz-board { display: none; }
+
+/* голос ведущего */
+.voice-text {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  color: #8b8f9a;
+  max-width: 80vw;
+  text-align: center;
+}
+
+.unlock {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  padding: .6rem 1rem;
+  font: inherit;
+  color: #12141a;
+  background: #e4b04a;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.unlock:disabled { opacity: .5; cursor: default; }

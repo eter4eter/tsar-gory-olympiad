@@ -611,3 +611,33 @@ async def tasks_delete(task_id: str, conn: Conn):
         raise HTTPException(status_code=404, detail="задание не найдено")
     delete_task(conn, task_id)
     return RedirectResponse(f"/master/contests/{task.contest_id}/tasks", status_code=303)
+
+
+@router.post("/master/voice/play")
+async def voice_play(request: Request, conn: Conn):
+    run = _active_run(conn)
+    contest = get_contest(conn, run.state.get("contest_id") or "")
+    form = await request.form()
+    line_id = str(form.get("line_id") or "")
+    lines = ((contest.payload or {}).get("voice") if contest else None) or []
+    line = next((item for item in lines if item.get("id") == line_id), None)
+    if line is None:
+        raise HTTPException(status_code=404, detail="реплика не найдена")
+    run.state["voice"] = {
+        "line_id": line_id,
+        "src": line.get("src"),
+        "text": line.get("text"),
+        "started_at": time.time(),
+    }
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
+    return _back()
+
+
+@router.post("/master/voice/stop")
+async def voice_stop(request: Request, conn: Conn):
+    run = _active_run(conn)
+    run.state["voice"] = None
+    save_run(conn, run)
+    broadcast(request.app, conn, run)
+    return _back()

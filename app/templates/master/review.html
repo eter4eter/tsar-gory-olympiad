@@ -10,6 +10,9 @@
   {% if contest.kind == 'video_question' %}
     {% include "master/video.html" %}
   {% endif %}
+  {% if (contest.payload or {}).get('voice') %}
+    {% include "master/voice.html" %}
+  {% endif %}
 
   <table class="review">
     <thead>

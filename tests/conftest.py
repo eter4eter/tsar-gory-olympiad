@@ -7,7 +7,7 @@ import pytest
 from app.config import Settings
 from app.db import connect, init_db
 from app.main import create_app
-from app.store.content import create_contest, create_task, list_tasks, update_task
+from app.store.content import create_contest, create_task, list_tasks, update_contest, update_task
 from app.store.events import create_event
 from app.store.play import (
     attempt_for,
@@ -206,6 +206,23 @@ def run_with_slides(conn, event, teams):
     run = start_run(conn, event.id)
     open_contest(conn, run, contest, [team.id for team in teams], now=1000.0)
     return run
+
+
+@pytest.fixture
+def seeded_c1_with_voice(conn, event, teams, contest_c1):
+    update_contest(
+        conn,
+        contest_c1.id,
+        payload={
+            "voice": [
+                {"id": "rules", "text": "Правила конкурса", "src": "/media/rules.mp3"},
+                {"id": "start", "text": "Начали", "src": "/media/start.mp3"},
+            ]
+        },
+    )
+    run = start_run(conn, event.id)
+    open_contest(conn, run, contest_c1, [team.id for team in teams], now=time.time())
+    return {"run": run, "contest": contest_c1, "teams": teams, "event": event}
 
 
 @pytest.fixture

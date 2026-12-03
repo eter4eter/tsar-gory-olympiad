@@ -12,6 +12,10 @@
   const videoQuestion = document.querySelector('[data-role="video-question"]');
   const videoAnswers = document.querySelector('[data-role="video-answers"]');
   let currentVideo = '';
+  const voiceEl = document.querySelector('[data-role="voice"]');
+  const voiceText = document.querySelector('[data-role="voice-text"]');
+  const unlockBtn = document.querySelector('[data-role="unlock"]');
+  let currentVoice = '';
 
   const MESSAGES = {
     idle: 'Скоро начало',
@@ -125,6 +129,35 @@
     }
   }
 
+  function renderVoice(voice) {
+    if (!voiceEl) return;
+    if (!voice) {
+      voiceEl.pause();
+      voiceEl.removeAttribute('src');
+      currentVoice = '';
+      if (voiceText) voiceText.textContent = '';
+      return;
+    }
+    const key = voice.line_id + '@' + voice.started_at;
+    if (key !== currentVoice) {
+      currentVoice = key;
+      voiceEl.src = voice.src;
+      voiceEl.play().catch(() => {});
+    }
+    if (voiceText) voiceText.textContent = voice.text || '';
+  }
+
+  if (unlockBtn) {
+    unlockBtn.addEventListener('click', () => {
+      const silent = new Audio(
+        'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+      );
+      silent.play().catch(() => {});
+      unlockBtn.textContent = 'Звук включён';
+      unlockBtn.disabled = true;
+    });
+  }
+
   function apply(state) {
     body.dataset.phase = state.phase || 'idle';
     if (title && state.contest) title.textContent = state.contest.title;
@@ -140,6 +173,7 @@
     if (state.teams) renderBoard(state.teams);
     renderQuiz(state.board, state);
     renderVideo(state.board);
+    renderVoice(state.voice);
   }
 
   const source = new EventSource('/screen/events');
