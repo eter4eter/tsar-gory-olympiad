@@ -8,6 +8,7 @@ from app.db import connect, init_db
 from app.main import create_app
 from app.store.content import create_contest, create_task
 from app.store.events import create_event
+from app.store.play import attempt_for, open_contest, save_draft, start_run
 from app.store.teams import create_team
 
 
@@ -47,6 +48,28 @@ def contest_c1(conn, event):
     for number in range(1, 4):
         create_task(conn, contest.id, number, payload={"statements": []}, answer={"correct": []})
     return contest
+
+
+@pytest.fixture
+def run(conn, event):
+    return start_run(conn, event.id)
+
+
+@pytest.fixture
+def two_attempts(conn, run, teams, contest_c1):
+    open_contest(conn, run, contest_c1, [t.id for t in teams], now=1000.0)
+    for team in teams[:2]:
+        assignment = attempt_for(conn, run.id, contest_c1.id, team.id)
+        save_draft(
+            conn,
+            run,
+            contest_c1.id,
+            team.id,
+            assignment["task_id"],
+            {"selected": ["a"]},
+            now=1010.0,
+        )
+    return run
 
 
 @pytest.fixture

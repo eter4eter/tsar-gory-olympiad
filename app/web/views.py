@@ -1,0 +1,94 @@
+import sqlite3
+import time
+
+from app.domain.run import Run
+from app.domain.timer import remaining
+from app.store.content import get_contest, get_task
+from app.store.play import attempt_for, team_deadline
+from app.store.teams import list_teams
+
+
+def totals(conn: sqlite3.Connection, run: Run) -> dict[str, int]:
+    sums = {team.id: 0 for team in list_teams(conn, run.event_id)}
+    rows = conn.execute(
+        "SELECT team_id, computed, override FROM scores WHERE run_id = ?", (run.id,)
+    ).fetchall()
+    for row in rows:
+        value = row["override"] if row["override"] is not None else row["computed"]
+        sums[row["team_id"]] = sums.get(row["team_id"], 0) + value
+    return sums
+
+
+def _slides(contest, state: dict, now: float) -> tuple[dict | None, int, int]:
+    payload = (contest.payload or {}) if contest else {}
+    slides_payload = payload.get("slides") or {}
+    images = slides_payload.get("images") or []
+    if not images:
+        return None, 0, 0
+    seconds = slides_payload.get("seconds") or 8
+    started = state.get("slides_started_at")
+    index = 0
+    if started is not None:
+        index = int((now - started) // seconds)
+        if slides_payload.get("loop"):
+            index %= len(images)
+        index = min(index, len(images) - 1)
+    return {"images": images, "seconds": seconds}, index, len(images)
+
+
+def snapshot(
+    conn: sqlite3.Connection,
+    run: Run,
+    role: str,
+    team_id: str | None = None,
+    now: float | None = None,
+) -> dict:
+    moment = time.time() if now is None else now
+    state = run.state
+    contest = get_contest(conn, state["contest_id"]) if state.get("contest_id") else None
+    team_totals = totals(conn, run)
+    slides, slides_index, slides_count = _slides(contest, state, moment)
+
+    payload = {
+        "server_now": moment,
+        "phase": state.get("phase"),
+        "contest": (
+            {
+                "id": contest.id,
+                "kind": contest.kind,
+                "title": contest.title,
+                "round_no": contest.round_no,
+                "work_seconds": contest.work_seconds,
+                "contest_seconds": contest.contest_seconds,
+            }
+            if contest
+            else None
+        ),
+        "teams": [
+            {"id": team.id, "name": team.name, "color": team.color, "total": team_totals.get(team.id, 0)}
+            for team in list_teams(conn, run.event_id)
+        ],
+        "work_remaining": remaining(state.get("work_deadline"), moment),
+        "contest_remaining": remaining(state.get("contest_deadline"), moment),
+        "slides": slides,
+        "slides_index": slides_index,
+        "slides_count": slides_count,
+        "voice": state.get("voice"),
+        "board": {"quiz": state.get("quiz"), "video": state.get("video")},
+    }
+
+    if role == "team" and team_id:
+        deadline = team_deadline(run, team_id)
+        attempt = attempt_for(conn, run.id, state["contest_id"], team_id) if state.get("contest_id") else None
+        task = get_task(conn, attempt["task_id"]) if attempt else None
+        payload["work_remaining"] = remaining(deadline, moment) if deadline is not None else 0
+        payload["my"] = {
+            "team_id": team_id,
+            "answer": attempt["answer"] if attempt else None,
+            "deadline": deadline,
+            "task": (
+                {"id": task.id, "no": task.no, "payload": task.payload} if task else None
+            ),
+            "submitted": attempt["submitted"] if attempt else False,
+        }
+    return payload
