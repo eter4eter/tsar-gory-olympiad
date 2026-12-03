@@ -24,6 +24,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.add_middleware(MasterAuthMiddleware)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    resolved.media_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/media", StaticFiles(directory=resolved.media_dir), name="media")
     app.include_router(auth_router)
     app.include_router(team_router)
     app.include_router(master_router)

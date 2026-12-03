@@ -1,0 +1,41 @@
+{% extends "master/base.html" %}
+{% block content %}
+  <h2>Задания · {{ contest.title }} ({{ contest.kind }})</h2>
+
+  <form id="media-form" class="media-form" enctype="multipart/form-data">
+    <input type="file" name="file" accept="image/*,video/*">
+    <button type="submit">Загрузить файл</button>
+    <output data-role="media-path"></output>
+  </form>
+
+  {% for task in tasks %}
+    <section class="task-edit">
+      <h3>Задание {{ task.no }}</h3>
+      <form method="post" action="/master/tasks/{{ task.id }}" class="task-form">
+        <label>payload
+          <textarea name="payload" rows="4">{{ task.payload | tojson }}</textarea>
+        </label>
+        <label>answer
+          <textarea name="answer" rows="3">{{ task.answer | tojson }}</textarea>
+        </label>
+        <button type="submit">Сохранить</button>
+      </form>
+      <form method="post" action="/master/tasks/{{ task.id }}/delete">
+        <button>Удалить задание</button>
+      </form>
+    </section>
+  {% endfor %}
+
+  <h3>Новое задание</h3>
+  <form method="post" action="/master/contests/{{ contest.id }}/tasks" class="task-form">
+    <label>payload
+      <textarea name="payload" rows="4">{}</textarea>
+    </label>
+    <label>answer
+      <textarea name="answer" rows="3">{}</textarea>
+    </label>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <p><a class="link" href="/master/contests">← к конкурсам</a></p>
+{% endblock %}

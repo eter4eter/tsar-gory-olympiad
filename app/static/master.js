@@ -33,3 +33,18 @@ document.querySelectorAll('button[data-points]').forEach((button) => {
     if (input) input.value = button.dataset.points;
   });
 });
+
+const mediaForm = document.getElementById('media-form');
+if (mediaForm) {
+  mediaForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const output = mediaForm.querySelector('[data-role="media-path"]');
+    const response = await fetch('/master/media', { method: 'POST', body: new FormData(mediaForm) });
+    if (!response.ok) {
+      if (output) output.textContent = 'Не загрузилось: ' + response.status;
+      return;
+    }
+    const data = await response.json();
+    if (output) output.textContent = data.path;
+  });
+}
