@@ -4,6 +4,7 @@ import httpx
 import pytest
 
 from app.config import Settings
+from app.db import connect, init_db
 from app.main import create_app
 
 
@@ -15,6 +16,14 @@ def settings(tmp_path: Path) -> Settings:
         pin="2468",
         port=8000,
     )
+
+
+@pytest.fixture
+def conn(settings: Settings):
+    init_db(settings.db_path)
+    connection = connect(settings.db_path)
+    yield connection
+    connection.close()
 
 
 @pytest.fixture
