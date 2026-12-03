@@ -6,7 +6,9 @@ import pytest
 from app.config import Settings
 from app.db import connect, init_db
 from app.main import create_app
+from app.store.content import create_contest, create_task
 from app.store.events import create_event
+from app.store.teams import create_team
 
 
 @pytest.fixture
@@ -30,6 +32,21 @@ def conn(settings: Settings):
 @pytest.fixture
 def event(conn):
     return create_event(conn, "Олимпиада 2026", "2026-12-20")
+
+
+@pytest.fixture
+def teams(conn, event):
+    return [create_team(conn, event.id, f"Команда {index}") for index in range(1, 4)]
+
+
+@pytest.fixture
+def contest_c1(conn, event):
+    contest = create_contest(
+        conn, event.id, 1, 1, "multi_choice3", "Исправленному верить", 120, 420
+    )
+    for number in range(1, 4):
+        create_task(conn, contest.id, number, payload={"statements": []}, answer={"correct": []})
+    return contest
 
 
 @pytest.fixture
