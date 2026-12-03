@@ -32,7 +32,7 @@
 
 ---
 
-### Задача 1: Каркас проекта и health
+### Task 1: Каркас проекта и health
 
 **Files:**
 - Create: `pyproject.toml`, `.gitignore`, `app/__init__.py`, `app/config.py`, `app/main.py`, `tests/conftest.py`, `tests/test_health.py`
@@ -60,7 +60,7 @@ async def test_health(client):
 
 ---
 
-### Задача 2: Схема базы и соединение
+### Task 2: Схема базы и соединение
 
 **Files:**
 - Create: `app/db.py`, `app/schema.sql`, `tests/test_db.py`
@@ -94,7 +94,7 @@ def test_init_twice_and_foreign_keys(tmp_path):
 
 ---
 
-### Задача 3: Хранилище команд и олимпиады
+### Task 3: Хранилище команд и олимпиады
 
 **Files:**
 - Create: `app/domain/models.py`, `app/store/__init__.py`, `app/store/events.py`, `app/store/teams.py`, `tests/test_store_teams.py`
@@ -128,7 +128,7 @@ def test_team_crud_and_ip(conn):
 
 ---
 
-### Задача 4: Хранилище конкурсов и заданий
+### Task 4: Хранилище конкурсов и заданий
 
 **Files:**
 - Create: `app/store/content.py`, `tests/test_store_content.py`
@@ -164,7 +164,7 @@ def test_contest_and_task_roundtrip(conn, event):
 
 ---
 
-### Задача 5: Начисление за конкурсы 1 и 3
+### Task 5: Начисление за конкурсы 1 и 3
 
 **Files:**
 - Create: `app/domain/scoring.py`, `tests/test_scoring.py`
@@ -209,7 +209,7 @@ def test_single_choice():
 
 ---
 
-### Задача 6: Перевод очков в места и турнирная таблица
+### Task 6: Перевод очков в места и турнирная таблица
 
 **Files:**
 - Create: `app/domain/rank.py`, `app/domain/standings.py`, `tests/test_rank.py`, `tests/test_standings.py`
@@ -254,7 +254,7 @@ def test_standings_sort_and_tie_break():
 
 ---
 
-### Задача 7: Таймеры и дедлайны
+### Task 7: Таймеры и дедлайны
 
 **Files:**
 - Create: `app/domain/timer.py`, `tests/test_timer.py`
@@ -286,7 +286,7 @@ def test_is_over():
 
 ---
 
-### Задача 8: Состояние партии, попытки и финализация черновика
+### Task 8: Состояние партии, попытки и финализация черновика
 
 **Files:**
 - Create: `app/domain/run.py`, `app/store/play.py`, `tests/test_play.py`
@@ -345,7 +345,7 @@ def test_run_survives_restart(conn, event, teams, contest_c1):
 
 ---
 
-### Задача 9: SSE-хаб и снимки состояния
+### Task 9: SSE-хаб и снимки состояния
 
 **Files:**
 - Create: `app/web/__init__.py`, `app/web/hub.py`, `app/web/views.py`, `tests/test_hub.py`, `tests/test_views.py`
@@ -380,7 +380,7 @@ def test_team_view_hides_other_answers(conn, run, two_attempts):
 
 ---
 
-### Задача 10: Доступ к пульту по PIN
+### Task 10: Доступ к пульту по PIN
 
 **Files:**
 - Create: `app/web/auth.py`, `app/templates/master/login.html`, `tests/test_auth.py`
@@ -417,7 +417,7 @@ async def test_right_pin_grants_access(client):
 
 ---
 
-### Задача 11: Экран команды для конкурса 1
+### Task 11: Экран команды для конкурса 1
 
 **Files:**
 - Create: `app/web/routes_team.py`, `app/templates/team/base.html`, `app/templates/team/task_multi.html`, `app/templates/team/wait.html`, `app/static/team.js`, `app/static/app.css`, `tests/test_team_c1.py`
@@ -458,7 +458,7 @@ async def test_bare_team_url_resolves_by_ip(client, seeded_c1_bound_ip):
 
 ---
 
-### Задача 12: Экран команды для конкурсов 2 и 3, состояния и перезагрузка
+### Task 12: Экран команды для конкурсов 2 и 3, состояния и перезагрузка
 
 **Files:**
 - Modify: `app/web/routes_team.py`, `app/templates/team/`, `app/static/team.js`
@@ -495,7 +495,7 @@ async def test_single_choice(client, seeded_c3):
 
 ---
 
-### Задача 13: Пульт — управление конкурсом
+### Task 13: Пульт — управление конкурсом
 
 **Files:**
 - Create: `app/web/routes_master.py`, `app/templates/master/console.html`, `app/templates/master/base.html`, `app/static/master.js`, `tests/test_master_control.py`
@@ -532,7 +532,7 @@ async def test_extend_one_team(master_client, seeded_open):
 
 ---
 
-### Задача 14: Пульт — разбор ответов, автобаллы и правка с причиной
+### Task 14: Пульт — разбор ответов, автобаллы и правка с причиной
 
 **Files:**
 - Create: `app/templates/master/review.html`, `tests/test_grading.py`
@@ -571,7 +571,7 @@ def test_manual_rubric_values(conn, run, c2):
 
 ---
 
-### Задача 15: Экран проектора — сцены, слайдшоу, таймер
+### Task 15: Экран проектора — сцены, слайдшоу, таймер
 
 **Files:**
 - Create: `app/web/routes_screen.py`, `app/templates/screen/base.html`, `app/templates/screen/rules.html`, `app/templates/screen/slides.html`, `app/templates/screen/results.html`, `app/static/screen.js`, `app/static/screen.css`, `tests/test_screen.py`
@@ -603,7 +603,7 @@ def test_slide_index_holds_last_when_over(conn, run_with_slides):
 
 ---
 
-### Задача 16: Автомат «Свояка»
+### Task 16: Автомат «Свояка»
 
 **Files:**
 - Create: `app/domain/quiz.py`, `tests/test_quiz.py`
@@ -663,7 +663,7 @@ def test_last_question_finishes():
 
 ---
 
-### Задача 17: «Свояк» на пульте, ноутбуках и проекторе
+### Task 17: «Свояк» на пульте, ноутбуках и проекторе
 
 **Files:**
 - Create: `app/templates/team/quiz.html`, `app/templates/master/quiz.html`, `app/templates/screen/quiz.html`, `tests/test_quiz_flow.py`
@@ -701,7 +701,7 @@ async def test_buzz_outside_steal_ignored(client, seeded_quiz):
 
 ---
 
-### Задача 18: Конкурс 5 — видео и одновременный ответ
+### Task 18: Конкурс 5 — видео и одновременный ответ
 
 **Files:**
 - Create: `app/templates/team/video_answer.html`, `app/templates/master/video.html`, `app/templates/screen/video.html`, `tests/test_video.py`
@@ -737,7 +737,7 @@ async def test_video_queue_starts_with_leader(master_client, seeded_video):
 
 ---
 
-### Задача 19: Редактирование команд и конкурсов в пульте
+### Task 19: Редактирование команд и конкурсов в пульте
 
 **Files:**
 - Create: `app/templates/master/teams.html`, `app/templates/master/contests.html`, `tests/test_edit_teams_contests.py`
@@ -773,7 +773,7 @@ async def test_edit_contest_timings(master_client, seeded_event):
 
 ---
 
-### Задача 20: Редактирование заданий и загрузка медиа
+### Task 20: Редактирование заданий и загрузка медиа
 
 **Files:**
 - Create: `app/templates/master/tasks.html`, `app/web/media.py`, `tests/test_edit_tasks.py`
@@ -810,7 +810,7 @@ async def test_upload_rejects_html(master_client):
 
 ---
 
-### Задача 21: Голос ведущего
+### Task 21: Голос ведущего
 
 **Files:**
 - Create: `app/templates/master/voice.html`, `app/static/screen.js` (дополнение), `tests/test_voice.py`
@@ -840,7 +840,7 @@ async def test_play_and_stop_voice(master_client, seeded_c1_with_voice):
 
 ---
 
-### Задача 22: Фиксация итогов, пересчёт и выгрузка
+### Task 22: Фиксация итогов, пересчёт и выгрузка
 
 **Files:**
 - Create: `app/web/routes_results.py`, `app/domain/export.py`, `tests/test_results.py`
@@ -882,7 +882,7 @@ async def test_final_scene_names_the_winner(master_client, seeded_full):
 
 ---
 
-### Задача 23: Развёртывание, демо-контент и прогон
+### Task 23: Развёртывание, демо-контент и прогон
 
 **Files:**
 - Create: `scripts/__init__.py`, `scripts/seed_demo.py`, `scripts/run.sh`, `README.md`, `docs/runbook.md`, `tests/test_seed.py`
