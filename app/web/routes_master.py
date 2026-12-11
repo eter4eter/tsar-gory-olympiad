@@ -59,7 +59,6 @@ from app.web.quiz_flow import (
 from app.web.templating import templates
 from app.web.video_flow import (
     current_task,
-    current_team,
     load_video,
     open_answers,
     reveal,
@@ -114,6 +113,10 @@ async def console(request: Request, conn: Conn):
 @router.post("/master/contest/{contest_id}/open")
 async def open_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
+    if contest.kind == "video_question" and len(list_tasks(conn, contest.id)) != 1:
+        raise HTTPException(
+            status_code=400, detail="в видео-конкурсе должно быть ровно одно задание"
+        )
     run = find_run(conn, contest.event_id) or start_run(conn, contest.event_id)
     teams = [team.id for team in list_teams(conn, contest.event_id)]
     try:
@@ -258,11 +261,9 @@ async def review(request: Request, contest_id: str, conn: Conn):
         }
     if contest.kind == "video_question":
         video = load_video(run)
-        team_id = current_team(video)
         context |= {
             "video": video,
-            "video_task": current_task(conn, run, contest, video),
-            "video_team": names.get(team_id),
+            "video_task": current_task(conn, video),
             "teams": list_teams(conn, contest.event_id),
         }
     return templates.TemplateResponse(request, "master/review.html", context)
@@ -355,20 +356,6 @@ def _active_video(conn, run):
     return contest
 
 
-@router.post("/master/video/next")
-async def video_next(request: Request, conn: Conn):
-    run = _active_run(conn)
-    _active_video(conn, run)
-    video = load_video(run)
-    video["index"] = min(video.get("index", -1) + 1, len(video.get("order") or []))
-    video["revealed"] = False
-    video["answers_deadline"] = None
-    save_run(conn, run)
-    audit(conn, run.id, "master", "video_next", {"index": video["index"]})
-    broadcast(request.app, conn, run)
-    return _back()
-
-
 @router.post("/master/video/open_answers")
 async def video_open_answers(request: Request, conn: Conn):
     run = _active_run(conn)
@@ -384,7 +371,7 @@ async def video_open_answers(request: Request, conn: Conn):
 async def video_reveal(request: Request, conn: Conn):
     run = _active_run(conn)
     contest = _active_video(conn, run)
-    reveal(conn, run, contest)
+    reveal(run)
     save_run(conn, run)
     audit(conn, run.id, "master", "video_reveal", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
@@ -600,6 +587,8 @@ async def tasks_page(contest_id: str, request: Request, conn: Conn):
 @router.post("/master/contests/{contest_id}/tasks")
 async def tasks_create(contest_id: str, request: Request, conn: Conn):
     contest = _contest(conn, contest_id)
+    if contest.kind == "video_question" and list_tasks(conn, contest.id):
+        raise HTTPException(status_code=409, detail="у видео-конкурса одно задание")
     form = await request.form()
     payload = _json_object(form, "payload")
     answer = _json_object(form, "answer")

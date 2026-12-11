@@ -72,16 +72,22 @@ def open_contest(
         "DELETE FROM attempts WHERE run_id = ? AND contest_id = ?", (run.id, contest.id)
     )
     for index, team_id in enumerate(team_ids):
+        task_id = pool[0].id if contest.kind == "video_question" else pool[index % len(pool)].id
         conn.execute(
             "INSERT OR REPLACE INTO assignments(run_id, contest_id, team_id, task_id)"
             " VALUES(?, ?, ?, ?)",
-            (run.id, contest.id, team_id, pool[index % len(pool)].id),
+            (run.id, contest.id, team_id, task_id),
         )
+    work_deadline = (
+        None
+        if contest.kind == "video_question"
+        else (deadline(now, contest.work_seconds) if contest.work_seconds else None)
+    )
     run.state.update(
         {
             "contest_id": contest.id,
             "phase": "work",
-            "work_deadline": deadline(now, contest.work_seconds) if contest.work_seconds else None,
+            "work_deadline": work_deadline,
             "contest_deadline": (
                 deadline(now, contest.contest_seconds) if contest.contest_seconds else None
             ),

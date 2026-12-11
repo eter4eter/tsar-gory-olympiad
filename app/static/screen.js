@@ -10,6 +10,7 @@
   const quizStatus = document.querySelector('[data-role="quiz-status"]');
   const videoEl = document.querySelector('[data-role="video"]');
   const videoQuestion = document.querySelector('[data-role="video-question"]');
+  const videoReference = document.querySelector('[data-role="video-reference"]');
   const videoAnswers = document.querySelector('[data-role="video-answers"]');
   let currentVideo = '';
   const voiceEl = document.querySelector('[data-role="voice"]');
@@ -101,12 +102,23 @@
     const video = board && board.video;
     if (!video) {
       if (body.dataset.scene === 'video') body.dataset.scene = '';
+      body.dataset.videoStage = '';
       if (videoEl) videoEl.removeAttribute('src');
+      if (videoReference) videoReference.textContent = '';
       currentVideo = '';
       return;
     }
     body.dataset.scene = 'video';
-    if (video.src && video.src !== currentVideo) {
+    body.dataset.videoStage = video.revealed
+      ? 'reference'
+      : (video.answers_deadline ? 'answers' : 'watch');
+    if (video.revealed) {
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.removeAttribute('src');
+      }
+      currentVideo = '';
+    } else if (video.src && video.src !== currentVideo) {
       currentVideo = video.src;
       if (videoEl) {
         videoEl.src = video.src;
@@ -114,18 +126,13 @@
       }
     }
     if (videoQuestion) {
-      videoQuestion.textContent = video.src
-        ? video.question || ''
-        : 'Видео закончились — открывайте ответы';
+      videoQuestion.textContent = video.question || '';
+    }
+    if (videoReference) {
+      videoReference.textContent = video.revealed ? video.reference || '' : '';
     }
     if (videoAnswers) {
       videoAnswers.textContent = '';
-      (video.answers || []).forEach((row) => {
-        const line = document.createElement('div');
-        line.className = 'video-answer';
-        line.textContent = row.team_name + ': ' + (row.reference || '—');
-        videoAnswers.append(line);
-      });
     }
   }
 

@@ -161,14 +161,21 @@ html, body { height: 100%; margin: 0; }
   max-width: 80vw;
 }
 
-[data-scene="video"] .video-answers {
-  display: grid;
-  gap: .4rem;
-  font-size: 1.5rem;
+[data-scene="video"] .video-reference {
+  display: none;
+  font-size: 2.6rem;
   color: #e4b04a;
+  max-width: 80vw;
 }
 
-[data-scene="video"] .timer,
+[data-scene="video"][data-video-stage="reference"] .video-reference { display: block; }
+
+[data-scene="video"][data-video-stage="reference"] .video-screen video { display: none; }
+
+[data-scene="video"][data-video-stage="reference"] .video-question { display: none; }
+
+[data-scene="video"][data-video-stage="answers"] .timer { display: block; }
+
 [data-scene="video"] .slide,
 [data-scene="video"] .quiz-board { display: none; }
 

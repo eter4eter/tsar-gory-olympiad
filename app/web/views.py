@@ -37,30 +37,22 @@ def _slides(contest, state: dict, now: float) -> tuple[dict | None, int, int]:
     return {"images": images, "seconds": seconds}, index, len(images)
 
 
-def _video_board(conn, run: Run, contest, role: str) -> dict:
+def _video_board(conn, run: Run, contest, role: str) -> dict | None:
     video = run.state.get("video") or {}
-    order = video.get("order") or []
-    index = video.get("index", -1)
-    team_id = order[index] if 0 <= index < len(order) else None
-    names = {team.id: team.name for team in list_teams(conn, run.event_id)}
-    task = None
-    if team_id is not None:
-        attempt = attempt_for(conn, run.id, contest.id, team_id)
-        task = get_task(conn, attempt["task_id"]) if attempt else None
-    board = {
-        "team_id": team_id,
-        "team_name": names.get(team_id),
-        "src": (task.payload or {}).get("video") if task else None,
-        "question": (task.payload or {}).get("question") if task else None,
-        "index": index,
-        "count": len(order),
+    task_id = video.get("task_id")
+    task = get_task(conn, task_id) if task_id else None
+    if task is None:
+        return None
+    revealed = bool(video.get("revealed"))
+    return {
+        "src": (task.payload or {}).get("video"),
+        "question": (task.payload or {}).get("question"),
         "answers_deadline": video.get("answers_deadline"),
-        "revealed": bool(video.get("revealed")),
-        "answers": [],
+        "revealed": revealed,
+        "reference": (
+            (task.answer or {}).get("reference") if revealed and role != "team" else None
+        ),
     }
-    if board["revealed"] and role != "team":
-        board["answers"] = video.get("answers") or []
-    return board
 
 
 def _quiz_board(conn, contest, state: dict, role: str) -> dict:

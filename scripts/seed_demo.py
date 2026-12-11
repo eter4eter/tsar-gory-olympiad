@@ -78,14 +78,13 @@ def seed_demo(conn) -> str:
         )
 
     contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео-вопрос", 0, 0)
-    for number in range(1, 9):
-        create_task(
-            conn,
-            contest.id,
-            number,
-            payload={"video": "/media/demo.mp4", "question": f"Видео-вопрос {number}"},
-            answer={"reference": f"Эталон {number}"},
-        )
+    create_task(
+        conn,
+        contest.id,
+        1,
+        payload={"video": "/media/demo.mp4", "question": "Видео-вопрос"},
+        answer={"reference": "Эталон"},
+    )
     return event.id
 
 

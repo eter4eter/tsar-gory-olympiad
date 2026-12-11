@@ -2,7 +2,7 @@
 {% block content %}
   <h1 class="contest-title">Видео-вопрос</h1>
   {% if not answers_open %}
-    <div class="center">Смотрим видео соперников — ответы откроются одновременно</div>
+    <div class="center">Смотрим видео — ответы откроются одновременно</div>
   {% else %}
     <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
     {% if task %}

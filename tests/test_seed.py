@@ -19,6 +19,10 @@ def test_seed_creates_full_event(tmp_path):
         "video_question",
     ]
     assert all(list_tasks(conn, contest.id) for contest in list_contests(conn, event_id))
+    video = next(
+        contest for contest in list_contests(conn, event_id) if contest.kind == "video_question"
+    )
+    assert len(list_tasks(conn, video.id)) == 1
 
 
 def test_seed_is_idempotent(tmp_path):
