@@ -137,6 +137,70 @@ def build_task(
         payload["prompt"] = prompt
         payload["images"] = _lines(form.get("images"))
         answer["reference"] = reference
+    elif kind == "single_choice":
+        rows = itertools.zip_longest(
+            form.getlist("item_id"),
+            form.getlist("item_text"),
+            fillvalue="",
+        )
+        items = []
+        row_ids = {}
+        used = set()
+        counter = 0
+        for row_index, (item_id, text) in enumerate(rows):
+            text = str(text or "").strip()
+            if not text:
+                continue
+            item_id = str(item_id or "").strip()
+            if item_id:
+                used.add(item_id)
+            else:
+                while True:
+                    counter += 1
+                    candidate = f"i{counter}"
+                    if candidate not in used:
+                        item_id = candidate
+                        used.add(item_id)
+                        break
+            row_ids[row_index] = item_id
+            items.append({"id": item_id, "text": text})
+        if not items:
+            raise ValueError("нужен хотя бы один вариант")
+        raw_index = str(form.get("correct_index") or "").strip()
+        if not raw_index:
+            raise ValueError("выберите верный вариант")
+        correct_index = _int(raw_index)
+        if correct_index not in row_ids:
+            raise ValueError("выберите верный вариант")
+        if "prompt" in form:
+            prompt = str(form.get("prompt") or "").strip()
+            if prompt:
+                payload["prompt"] = prompt
+            else:
+                payload.pop("prompt", None)
+        payload["items"] = items
+        payload.pop("options", None)
+        answer["correct"] = row_ids[correct_index]
+    elif kind == "quiz_board":
+        category = str(form.get("category") or "").strip()
+        question = str(form.get("question") or "").strip()
+        answer_text = str(form.get("answer_text") or "").strip()
+        if not category or not question or not answer_text:
+            raise ValueError("заполните категорию, вопрос и ответ")
+        value = _int(str(form.get("value") or "0").strip())
+        if value <= 0:
+            raise ValueError("номинал — целое больше нуля")
+        payload["category"] = category
+        payload["value"] = value
+        payload["question"] = question
+        payload["answer_text"] = answer_text
+    elif kind == "video_question":
+        video = str(form.get("video") or "").strip()
+        if not video:
+            raise ValueError("нужен путь к видео")
+        payload["video"] = video
+        payload["question"] = str(form.get("question") or "").strip()
+        answer["reference"] = str(form.get("reference") or "").strip()
     return payload, answer
 
 

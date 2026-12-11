@@ -17,6 +17,7 @@ from app.store.play import (
 )
 from app.store.teams import team_by_code, team_by_machine_ip
 from app.web.broadcast import broadcast
+from app.web.config_forms import task_items
 from app.web.deps import Conn
 from app.web.quiz_flow import load_quiz, store_quiz
 from app.web.templating import templates
@@ -98,6 +99,7 @@ def _page(request: Request, conn, team):
     if contest.kind == "free_text":
         return templates.TemplateResponse(request, "team/task_text.html", context)
     if contest.kind == "single_choice":
+        context |= {"items": task_items(task.payload) if task else []}
         return templates.TemplateResponse(request, "team/task_single.html", context)
     return templates.TemplateResponse(
         request, "team/wait.html", context | {"message": "Скоро здесь появится задание"}

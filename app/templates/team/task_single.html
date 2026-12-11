@@ -4,7 +4,7 @@
   <h1 class="contest-title">{{ contest.title }}</h1>
   {% if task and task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
   <div class="options">
-    {% for item in (task.payload.items if task else []) %}
+    {% for item in items %}
       <label class="option">
         <input type="radio" name="option" value="{{ item.id }}"
                {% if item.id == selected %}checked{% endif %}

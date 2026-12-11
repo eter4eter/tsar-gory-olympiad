@@ -59,8 +59,55 @@
             <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
           </div>
 
-        {% else %}
-          <p class="col-12 empty">Форма для вида {{ contest.kind }} появится в следующем шаге.</p>
+        {% elif contest.kind == 'single_choice' %}
+          <label class="col-md-5">Задание
+            <input class="form-control" name="prompt" value="{{ task.payload.prompt or '' }}">
+          </label>
+          <fieldset class="col-12 mt-2">
+            <legend class="fs-6">Варианты и верный</legend>
+            {% for item in view["items"] + [{'id': '', 'text': ''}, {'id': '', 'text': ''}, {'id': '', 'text': ''}] %}
+              <div class="row g-2 align-items-center mb-1">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <label class="col-md-9">Текст
+                  <input class="form-control" name="item_text" value="{{ item.text }}">
+                </label>
+                <label class="col-md-3 form-check mt-4">
+                  <input class="form-check-input" type="radio" name="correct_index" value="{{ loop.index0 }}"
+                         {% if item.id and item.id == task.answer.correct %}checked{% endif %}>
+                  <span class="form-check-label">Верный</span>
+                </label>
+              </div>
+            {% endfor %}
+          </fieldset>
+
+        {% elif contest.kind == 'quiz_board' %}
+          <label class="col-md-3">Категория
+            <input class="form-control" name="category" value="{{ task.payload.category or '' }}" required>
+          </label>
+          <label class="col-md-2">Номинал
+            <input class="form-control" name="value" type="number" min="1" value="{{ task.payload.value or 10 }}" required>
+          </label>
+          <label class="col-md-7">Вопрос
+            <input class="form-control" name="question" value="{{ task.payload.question or '' }}" required>
+          </label>
+          <label class="col-12">Ответ
+            <input class="form-control" name="answer_text" value="{{ task.payload.answer_text or '' }}" required>
+          </label>
+
+        {% elif contest.kind == 'video_question' %}
+          <div class="col-md-6" data-media-field>
+            <label>Видео
+              <input class="form-control" name="video" value="{{ task.payload.video or '' }}" data-media-target required>
+            </label>
+            <input class="form-control mt-1" type="file" accept="video/*" data-media-upload>
+          </div>
+          <label class="col-md-6">Вопрос
+            <input class="form-control" name="question" value="{{ task.payload.question or '' }}">
+          </label>
+          <label class="col-12">Эталон
+            <input class="form-control" name="reference" value="{{ task.answer.reference or '' }}">
+          </label>
+
         {% endif %}
 
         <div class="col-12 mt-2">
@@ -73,6 +120,7 @@
     </section>
   {% endfor %}
 
+  {% if not (contest.kind == 'video_question' and views) %}
   <h3 class="h5 mt-4">Новое задание</h3>
   <form method="post" action="/master/contests/{{ contest.id }}/tasks" class="task-form card shadow-sm p-3 row g-2 align-items-end">
     <label class="col-md-2">Номер
@@ -120,14 +168,61 @@
         <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
       </div>
 
-    {% else %}
-      <p class="col-12 empty">Форма для вида {{ contest.kind }} появится в следующем шаге.</p>
+    {% elif contest.kind == 'single_choice' %}
+      <label class="col-md-5">Задание
+        <input class="form-control" name="prompt">
+      </label>
+      <fieldset class="col-12 mt-2">
+        <legend class="fs-6">Варианты и верный</legend>
+        {% for index in range(3) %}
+          <div class="row g-2 align-items-center mb-1">
+            <input type="hidden" name="item_id" value="">
+            <label class="col-md-9">Текст
+              <input class="form-control" name="item_text">
+            </label>
+            <label class="col-md-3 form-check mt-4">
+              <input class="form-check-input" type="radio" name="correct_index" value="{{ index }}">
+              <span class="form-check-label">Верный</span>
+            </label>
+          </div>
+        {% endfor %}
+      </fieldset>
+
+    {% elif contest.kind == 'quiz_board' %}
+      <label class="col-md-3">Категория
+        <input class="form-control" name="category" required>
+      </label>
+      <label class="col-md-2">Номинал
+        <input class="form-control" name="value" type="number" min="1" value="10" required>
+      </label>
+      <label class="col-md-7">Вопрос
+        <input class="form-control" name="question" required>
+      </label>
+      <label class="col-12">Ответ
+        <input class="form-control" name="answer_text" required>
+      </label>
+
+    {% elif contest.kind == 'video_question' %}
+      <div class="col-md-6" data-media-field>
+        <label>Видео
+          <input class="form-control" name="video" data-media-target required>
+        </label>
+        <input class="form-control mt-1" type="file" accept="video/*" data-media-upload>
+      </div>
+      <label class="col-md-6">Вопрос
+        <input class="form-control" name="question">
+      </label>
+      <label class="col-12">Эталон
+        <input class="form-control" name="reference">
+      </label>
+
     {% endif %}
 
     <div class="col-12 mt-2">
-      <button class="btn btn-primary" type="submit">Добавить</button>
+      <button class="btn btn-primary" type="submit">Добавить задание</button>
     </div>
   </form>
+  {% endif %}
 
   <p class="mt-4"><a class="link-primary" href="/master/contests">← к конкурсам</a></p>
 {% endblock %}
