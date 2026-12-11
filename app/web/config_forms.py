@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import itertools
 
 from app.domain.rank import DEFAULT_PLACE_POINTS

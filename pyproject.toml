@@ -2,7 +2,7 @@
 name = "tsar-gory-olympiad"
 version = "0.1.0"
 description = "Приложение для проведения олимпиады в локальной сети"
-requires-python = ">=3.12"
+requires-python = ">=3.9"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn>=0.32",
@@ -26,4 +26,4 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py39"

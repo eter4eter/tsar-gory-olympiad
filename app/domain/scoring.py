@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from collections.abc import Mapping, Sequence
 
 DEFAULT_MATRIX: dict[tuple[int, int], int] = {

@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+
 def deadline(started_at: float, seconds: int) -> float:
     return started_at + seconds
 
