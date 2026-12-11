@@ -48,3 +48,18 @@ if (mediaForm) {
     if (output) output.textContent = data.path;
   });
 }
+
+document.querySelectorAll('[data-media-upload]').forEach((input) => {
+  input.addEventListener('change', async () => {
+    const field = input.closest('[data-media-field]');
+    const target = field && field.querySelector('[data-media-target]');
+    const body = new FormData();
+    body.append('file', input.files[0]);
+    const response = await fetch('/master/media', { method: 'POST', body });
+    if (!response.ok || !target) return;
+    const data = await response.json();
+    target.value = target.dataset.mediaAppend
+      ? (target.value.trim() + '\n' + data.path).trim()
+      : data.path;
+  });
+});
