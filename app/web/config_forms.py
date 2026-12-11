@@ -44,11 +44,7 @@ def parse_rubric(kind: str, form, existing: dict) -> dict:
 def parse_payload(form, existing: dict) -> dict:
     payload = dict(existing or {})
     if "slides_images" in form:
-        images = [
-            line.strip()
-            for line in str(form.get("slides_images") or "").splitlines()
-            if line.strip()
-        ]
+        images = _lines(form.get("slides_images"))
         seconds = _int(str(form.get("slides_seconds") or "0").strip())
         if seconds < 1:
             raise ValueError("интервал слайдшоу — не меньше 1 с")
@@ -73,6 +69,79 @@ def parse_payload(form, existing: dict) -> dict:
             )
         payload["voice"] = voice
     return payload
+
+
+def _lines(value) -> list[str]:
+    return [line.strip() for line in str(value or "").splitlines() if line.strip()]
+
+
+def build_task(
+    kind: str,
+    form,
+    existing_payload: dict | None = None,
+    existing_answer: dict | None = None,
+) -> tuple[dict, dict]:
+    payload = dict(existing_payload or {})
+    answer = dict(existing_answer or {})
+    if kind == "multi_choice3":
+        rows = itertools.zip_longest(
+            form.getlist("statement_id"),
+            form.getlist("statement_text"),
+            fillvalue="",
+        )
+        statements = []
+        row_ids = {}
+        used = set()
+        counter = 0
+        for row_index, (line_id, text) in enumerate(rows):
+            text = str(text or "").strip()
+            if not text:
+                continue
+            line_id = str(line_id or "").strip()
+            if line_id:
+                used.add(line_id)
+            else:
+                while True:
+                    counter += 1
+                    candidate = f"s{counter}"
+                    if candidate not in used:
+                        line_id = candidate
+                        used.add(line_id)
+                        break
+            row_ids[row_index] = line_id
+            statements.append({"id": line_id, "text": text})
+        if not statements:
+            raise ValueError("нужно хотя бы одно утверждение")
+        correct = [
+            row_ids[index]
+            for index in (_int(value) for value in form.getlist("correct"))
+            if index in row_ids
+        ]
+        if not correct:
+            raise ValueError("отметьте хотя бы одно верное утверждение")
+        payload["statements"] = statements
+        answer["correct"] = correct
+        for key in ("note", "portrait"):
+            value = str(form.get(key) or "").strip()
+            if value:
+                payload[key] = value
+            else:
+                payload.pop(key, None)
+    elif kind == "free_text":
+        prompt = str(form.get("prompt") or "").strip()
+        if not prompt:
+            raise ValueError("нужен текст задания")
+        reference = str(form.get("reference") or "").strip()
+        if not reference:
+            raise ValueError("нужен эталон")
+        payload["prompt"] = prompt
+        payload["images"] = _lines(form.get("images"))
+        answer["reference"] = reference
+    return payload, answer
+
+
+def task_items(payload: dict) -> list[dict]:
+    return payload.get("items") or payload.get("options") or []
 
 
 def contest_view(contest) -> dict:

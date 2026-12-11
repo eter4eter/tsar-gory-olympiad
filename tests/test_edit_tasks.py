@@ -1,6 +1,4 @@
-import json
-
-from app.store.content import list_tasks
+from app.store.content import get_task, list_tasks, update_task
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
 
@@ -17,8 +15,11 @@ async def test_upload_png_and_reference_from_task(master_client, conn, settings,
     await master_client.post(
         f"/master/tasks/{task.id}",
         data={
-            "payload": json.dumps({"portrait": path, "statements": []}),
-            "answer": json.dumps({"correct": []}),
+            "no": str(task.no),
+            "portrait": path,
+            "statement_id": [""],
+            "statement_text": ["A"],
+            "correct": ["0"],
         },
         follow_redirects=False,
     )
@@ -41,23 +42,16 @@ async def test_media_is_served(master_client):
     assert served.content == PNG
 
 
-async def test_bad_task_json_rejected(master_client, conn, seeded_c1):
-    contest = seeded_c1["contest"]
-    task = list_tasks(conn, contest.id)[0]
-    response = await master_client.post(
-        f"/master/tasks/{task.id}", data={"payload": "{oops"}, follow_redirects=False
-    )
-    assert response.status_code == 400
-
-
 async def test_create_and_delete_task(master_client, conn, seeded_event):
     contest = seeded_event["c1"]
     before = len(list_tasks(conn, contest.id))
     await master_client.post(
         f"/master/contests/{contest.id}/tasks",
         data={
-            "payload": json.dumps({"statements": []}),
-            "answer": json.dumps({"correct": []}),
+            "no": "4",
+            "statement_id": [""],
+            "statement_text": ["A"],
+            "correct": ["0"],
         },
         follow_redirects=False,
     )
@@ -73,3 +67,97 @@ async def test_tasks_page_renders(master_client, seeded_c1):
     page = await master_client.get(f"/master/contests/{contest.id}/tasks")
     assert page.status_code == 200
     assert "Задания" in page.text
+
+
+async def test_create_multi_choice_from_form(master_client, conn, seeded_event):
+    contest = seeded_event["c1"]
+    response = await master_client.post(
+        f"/master/contests/{contest.id}/tasks",
+        data={
+            "no": "4",
+            "note": "примечание",
+            "portrait": "/media/p.png",
+            "statement_id": ["", ""],
+            "statement_text": ["Первое", "Второе"],
+            "correct": ["0"],
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    task = next(t for t in list_tasks(conn, contest.id) if t.no == 4)
+    assert task.payload["statements"] == [
+        {"id": "s1", "text": "Первое"},
+        {"id": "s2", "text": "Второе"},
+    ]
+    assert task.answer["correct"] == ["s1"]
+
+
+async def test_update_multi_choice_preserves_ids_and_unknown_keys(
+    master_client, conn, seeded_c1
+):
+    task = list_tasks(conn, seeded_c1["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"statements": [{"id": "s7", "text": "A"}], "extra": 1},
+        answer={"correct": ["s7"], "extra": 2},
+    )
+    await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": "1",
+            "statement_id": ["s7"],
+            "statement_text": ["A"],
+            "correct": ["0"],
+            "note": "",
+            "portrait": "",
+        },
+        follow_redirects=False,
+    )
+    again = get_task(conn, task.id)
+    assert again.payload["statements"] == [{"id": "s7", "text": "A"}]
+    assert again.payload["extra"] == 1
+    assert again.answer["extra"] == 2
+
+
+async def test_free_text_from_form(master_client, conn, seeded_event):
+    contest = seeded_event["c2"]
+    await master_client.post(
+        f"/master/contests/{contest.id}/tasks",
+        data={
+            "no": "2",
+            "prompt": "Что это?",
+            "images": "/media/a.png\n/media/b.png",
+            "reference": "кетоацидоз",
+        },
+        follow_redirects=False,
+    )
+    task = next(t for t in list_tasks(conn, contest.id) if t.no == 2)
+    assert task.payload == {"prompt": "Что это?", "images": ["/media/a.png", "/media/b.png"]}
+    assert task.answer == {"reference": "кетоацидоз"}
+
+
+async def test_empty_statement_rows_skipped(master_client, conn, seeded_event):
+    contest = seeded_event["c1"]
+    await master_client.post(
+        f"/master/contests/{contest.id}/tasks",
+        data={
+            "no": "5",
+            "statement_text": ["A", "", ""],
+            "statement_id": ["", "", ""],
+            "correct": ["0"],
+        },
+        follow_redirects=False,
+    )
+    task = next(t for t in list_tasks(conn, contest.id) if t.no == 5)
+    assert len(task.payload["statements"]) == 1
+
+
+async def test_multi_choice_without_correct_rejected(master_client, conn, seeded_event):
+    contest = seeded_event["c1"]
+    response = await master_client.post(
+        f"/master/contests/{contest.id}/tasks",
+        data={"no": "6", "statement_text": ["A"], "statement_id": [""]},
+        follow_redirects=False,
+    )
+    assert response.status_code == 400

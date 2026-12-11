@@ -6,14 +6,19 @@ from fastapi.responses import RedirectResponse
 
 from app.store.content import (
     create_contest,
+    create_task,
     delete_contest,
+    delete_task,
     get_contest,
+    get_task,
     list_contests,
+    list_tasks,
     update_contest,
+    update_task,
 )
 from app.store.events import create_event, list_events, update_event
 from app.store.play import find_run
-from app.web.config_forms import contest_view, parse_payload, parse_rubric
+from app.web.config_forms import build_task, contest_view, parse_payload, parse_rubric, task_items
 from app.web.deps import Conn
 from app.web.templating import templates
 
@@ -76,6 +81,13 @@ def _event(conn):
     if not events:
         raise HTTPException(status_code=404, detail="нет событий")
     return events[-1]
+
+
+def _contest(conn, contest_id: str):
+    contest = get_contest(conn, contest_id)
+    if contest is None:
+        raise HTTPException(status_code=404, detail="конкурс не найден")
+    return contest
 
 
 def _int_field(form, name: str, default: int = 0) -> int:
@@ -149,3 +161,97 @@ async def contests_delete(contest_id: str, conn: Conn):
         raise HTTPException(status_code=409, detail="партия уже начата")
     delete_contest(conn, contest_id)
     return RedirectResponse("/master/contests", status_code=303)
+
+
+def _validate_task(kind: str, payload: dict, answer: dict) -> None:
+    if kind == "multi_choice3":
+        if not isinstance(payload.get("statements", []), list) or not isinstance(
+            answer.get("correct", []), list
+        ):
+            raise HTTPException(status_code=400, detail="нужны список утверждений и список верных")
+    elif kind == "single_choice":
+        if not isinstance(answer.get("correct", ""), str):
+            raise HTTPException(status_code=400, detail="верный вариант — строка")
+    elif kind == "free_text":
+        if not isinstance(answer.get("reference", ""), str):
+            raise HTTPException(status_code=400, detail="эталон — строка")
+    elif kind == "quiz_board":
+        for key in ("category", "question", "answer_text"):
+            if not payload.get(key):
+                raise HTTPException(status_code=400, detail=f"в вопросе нет поля {key}")
+        if not isinstance(payload.get("value", 0), int):
+            raise HTTPException(status_code=400, detail="номинал — целое число")
+    elif kind == "video_question":
+        if not payload.get("video"):
+            raise HTTPException(status_code=400, detail="нет пути к видео")
+        if not isinstance(answer.get("reference", ""), str):
+            raise HTTPException(status_code=400, detail="эталон — строка")
+
+
+def _task_number(form, conn, contest) -> int:
+    raw = str(form.get("no") or "").strip()
+    if not raw:
+        return max((task.no for task in list_tasks(conn, contest.id)), default=0) + 1
+    return _int_field(form, "no")
+
+
+@router.get("/master/contests/{contest_id}/tasks")
+async def tasks_page(contest_id: str, request: Request, conn: Conn):
+    contest = _contest(conn, contest_id)
+    tasks = list_tasks(conn, contest.id)
+    return templates.TemplateResponse(
+        request,
+        "master/tasks.html",
+        {
+            "request": request,
+            "contest": contest,
+            "views": [{"task": task, "items": task_items(task.payload)} for task in tasks],
+        },
+    )
+
+
+@router.post("/master/contests/{contest_id}/tasks")
+async def tasks_create(contest_id: str, request: Request, conn: Conn):
+    contest = _contest(conn, contest_id)
+    if contest.kind == "video_question" and list_tasks(conn, contest.id):
+        raise HTTPException(status_code=409, detail="у видео-конкурса одно задание")
+    form = await request.form()
+    try:
+        payload, answer = build_task(contest.kind, form)
+        _validate_task(contest.kind, payload, answer)
+        number = _task_number(form, conn, contest)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
+    create_task(conn, contest.id, number, payload, answer)
+    return RedirectResponse(f"/master/contests/{contest.id}/tasks", status_code=303)
+
+
+@router.post("/master/tasks/{task_id}")
+async def tasks_update(task_id: str, request: Request, conn: Conn):
+    task = get_task(conn, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="задание не найдено")
+    contest = _contest(conn, task.contest_id)
+    form = await request.form()
+    if not str(form.get("no") or "").strip():
+        raise HTTPException(status_code=400, detail="номер задания обязателен")
+    try:
+        payload, answer = build_task(contest.kind, form, task.payload, task.answer)
+        _validate_task(contest.kind, payload, answer)
+        number = _int_field(form, "no")
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
+    update_task(conn, task_id, no=number, payload=payload, answer=answer)
+    return RedirectResponse(f"/master/contests/{contest.id}/tasks", status_code=303)
+
+
+@router.post("/master/tasks/{task_id}/delete")
+async def tasks_delete(task_id: str, conn: Conn):
+    task = get_task(conn, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="задание не найдено")
+    contest = get_contest(conn, task.contest_id)
+    if contest is not None and find_run(conn, contest.event_id) is not None:
+        raise HTTPException(status_code=409, detail="партия уже начата")
+    delete_task(conn, task_id)
+    return RedirectResponse(f"/master/contests/{task.contest_id}/tasks", status_code=303)

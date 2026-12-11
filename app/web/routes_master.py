@@ -1,4 +1,3 @@
-import json
 import time
 from typing import Annotated
 
@@ -9,13 +8,10 @@ from app.domain.quiz import judge, tick
 from app.domain.scoring import MANUAL_RUBRICS
 from app.domain.timer import remaining
 from app.store.content import (
-    create_task,
-    delete_task,
     get_contest,
     get_task,
     list_contests,
     list_tasks,
-    update_task,
 )
 from app.store.events import list_events
 from app.store.play import (
@@ -453,94 +449,6 @@ async def media_upload(
     file: Annotated[UploadFile, File()],
 ):
     return save_upload(file, request.app.state.settings.media_dir)
-
-
-def _json_object(form, name: str) -> dict:
-    raw = form.get(name)
-    if raw is None:
-        raise HTTPException(status_code=400, detail=f"{name} — обязательное поле")
-    try:
-        value = json.loads(str(raw))
-    except json.JSONDecodeError:
-        raise HTTPException(status_code=400, detail=f"{name} — некорректный JSON") from None
-    if not isinstance(value, dict):
-        raise HTTPException(status_code=400, detail=f"{name} должен быть объектом")
-    return value
-
-
-def _validate_task(kind: str, payload: dict, answer: dict) -> None:
-    if kind == "multi_choice3":
-        if not isinstance(payload.get("statements", []), list) or not isinstance(
-            answer.get("correct", []), list
-        ):
-            raise HTTPException(status_code=400, detail="нужны список утверждений и список верных")
-    elif kind == "single_choice":
-        if not isinstance(answer.get("correct", ""), str):
-            raise HTTPException(status_code=400, detail="верный вариант — строка")
-    elif kind == "free_text":
-        if not isinstance(answer.get("reference", ""), str):
-            raise HTTPException(status_code=400, detail="эталон — строка")
-    elif kind == "quiz_board":
-        for key in ("category", "question", "answer_text"):
-            if not payload.get(key):
-                raise HTTPException(status_code=400, detail=f"в вопросе нет поля {key}")
-        if not isinstance(payload.get("value", 0), int):
-            raise HTTPException(status_code=400, detail="номинал — целое число")
-    elif kind == "video_question":
-        if not payload.get("video"):
-            raise HTTPException(status_code=400, detail="нет пути к видео")
-        if not isinstance(answer.get("reference", ""), str):
-            raise HTTPException(status_code=400, detail="эталон — строка")
-
-
-@router.get("/master/contests/{contest_id}/tasks")
-async def tasks_page(contest_id: str, request: Request, conn: Conn):
-    contest = _contest(conn, contest_id)
-    return templates.TemplateResponse(
-        request,
-        "master/tasks.html",
-        {"request": request, "contest": contest, "tasks": list_tasks(conn, contest.id)},
-    )
-
-
-@router.post("/master/contests/{contest_id}/tasks")
-async def tasks_create(contest_id: str, request: Request, conn: Conn):
-    contest = _contest(conn, contest_id)
-    if contest.kind == "video_question" and list_tasks(conn, contest.id):
-        raise HTTPException(status_code=409, detail="у видео-конкурса одно задание")
-    form = await request.form()
-    payload = _json_object(form, "payload")
-    answer = _json_object(form, "answer")
-    _validate_task(contest.kind, payload, answer)
-    numbers = [task.no for task in list_tasks(conn, contest.id)]
-    create_task(conn, contest.id, max(numbers or [0]) + 1, payload, answer)
-    return RedirectResponse(f"/master/contests/{contest.id}/tasks", status_code=303)
-
-
-@router.post("/master/tasks/{task_id}")
-async def tasks_update(task_id: str, request: Request, conn: Conn):
-    task = get_task(conn, task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="задание не найдено")
-    contest = _contest(conn, task.contest_id)
-    form = await request.form()
-    payload = _json_object(form, "payload") if "payload" in form else task.payload
-    answer = _json_object(form, "answer") if "answer" in form else task.answer
-    _validate_task(contest.kind, payload, answer)
-    update_task(conn, task_id, payload=payload, answer=answer)
-    return RedirectResponse(f"/master/contests/{contest.id}/tasks", status_code=303)
-
-
-@router.post("/master/tasks/{task_id}/delete")
-async def tasks_delete(task_id: str, conn: Conn):
-    task = get_task(conn, task_id)
-    if task is None:
-        raise HTTPException(status_code=404, detail="задание не найдено")
-    contest = get_contest(conn, task.contest_id)
-    if contest is not None and find_run(conn, contest.event_id) is not None:
-        raise HTTPException(status_code=409, detail="партия уже начата")
-    delete_task(conn, task_id)
-    return RedirectResponse(f"/master/contests/{task.contest_id}/tasks", status_code=303)
 
 
 @router.post("/master/voice/play")

@@ -8,17 +8,64 @@
     <output class="font-monospace small" data-role="media-path"></output>
   </form>
 
-  {% for task in tasks %}
+  {% for view in views %}
+    {% set task = view.task %}
     <section class="task-edit card shadow-sm p-3 mb-3">
       <h3 class="h5">Задание {{ task.no }}</h3>
-      <form method="post" action="/master/tasks/{{ task.id }}" class="task-form">
-        <label class="form-label">payload
-          <textarea class="form-control font-monospace" name="payload" rows="4">{{ task.payload | tojson }}</textarea>
+      <form method="post" action="/master/tasks/{{ task.id }}" class="task-form row g-2 align-items-end">
+        <label class="col-md-2">Номер
+          <input class="form-control" name="no" type="number" value="{{ task.no }}" required>
         </label>
-        <label class="form-label">answer
-          <textarea class="form-control font-monospace" name="answer" rows="3">{{ task.answer | tojson }}</textarea>
-        </label>
-        <button class="btn btn-primary mt-2" type="submit">Сохранить</button>
+
+        {% if contest.kind == 'multi_choice3' %}
+          <label class="col-md-5">Примечание
+            <input class="form-control" name="note" value="{{ task.payload.note or '' }}">
+          </label>
+          <div class="col-md-5" data-media-field>
+            <label>Портрет
+              <input class="form-control" name="portrait" value="{{ task.payload.portrait or '' }}" data-media-target>
+            </label>
+            <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
+          </div>
+          <fieldset class="col-12 mt-2">
+            <legend class="fs-6">Утверждения и верные</legend>
+            {% for statement in view["items"] + [{'id': '', 'text': ''}, {'id': '', 'text': ''}, {'id': '', 'text': ''}] %}
+              <div class="row g-2 align-items-center mb-1">
+                <input type="hidden" name="statement_id" value="{{ statement.id }}">
+                <label class="col-md-9">Текст
+                  <input class="form-control" name="statement_text" value="{{ statement.text }}">
+                </label>
+                <label class="col-md-3 form-check mt-4">
+                  <input class="form-check-input" type="checkbox" name="correct" value="{{ loop.index0 }}"
+                         {% if statement.id and statement.id in task.answer.correct %}checked{% endif %}>
+                  <span class="form-check-label">Верное</span>
+                </label>
+              </div>
+            {% endfor %}
+          </fieldset>
+
+        {% elif contest.kind == 'free_text' %}
+          <label class="col-md-5">Задание
+            <input class="form-control" name="prompt" value="{{ task.payload.prompt or '' }}">
+          </label>
+          <label class="col-md-5">Эталон
+            <input class="form-control" name="reference" value="{{ task.answer.reference or '' }}">
+          </label>
+          <div class="col-12" data-media-field>
+            <label>Картинки, по пути на строку
+              <textarea class="form-control font-monospace" name="images" rows="3"
+                        data-media-target data-media-append="1">{{ (task.payload.images or []) | join('\n') }}</textarea>
+            </label>
+            <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
+          </div>
+
+        {% else %}
+          <p class="col-12 empty">Форма для вида {{ contest.kind }} появится в следующем шаге.</p>
+        {% endif %}
+
+        <div class="col-12 mt-2">
+          <button class="btn btn-primary" type="submit">Сохранить</button>
+        </div>
       </form>
       <form method="post" action="/master/tasks/{{ task.id }}/delete" class="mt-2">
         <button class="btn btn-sm btn-outline-danger">Удалить задание</button>
@@ -27,14 +74,59 @@
   {% endfor %}
 
   <h3 class="h5 mt-4">Новое задание</h3>
-  <form method="post" action="/master/contests/{{ contest.id }}/tasks" class="task-form card shadow-sm p-3">
-    <label class="form-label">payload
-      <textarea class="form-control font-monospace" name="payload" rows="4">{}</textarea>
+  <form method="post" action="/master/contests/{{ contest.id }}/tasks" class="task-form card shadow-sm p-3 row g-2 align-items-end">
+    <label class="col-md-2">Номер
+      <input class="form-control" name="no" type="number" placeholder="авто">
     </label>
-    <label class="form-label">answer
-      <textarea class="form-control font-monospace" name="answer" rows="3">{}</textarea>
-    </label>
-    <button class="btn btn-primary mt-2" type="submit">Добавить</button>
+
+    {% if contest.kind == 'multi_choice3' %}
+      <label class="col-md-5">Примечание
+        <input class="form-control" name="note">
+      </label>
+      <div class="col-md-5" data-media-field>
+        <label>Портрет
+          <input class="form-control" name="portrait" data-media-target>
+        </label>
+        <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
+      </div>
+      <fieldset class="col-12 mt-2">
+        <legend class="fs-6">Утверждения и верные</legend>
+        {% for index in range(3) %}
+          <div class="row g-2 align-items-center mb-1">
+            <input type="hidden" name="statement_id" value="">
+            <label class="col-md-9">Текст
+              <input class="form-control" name="statement_text">
+            </label>
+            <label class="col-md-3 form-check mt-4">
+              <input class="form-check-input" type="checkbox" name="correct" value="{{ index }}">
+              <span class="form-check-label">Верное</span>
+            </label>
+          </div>
+        {% endfor %}
+      </fieldset>
+
+    {% elif contest.kind == 'free_text' %}
+      <label class="col-md-5">Задание
+        <input class="form-control" name="prompt">
+      </label>
+      <label class="col-md-5">Эталон
+        <input class="form-control" name="reference">
+      </label>
+      <div class="col-12" data-media-field>
+        <label>Картинки, по пути на строку
+          <textarea class="form-control font-monospace" name="images" rows="3"
+                    data-media-target data-media-append="1"></textarea>
+        </label>
+        <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
+      </div>
+
+    {% else %}
+      <p class="col-12 empty">Форма для вида {{ contest.kind }} появится в следующем шаге.</p>
+    {% endif %}
+
+    <div class="col-12 mt-2">
+      <button class="btn btn-primary" type="submit">Добавить</button>
+    </div>
   </form>
 
   <p class="mt-4"><a class="link-primary" href="/master/contests">← к конкурсам</a></p>
