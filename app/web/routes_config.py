@@ -13,7 +13,7 @@ from app.store.content import (
 )
 from app.store.events import create_event, list_events, update_event
 from app.store.play import find_run
-from app.web.config_forms import contest_view, parse_rubric
+from app.web.config_forms import contest_view, parse_payload, parse_rubric
 from app.web.deps import Conn
 from app.web.templating import templates
 
@@ -133,6 +133,7 @@ async def contests_update(contest_id: str, request: Request, conn: Conn):
             fields[name] = _int_field(form, name)
     try:
         fields["rubric"] = parse_rubric(contest.kind, form, contest.rubric)
+        fields["payload"] = parse_payload(form, contest.payload)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from None
     update_contest(conn, contest_id, **fields)

@@ -1,3 +1,5 @@
+import itertools
+
 from app.domain.rank import DEFAULT_PLACE_POINTS
 from app.domain.scoring import DEFAULT_MATRIX, MANUAL_RUBRICS
 
@@ -37,6 +39,40 @@ def parse_rubric(kind: str, form, existing: dict) -> dict:
         raw = str(form.get("allowed") or "").strip()
         rubric["allowed"] = [_int(part) for part in raw.split(",") if part.strip()] if raw else []
     return rubric
+
+
+def parse_payload(form, existing: dict) -> dict:
+    payload = dict(existing or {})
+    if "slides_images" in form:
+        images = [
+            line.strip()
+            for line in str(form.get("slides_images") or "").splitlines()
+            if line.strip()
+        ]
+        seconds = _int(str(form.get("slides_seconds") or "0").strip())
+        if seconds < 1:
+            raise ValueError("интервал слайдшоу — не меньше 1 с")
+        slides = dict(payload.get("slides") or {})
+        slides.update({"images": images, "seconds": seconds, "loop": "slides_loop" in form})
+        payload["slides"] = slides
+    if "voice_text" in form:
+        voice = []
+        rows = itertools.zip_longest(
+            form.getlist("voice_id"),
+            form.getlist("voice_text"),
+            form.getlist("voice_src"),
+            fillvalue="",
+        )
+        for index, (line_id, text, src) in enumerate(rows, start=1):
+            text = str(text or "").strip()
+            src = str(src or "").strip()
+            if not text and not src:
+                continue
+            voice.append(
+                {"id": str(line_id or "").strip() or f"voice-{index}", "text": text, "src": src}
+            )
+        payload["voice"] = voice
+    return payload
 
 
 def contest_view(contest) -> dict:

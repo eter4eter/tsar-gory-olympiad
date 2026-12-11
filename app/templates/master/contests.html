@@ -64,6 +64,47 @@
           </label>
         {% endif %}
 
+        <fieldset class="col-12 mt-3" data-media-field>
+          <legend class="fs-6">Слайдшоу</legend>
+          <div class="row g-2">
+            <label class="col-md-8">Изображения, по пути на строку
+              <textarea class="form-control font-monospace" name="slides_images" rows="3"
+                        data-media-target data-media-append="1">{{ view.images_text }}</textarea>
+            </label>
+            <label class="col-md-2">Секунд на слайд
+              <input class="form-control" type="number" min="1" name="slides_seconds"
+                     value="{{ view.slides.seconds or 8 }}">
+            </label>
+            <label class="col-md-2 form-check mt-4">
+              <input class="form-check-input" type="checkbox" name="slides_loop"
+                     {% if view.slides.loop %}checked{% endif %}>
+              <span class="form-check-label">По кругу</span>
+            </label>
+            <div class="col-12">
+              <input class="form-control" type="file" accept="image/*" data-media-upload>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="col-12 mt-3">
+          <legend class="fs-6">Голос</legend>
+          {% for index in range((view.voice | length) + 3) %}
+            {% set line = view.voice[index] if index < (view.voice | length) else {'id': '', 'text': '', 'src': ''} %}
+            <div class="row g-2 align-items-center mb-1" data-media-field>
+              <input type="hidden" name="voice_id" value="{{ line.id }}">
+              <label class="col-md-4">Реплика
+                <input class="form-control" name="voice_text" value="{{ line.text }}">
+              </label>
+              <label class="col-md-4">Файл
+                <input class="form-control" name="voice_src" value="{{ line.src }}" data-media-target>
+              </label>
+              <div class="col-md-4">
+                <input class="form-control" type="file" accept="audio/*" data-media-upload>
+              </div>
+            </div>
+          {% endfor %}
+        </fieldset>
+
         <div class="col-12 d-flex flex-wrap gap-2 mt-3">
           <button class="btn btn-primary" type="submit">Сохранить</button>
           <a class="btn btn-outline-secondary" href="/master/contests/{{ contest.id }}/tasks">Задания</a>
