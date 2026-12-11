@@ -9,15 +9,12 @@ from app.domain.quiz import judge, tick
 from app.domain.scoring import MANUAL_RUBRICS
 from app.domain.timer import remaining
 from app.store.content import (
-    create_contest,
     create_task,
-    delete_contest,
     delete_task,
     get_contest,
     get_task,
     list_contests,
     list_tasks,
-    update_contest,
     update_task,
 )
 from app.store.events import list_events
@@ -385,13 +382,6 @@ def _event(conn):
     return events[-1]
 
 
-def _int_field(form, name: str, default: int = 0) -> int:
-    try:
-        return int(form.get(name) or default)
-    except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail=f"{name} — целое число") from None
-
-
 @router.get("/master/teams")
 async def teams_page(request: Request, conn: Conn):
     event = _event(conn)
@@ -455,77 +445,6 @@ async def teams_delete(team_id: str, conn: Conn):
         raise HTTPException(status_code=409, detail="партия уже начата")
     delete_team(conn, team_id)
     return RedirectResponse("/master/teams", status_code=303)
-
-
-@router.get("/master/contests")
-async def contests_page(request: Request, conn: Conn):
-    event = _event(conn)
-    return templates.TemplateResponse(
-        request,
-        "master/contests.html",
-        {"request": request, "event": event, "contests": list_contests(conn, event.id)},
-    )
-
-
-@router.post("/master/contests")
-async def contests_create(request: Request, conn: Conn):
-    event = _event(conn)
-    form = await request.form()
-    title = str(form.get("title") or "").strip()
-    if not title:
-        raise HTTPException(status_code=400, detail="нужно название конкурса")
-    create_contest(
-        conn,
-        event.id,
-        _int_field(form, "round_no", 1),
-        _int_field(form, "order_no", 1),
-        str(form.get("kind") or "free_text"),
-        title,
-        _int_field(form, "work_seconds"),
-        _int_field(form, "contest_seconds"),
-    )
-    return RedirectResponse("/master/contests", status_code=303)
-
-
-@router.post("/master/contests/{contest_id}")
-async def contests_update(contest_id: str, request: Request, conn: Conn):
-    if get_contest(conn, contest_id) is None:
-        raise HTTPException(status_code=404, detail="конкурс не найден")
-    form = await request.form()
-    fields = {}
-    if "title" in form:
-        title = str(form.get("title") or "").strip()
-        if not title:
-            raise HTTPException(status_code=400, detail="нужно название конкурса")
-        fields["title"] = title
-    for name in ("work_seconds", "contest_seconds", "round_no", "order_no"):
-        if name in form:
-            fields[name] = _int_field(form, name)
-    if "rubric" in form:
-        raw = str(form.get("rubric") or "").strip()
-        if raw:
-            try:
-                rubric = json.loads(raw)
-            except json.JSONDecodeError:
-                raise HTTPException(status_code=400, detail="рубрика — некорректный JSON") from None
-            if not isinstance(rubric, dict):
-                raise HTTPException(status_code=400, detail="рубрика должна быть объектом")
-            fields["rubric"] = rubric
-        else:
-            fields["rubric"] = {}
-    update_contest(conn, contest_id, **fields)
-    return RedirectResponse("/master/contests", status_code=303)
-
-
-@router.post("/master/contests/{contest_id}/delete")
-async def contests_delete(contest_id: str, conn: Conn):
-    contest = get_contest(conn, contest_id)
-    if contest is None:
-        raise HTTPException(status_code=404, detail="конкурс не найден")
-    if find_run(conn, contest.event_id) is not None:
-        raise HTTPException(status_code=409, detail="партия уже начата")
-    delete_contest(conn, contest_id)
-    return RedirectResponse("/master/contests", status_code=303)
 
 
 @router.post("/master/media")

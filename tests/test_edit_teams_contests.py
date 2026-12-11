@@ -44,17 +44,6 @@ async def test_edit_team_fields(master_client, conn, seeded_event):
     assert (again.name, again.color, again.machine_ip) == ("ПЕРЕИМЕНОВАНА", "#ff0000", "10.0.0.5")
 
 
-async def test_bad_rubric_json_rejected(master_client, conn, seeded_event):
-    contest = seeded_event["c1"]
-    response = await master_client.post(
-        f"/master/contests/{contest.id}",
-        data={"title": "Разбор", "rubric": "{не json"},
-        follow_redirects=False,
-    )
-    assert response.status_code == 400
-    assert get_contest(conn, contest.id).title != "Разбор"
-
-
 async def test_delete_contest(master_client, conn, seeded_event):
     contest = seeded_event["c1"]
     await master_client.post(f"/master/contests/{contest.id}/delete", follow_redirects=False)

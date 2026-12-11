@@ -2,7 +2,8 @@
 {% block content %}
   <h2 class="h4">Конкурсы · {{ event.name }}</h2>
 
-  {% for contest in contests %}
+  {% for view in views %}
+    {% set contest = view.contest %}
     <section class="contest-edit card shadow-sm p-3 mb-3">
       <h3 class="h5">{{ contest.round_no }}.{{ contest.order_no }} · {{ contest.title }} ({{ contest.kind }})</h3>
       <form method="post" action="/master/contests/{{ contest.id }}" class="contest-form row g-2 align-items-end">
@@ -21,10 +22,49 @@
         <label class="col-md-2">Порядок
           <input class="form-control" name="order_no" type="number" value="{{ contest.order_no }}">
         </label>
-        <label class="col-12">Рубрика (JSON)
-          <textarea class="form-control font-monospace" name="rubric" rows="3">{{ contest.rubric | tojson }}</textarea>
-        </label>
-        <div class="col-12 d-flex flex-wrap gap-2 mt-2">
+
+        {% if contest.kind == 'multi_choice3' %}
+          <fieldset class="col-12 mt-2">
+            <legend class="fs-6">Матрица баллов: верных × ошибок</legend>
+            <table class="table table-sm table-bordered w-auto mb-0">
+              <thead>
+                <tr><th>верно \ ошибок</th>{% for misses in range(4) %}<th>{{ misses }}</th>{% endfor %}</tr>
+              </thead>
+              <tbody>
+                {% for hits in range(4) %}
+                  <tr>
+                    <th>{{ hits }}</th>
+                    {% for misses in range(4) %}
+                      <td>
+                        <input class="form-control form-control-sm" style="width: 5rem" type="number"
+                               name="matrix-{{ hits }}-{{ misses }}"
+                               value="{{ view.matrix[hits ~ ',' ~ misses] }}">
+                      </td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </fieldset>
+        {% elif contest.kind == 'quiz_board' %}
+          <fieldset class="col-12 mt-2">
+            <legend class="fs-6">Баллы за места с 1-го по 8-е</legend>
+            <div class="d-flex flex-wrap gap-2">
+              {% for place in range(8) %}
+                <label class="small">Место {{ place + 1 }}
+                  <input class="form-control form-control-sm" style="width: 5rem" type="number"
+                         name="place-{{ place }}" value="{{ view.places[place] }}">
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% elif contest.kind in ('free_text', 'video_question') %}
+          <label class="col-md-4 mt-2">Допустимые баллы (через запятую)
+            <input class="form-control" name="allowed" value="{{ view.allowed | join(',') }}">
+          </label>
+        {% endif %}
+
+        <div class="col-12 d-flex flex-wrap gap-2 mt-3">
           <button class="btn btn-primary" type="submit">Сохранить</button>
           <a class="btn btn-outline-secondary" href="/master/contests/{{ contest.id }}/tasks">Задания</a>
         </div>
