@@ -1,0 +1,26 @@
+{% extends "master/base.html" %}
+{% block content %}
+  <h2 class="h4">Журнал</h2>
+
+  <div class="card shadow-sm">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Время</th><th>Событие</th><th>Автор</th><th>Данные</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td class="text-nowrap small">{{ row.at_text }}</td>
+            <td><code>{{ row.kind }}</code></td>
+            <td>{{ row.actor }}</td>
+            <td><pre class="mb-0 small">{{ row.payload | tojson(indent=2) }}</pre></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">Записей пока нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mt-4"><a class="link-primary" href="/master">← назад к пульту</a></p>
+{% endblock %}

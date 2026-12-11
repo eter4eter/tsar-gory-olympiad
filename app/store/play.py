@@ -354,10 +354,7 @@ def audit(
     conn.commit()
 
 
-def last_audit(conn: sqlite3.Connection) -> dict | None:
-    row = conn.execute("SELECT * FROM audit ORDER BY id DESC LIMIT 1").fetchone()
-    if row is None:
-        return None
+def _audit_row(row: sqlite3.Row) -> dict:
     return {
         "id": row["id"],
         "run_id": row["run_id"],
@@ -366,3 +363,19 @@ def last_audit(conn: sqlite3.Connection) -> dict | None:
         "kind": row["kind"],
         "payload": json.loads(row["payload"]),
     }
+
+
+def last_audit(conn: sqlite3.Connection) -> dict | None:
+    row = conn.execute("SELECT * FROM audit ORDER BY id DESC LIMIT 1").fetchone()
+    return _audit_row(row) if row else None
+
+
+def list_audit(conn: sqlite3.Connection, limit: int = 200) -> list[dict]:
+    rows = conn.execute("SELECT * FROM audit ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    return [_audit_row(row) for row in rows]
+
+
+def reset_run(conn: sqlite3.Connection, run: Run, now: float | None = None) -> None:
+    audit(conn, run.id, "master", "run_reset", {}, now=now)
+    conn.execute("DELETE FROM runs WHERE id = ?", (run.id,))
+    conn.commit()

@@ -1,3 +1,4 @@
+import time
 from datetime import date
 from typing import Annotated
 
@@ -17,7 +18,7 @@ from app.store.content import (
     update_task,
 )
 from app.store.events import create_event, list_events, update_event
-from app.store.play import find_run
+from app.store.play import find_run, list_audit
 from app.web.config_forms import build_task, contest_view, parse_payload, parse_rubric, task_items
 from app.web.deps import Conn
 from app.web.media import save_upload
@@ -151,6 +152,20 @@ async def contests_update(contest_id: str, request: Request, conn: Conn):
         raise HTTPException(status_code=400, detail=str(error)) from None
     update_contest(conn, contest_id, **fields)
     return RedirectResponse("/master/contests", status_code=303)
+
+
+@router.get("/master/audit")
+async def audit_page(request: Request, conn: Conn):
+    rows = [
+        {
+            **row,
+            "at_text": time.strftime("%d.%m.%Y %H:%M:%S", time.localtime(row["at"])),
+        }
+        for row in list_audit(conn)
+    ]
+    return templates.TemplateResponse(
+        request, "master/audit.html", {"request": request, "rows": rows}
+    )
 
 
 @router.post("/master/media")

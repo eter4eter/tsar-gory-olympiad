@@ -9,6 +9,12 @@
       <form method="post" action="/master/final" class="d-inline">
         <button class="btn btn-sm btn-outline-danger">Завершить олимпиаду</button>
       </form>
+      {% if run %}
+        <form method="post" action="/master/run/reset" class="d-inline"
+              onsubmit="return confirm('Сбросить партию? Ответы и баллы будут удалены.')">
+          <button class="btn btn-sm btn-outline-danger">Сбросить партию</button>
+        </form>
+      {% endif %}
     </div>
     <div class="d-flex flex-wrap gap-2 mb-3">
       <form method="post" action="/master/scene" class="d-inline">
@@ -30,7 +36,7 @@
   {% endif %}
 
   {% if run %}
-    <p class="current">Текущий конкурс: <strong>{{ run.state.contest_id }}</strong>, фаза {{ run.state.phase }},
+    <p class="current">Текущий конкурс: <strong>{{ current_contest.title if current_contest else run.state.contest_id }}</strong>, фаза {{ run.state.phase }},
       работа {{ work_remaining }} с, конкурс {{ contest_remaining }} с</p>
   {% endif %}
 

@@ -22,6 +22,7 @@ from app.store.play import (
     list_attempts,
     open_contest,
     pause,
+    reset_run,
     resume,
     save_run,
     score_for,
@@ -37,7 +38,7 @@ from app.store.teams import (
     reorder_teams,
     update_team,
 )
-from app.web.broadcast import broadcast
+from app.web.broadcast import broadcast, broadcast_idle
 from app.web.deps import Conn
 from app.web.grading import compute_scores
 from app.web.quiz_flow import (
@@ -88,6 +89,9 @@ async def console(request: Request, conn: Conn):
         "event": event,
         "run": run,
         "contests": list_contests(conn, event.id) if event else [],
+        "current_contest": (
+            get_contest(conn, run.state.get("contest_id") or "") if run else None
+        ),
         "teams": list_teams(conn, event.id) if event else [],
         "now": now,
         "work_remaining": remaining(run.state.get("work_deadline"), now) if run else 0,
@@ -99,6 +103,14 @@ async def console(request: Request, conn: Conn):
         ),
     }
     return templates.TemplateResponse(request, "master/console.html", context)
+
+
+@router.post("/master/run/reset")
+async def run_reset(request: Request, conn: Conn):
+    run = _active_run(conn)
+    reset_run(conn, run)
+    broadcast_idle(request.app)
+    return _back()
 
 
 @router.post("/master/contest/{contest_id}/open")
