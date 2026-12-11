@@ -1,7 +1,6 @@
 import time
-from typing import Annotated
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
 from app.domain.quiz import judge, tick
@@ -41,7 +40,6 @@ from app.store.teams import (
 from app.web.broadcast import broadcast
 from app.web.deps import Conn
 from app.web.grading import compute_scores
-from app.web.media import save_upload
 from app.web.quiz_flow import (
     apply_outcome,
     convert_quiz_scores,
@@ -441,14 +439,6 @@ async def teams_delete(team_id: str, conn: Conn):
         raise HTTPException(status_code=409, detail="партия уже начата")
     delete_team(conn, team_id)
     return RedirectResponse("/master/teams", status_code=303)
-
-
-@router.post("/master/media")
-async def media_upload(
-    request: Request,
-    file: Annotated[UploadFile, File()],
-):
-    return save_upload(file, request.app.state.settings.media_dir)
 
 
 @router.post("/master/voice/play")

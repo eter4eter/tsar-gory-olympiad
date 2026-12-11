@@ -1,0 +1,32 @@
+{% extends "master/base.html" %}
+{% block content %}
+  <h2 class="h4">Медиатека</h2>
+
+  <form method="post" action="/master/media/upload" enctype="multipart/form-data"
+        class="card shadow-sm p-3 mb-3 d-flex flex-wrap gap-2 align-items-center">
+    <input class="form-control w-auto" type="file" name="file" accept="image/*,video/*,audio/*" required>
+    <button class="btn btn-primary" type="submit">Загрузить</button>
+  </form>
+
+  <div class="card shadow-sm">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Имя</th><th>Размер</th><th>Ссылка</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for file in files %}
+          <tr>
+            <td class="font-monospace small">{{ file.name }}</td>
+            <td>{{ file.size_kb }} КБ</td>
+            <td><a class="link-primary small" href="{{ file.url }}">{{ file.url }}</a></td>
+            <td><button class="btn btn-sm btn-outline-secondary" type="button" data-copy="{{ file.url }}">Копировать путь</button></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">Файлов пока нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mt-4"><a class="link-primary" href="/master">← назад к пульту</a></p>
+{% endblock %}

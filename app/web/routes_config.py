@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
 
 from app.store.content import (
@@ -20,6 +20,7 @@ from app.store.events import create_event, list_events, update_event
 from app.store.play import find_run
 from app.web.config_forms import build_task, contest_view, parse_payload, parse_rubric, task_items
 from app.web.deps import Conn
+from app.web.media import save_upload
 from app.web.templating import templates
 
 router = APIRouter()
@@ -150,6 +151,43 @@ async def contests_update(contest_id: str, request: Request, conn: Conn):
         raise HTTPException(status_code=400, detail=str(error)) from None
     update_contest(conn, contest_id, **fields)
     return RedirectResponse("/master/contests", status_code=303)
+
+
+@router.post("/master/media")
+async def media_upload(request: Request, file: Annotated[UploadFile, File()]):
+    return save_upload(file, request.app.state.settings.media_dir)
+
+
+@router.get("/master/media")
+async def media_page(request: Request):
+    media_dir = request.app.state.settings.media_dir
+    paths = (
+        sorted(
+            (path for path in media_dir.iterdir() if path.is_file()),
+            key=lambda path: path.stat().st_mtime,
+            reverse=True,
+        )
+        if media_dir.exists()
+        else []
+    )
+    files = [
+        {
+            "name": path.name,
+            "size": path.stat().st_size,
+            "size_kb": max(1, round(path.stat().st_size / 1024)),
+            "url": f"/media/{path.name}",
+        }
+        for path in paths
+    ]
+    return templates.TemplateResponse(
+        request, "master/media.html", {"request": request, "files": files}
+    )
+
+
+@router.post("/master/media/upload")
+async def media_upload_form(request: Request, file: Annotated[UploadFile, File()]):
+    save_upload(file, request.app.state.settings.media_dir)
+    return RedirectResponse("/master/media", status_code=303)
 
 
 @router.post("/master/contests/{contest_id}/delete")

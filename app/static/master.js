@@ -63,3 +63,10 @@ document.querySelectorAll('[data-media-upload]').forEach((input) => {
       : data.path;
   });
 });
+
+document.querySelectorAll('[data-copy]').forEach((button) => {
+  button.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(button.dataset.copy);
+    button.textContent = 'Скопировано';
+  });
+});
