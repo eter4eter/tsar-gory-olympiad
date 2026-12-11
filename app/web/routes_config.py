@@ -79,10 +79,10 @@ async def event_update(event_id: str, conn: Conn, name: Name, date: Date):
 
 
 def _event(conn):
-    events = list_events(conn)
-    if not events:
+    event = _events(conn)
+    if event is None:
         raise HTTPException(status_code=404, detail="нет событий")
-    return events[-1]
+    return event
 
 
 def _contest(conn, contest_id: str):
