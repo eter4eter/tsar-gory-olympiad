@@ -1,14 +1,27 @@
 (function () {
   const timer = document.querySelector('[data-role="timer"]');
-  let deadline = null;
+  const workOutput = document.querySelector('[data-role="work-remaining"]');
+  const contestOutput = document.querySelector('[data-role="contest-remaining"]');
+  let offsetMs = 0;
+  let workDeadline = null;
+  let contestDeadline = null;
 
-  const render = () => {
-    if (!timer || deadline === null) return;
-    const left = Math.max(0, Math.round(deadline - Date.now() / 1000));
-    timer.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' +
+  const clock = (seconds) => {
+    const left = Math.max(0, Math.round(seconds));
+    return String(Math.floor(left / 60)).padStart(2, '0') + ':' +
       String(left % 60).padStart(2, '0');
   };
+
+  const render = () => {
+    const now = (Date.now() + offsetMs) / 1000;
+    const work = workDeadline === null ? '—' : clock(workDeadline - now);
+    const contest = contestDeadline === null ? '—' : clock(contestDeadline - now);
+    if (timer) timer.textContent = workDeadline === null ? '' : work;
+    if (workOutput) workOutput.textContent = work;
+    if (contestOutput) contestOutput.textContent = contest;
+  };
   setInterval(render, 250);
+  render();
 
   const source = new EventSource('/master/events');
   source.onmessage = (event) => {
@@ -19,8 +32,16 @@
       location.reload();
       return;
     }
-    if (typeof state.server_now === 'number' && state.work_remaining >= 0) {
-      deadline = state.server_now + state.work_remaining;
+    if (typeof state.server_now === 'number') {
+      offsetMs = state.server_now * 1000 - Date.now();
+      const contest = state.contest || {};
+      const active = state.phase === 'work';
+      workDeadline = active && contest.work_seconds && typeof state.work_remaining === 'number'
+        ? state.server_now + state.work_remaining
+        : null;
+      contestDeadline = active && contest.contest_seconds && typeof state.contest_remaining === 'number'
+        ? state.server_now + state.contest_remaining
+        : null;
       render();
     }
   };

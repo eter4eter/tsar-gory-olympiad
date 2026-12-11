@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import json
 from collections import defaultdict
@@ -26,9 +28,11 @@ class Hub:
         for role, payload in snapshots.items():
             self.publish(role, payload)
 
-    async def stream(self, role: str) -> AsyncIterator[str]:
+    async def stream(self, role: str, initial: dict | None = None) -> AsyncIterator[str]:
         queue = self.subscribe(role)
         try:
+            if initial is not None:
+                yield f"data: {json.dumps(initial, ensure_ascii=False)}\n\n"
             while True:
                 try:
                     payload = await asyncio.wait_for(queue.get(), timeout=15)

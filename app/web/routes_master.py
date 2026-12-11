@@ -7,7 +7,6 @@ from fastapi.responses import RedirectResponse, StreamingResponse
 
 from app.domain.quiz import judge, tick
 from app.domain.scoring import MANUAL_RUBRICS
-from app.domain.timer import remaining
 from app.store.content import (
     get_contest,
     get_task,
@@ -17,10 +16,8 @@ from app.store.content import (
 from app.store.events import list_events
 from app.store.play import (
     audit,
-    close_contest,
     extend,
     find_run,
-    is_frozen,
     list_attempts,
     open_contest,
     pause,
@@ -30,7 +27,6 @@ from app.store.play import (
     score_for,
     set_override,
     start_run,
-    team_deadline,
 )
 from app.store.teams import (
     create_team,
@@ -41,11 +37,10 @@ from app.store.teams import (
     update_team,
 )
 from app.web.broadcast import broadcast, broadcast_idle
+from app.web.contest_flow import close_and_score
 from app.web.deps import Conn
-from app.web.grading import compute_scores
 from app.web.quiz_flow import (
     apply_outcome,
-    convert_quiz_scores,
     load_quiz,
     start_quiz_for,
     store_quiz,
@@ -58,6 +53,7 @@ from app.web.video_flow import (
     reveal,
     start_video_for,
 )
+from app.web.views import snapshot
 
 router = APIRouter()
 
@@ -85,7 +81,6 @@ async def console(request: Request, conn: Conn):
     events = list_events(conn)
     event = events[-1] if events else None
     run = find_run(conn, event.id) if event else None
-    now = time.time()
     context = {
         "request": request,
         "event": event,
@@ -95,14 +90,6 @@ async def console(request: Request, conn: Conn):
             get_contest(conn, run.state.get("contest_id") or "") if run else None
         ),
         "teams": list_teams(conn, event.id) if event else [],
-        "now": now,
-        "work_remaining": remaining(run.state.get("work_deadline"), now) if run else 0,
-        "contest_remaining": remaining(run.state.get("contest_deadline"), now) if run else 0,
-        "deadlines": (
-            {team.id: team_deadline(run, team.id) for team in list_teams(conn, event.id)}
-            if run
-            else {}
-        ),
     }
     return templates.TemplateResponse(request, "master/console.html", context)
 
@@ -142,14 +129,7 @@ async def open_route(request: Request, contest_id: str, conn: Conn):
 @router.post("/master/contest/{contest_id}/close")
 async def close_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
-    run = close_contest(conn, _run(conn, contest.event_id), now=time.time())
-    if not is_frozen(conn, run.id, contest.id):
-        if contest.kind in ("multi_choice3", "single_choice"):
-            compute_scores(conn, run, contest)
-        if contest.kind == "quiz_board" and not run.state.get("quiz_converted"):
-            convert_quiz_scores(conn, run, contest)
-            save_run(conn, run)
-    audit(conn, run.id, "master", "contest_close", {"contest_id": contest.id})
+    run = close_and_score(conn, _run(conn, contest.event_id), contest, now=time.time())
     broadcast(request.app, conn, run)
     return _back()
 
@@ -192,8 +172,23 @@ async def extend_route(request: Request, contest_id: str, conn: Conn):
 
 
 @router.get("/master/events")
-async def master_events(request: Request):
-    return StreamingResponse(request.app.state.hub.stream("master"), media_type="text/event-stream")
+async def master_events(request: Request, conn: Conn):
+    events = list_events(conn)
+    event = events[-1] if events else None
+    run = find_run(conn, event.id) if event else None
+    initial = (
+        snapshot(conn, run, "master")
+        if run is not None
+        else {
+            "phase": "idle",
+            "server_now": time.time(),
+            "work_remaining": 0,
+            "contest_remaining": 0,
+        }
+    )
+    return StreamingResponse(
+        request.app.state.hub.stream("master", initial), media_type="text/event-stream"
+    )
 
 
 def _answer_text(answer: dict | None) -> str:

@@ -18,6 +18,7 @@ from app.store.play import (
 from app.store.teams import team_by_code, team_by_machine_ip
 from app.web.broadcast import broadcast
 from app.web.config_forms import task_items
+from app.web.contest_flow import all_submitted, close_and_score
 from app.web.deps import Conn
 from app.web.quiz_flow import load_quiz, store_quiz
 from app.web.templating import templates
@@ -172,7 +173,7 @@ async def team_answer(
 
 
 @router.post("/team/{code}/finish")
-async def team_finish(code: str, conn: Conn):
+async def team_finish(code: str, request: Request, conn: Conn):
     team = _team(conn, code)
     run, contest, attempt = _open_contest(conn, team)
     now = time.time()
@@ -185,6 +186,9 @@ async def team_finish(code: str, conn: Conn):
         raise HTTPException(status_code=400, detail="ничего не выбрано")
     if not submit(conn, run, contest.id, team.id, attempt["task_id"], answer, now):
         raise HTTPException(status_code=409, detail="время вышло")
+    if all_submitted(conn, run, contest.id):
+        run = close_and_score(conn, run, contest, now=now, actor="system", auto=True)
+        broadcast(request.app, conn, run)
     return {"ok": True}
 
 

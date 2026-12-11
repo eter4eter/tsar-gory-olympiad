@@ -37,7 +37,8 @@
 
   {% if run %}
     <p class="current">Текущий конкурс: <strong>{{ current_contest.title if current_contest else run.state.contest_id }}</strong>, фаза {{ run.state.phase }},
-      работа {{ work_remaining }} с, конкурс {{ contest_remaining }} с</p>
+      работа <span data-role="work-remaining">--:--</span>,
+      конкурс <span data-role="contest-remaining">--:--</span></p>
   {% endif %}
 
   <div class="card shadow-sm">
