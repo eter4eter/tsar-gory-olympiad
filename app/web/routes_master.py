@@ -277,8 +277,8 @@ async def put_score(request: Request, contest_id: str, team_id: str, conn: Conn)
         raise HTTPException(status_code=404, detail="команда не найдена")
     form = await request.form()
     reason = str(form.get("reason") or "").strip()
-    if not reason:
-        raise HTTPException(status_code=400, detail="нужна причина правки")
+    # if not reason:
+    #     raise HTTPException(status_code=400, detail="нужна причина правки")
     try:
         value = int(form.get("value") or 0)
     except (TypeError, ValueError):

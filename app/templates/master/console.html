@@ -52,13 +52,13 @@
             <td>{{ contest.title }}</td>
             <td>{{ contest.work_seconds or '—' }} с</td>
             <td class="actions">
-              <form method="post" action="/master/contest/{{ contest.id }}/open"><button class="btn btn-sm btn-primary">Открыть</button></form>
-              <form method="post" action="/master/contest/{{ contest.id }}/close"><button class="btn btn-sm btn-outline-secondary">Закрыть</button></form>
+              <form method="post" action="/master/contest/{{ contest.id }}/open"><button class="btn btn-sm btn-primary">Начать</button></form>
               <form method="post" action="/master/contest/{{ contest.id }}/pause"><button class="btn btn-sm btn-outline-secondary">Пауза</button></form>
               <form method="post" action="/master/contest/{{ contest.id }}/resume"><button class="btn btn-sm btn-outline-secondary">Продолжить</button></form>
-              <a class="btn btn-sm btn-outline-secondary" href="/master/contest/{{ contest.id }}/review">Разбор</a>
+              <a class="btn btn-sm btn-outline-secondary" href="/master/contest/{{ contest.id }}/review">Решения</a>
               <form method="post" action="/master/contest/{{ contest.id }}/confirm"><button class="btn btn-sm btn-outline-success">Зафиксировать</button></form>
               <form method="post" action="/master/contest/{{ contest.id }}/recalc"><button class="btn btn-sm btn-outline-secondary">Пересчитать</button></form>
+              <form method="post" action="/master/contest/{{ contest.id }}/close"><button class="btn btn-sm btn-outline-secondary">Завершить</button></form>
             </td>
           </tr>
         {% endfor %}
@@ -89,8 +89,8 @@
       {% for team in teams %}
         <form method="post" action="/master/contest/{{ run.state.contest_id }}/extend">
           <input type="hidden" name="team_id" value="{{ team.id }}">
-          <input type="hidden" name="seconds" value="60">
-          <button class="btn btn-sm btn-outline-primary">+60 с · {{ team.name }}</button>
+          <input type="hidden" name="seconds" value="30">
+          <button class="btn btn-sm btn-outline-primary">+30 с · {{ team.name }}</button>
         </form>
       {% endfor %}
     </div>
