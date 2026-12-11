@@ -12,7 +12,6 @@ _CONTEST_FIELDS = {
     "kind",
     "title",
     "work_seconds",
-    "contest_seconds",
     "rubric",
     "payload",
 }
@@ -28,7 +27,6 @@ def _row_to_contest(row: sqlite3.Row) -> Contest:
         kind=row["kind"],
         title=row["title"],
         work_seconds=row["work_seconds"],
-        contest_seconds=row["contest_seconds"],
         rubric=json.loads(row["rubric"]),
         payload=json.loads(row["payload"]),
     )
@@ -56,14 +54,13 @@ def create_contest(
     kind: str,
     title: str,
     work_seconds: int | None = None,
-    contest_seconds: int | None = None,
     rubric: dict | None = None,
     payload: dict | None = None,
 ) -> Contest:
     contest_id = secrets.token_hex(4)
     conn.execute(
         "INSERT INTO contests(id, event_id, round_no, order_no, kind, title,"
-        " work_seconds, contest_seconds, rubric, payload) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        " work_seconds, rubric, payload) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             contest_id,
             event_id,
@@ -72,7 +69,6 @@ def create_contest(
             kind,
             title,
             work_seconds,
-            contest_seconds,
             _dumps(rubric or {}),
             _dumps(payload or {}),
         ),

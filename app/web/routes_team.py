@@ -16,13 +16,13 @@ from app.store.play import (
     team_deadline,
 )
 from app.store.teams import team_by_code, team_by_machine_ip
-from app.web.broadcast import broadcast
+from app.web.broadcast import broadcast, broadcast_master
 from app.web.config_forms import task_items
 from app.web.contest_flow import all_submitted, close_and_score
 from app.web.deps import Conn
+from app.web.grading import score_attempt
 from app.web.quiz_flow import load_quiz, store_quiz
 from app.web.templating import templates
-from app.web.views import totals
 
 router = APIRouter()
 
@@ -34,18 +34,15 @@ def _team(conn, code: str):
     return team
 
 
-def _context(conn, request: Request, team) -> dict:
-    run = find_run(conn, team.event_id)
-    context = {
+def _context(request: Request, team) -> dict:
+    return {
         "request": request,
         "team": team,
-        "total": totals(conn, run).get(team.id, 0) if run else 0,
     }
-    return context
 
 
 def _page(request: Request, conn, team):
-    context = _context(conn, request, team)
+    context = _context(request, team)
     run = find_run(conn, team.event_id)
     if run is None or run.state.get("phase") in (None, "idle"):
         return templates.TemplateResponse(
@@ -144,6 +141,7 @@ def _open_contest(conn, team):
 @router.post("/team/{code}/answer")
 async def team_answer(
     code: str,
+    request: Request,
     payload: Annotated[dict, Body()],
     conn: Conn,
 ):
@@ -169,6 +167,8 @@ async def team_answer(
     else:
         raise HTTPException(status_code=400, detail="конкурс не принимает ответы")
     save_draft(conn, run, contest.id, team.id, attempt["task_id"], answer, now)
+    if score_attempt(conn, run, contest, team.id, attempt["task_id"], answer, now) is not None:
+        broadcast_master(request.app, conn, run)
     return {"ok": True}
 
 
@@ -186,9 +186,12 @@ async def team_finish(code: str, request: Request, conn: Conn):
         raise HTTPException(status_code=400, detail="ничего не выбрано")
     if not submit(conn, run, contest.id, team.id, attempt["task_id"], answer, now):
         raise HTTPException(status_code=409, detail="время вышло")
+    scored = score_attempt(conn, run, contest, team.id, attempt["task_id"], answer, now)
     if all_submitted(conn, run, contest.id):
         run = close_and_score(conn, run, contest, now=now, actor="system", auto=True)
         broadcast(request.app, conn, run)
+    elif scored is not None:
+        broadcast_master(request.app, conn, run)
     return {"ok": True}
 
 

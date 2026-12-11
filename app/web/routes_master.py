@@ -53,7 +53,7 @@ from app.web.video_flow import (
     reveal,
     start_video_for,
 )
-from app.web.views import snapshot
+from app.web.views import snapshot, totals
 
 router = APIRouter()
 
@@ -90,6 +90,7 @@ async def console(request: Request, conn: Conn):
             get_contest(conn, run.state.get("contest_id") or "") if run else None
         ),
         "teams": list_teams(conn, event.id) if event else [],
+        "totals": totals(conn, run) if run else {},
     }
     return templates.TemplateResponse(request, "master/console.html", context)
 
@@ -183,7 +184,6 @@ async def master_events(request: Request, conn: Conn):
             "phase": "idle",
             "server_now": time.time(),
             "work_remaining": 0,
-            "contest_remaining": 0,
         }
     )
     return StreamingResponse(

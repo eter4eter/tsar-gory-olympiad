@@ -19,7 +19,6 @@ EMPTY_STATE = {
     "slides_index": 0,
     "slides_count": 0,
     "work_remaining": 0,
-    "contest_remaining": 0,
 }
 
 

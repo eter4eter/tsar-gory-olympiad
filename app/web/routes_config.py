@@ -125,7 +125,6 @@ async def contests_create(request: Request, conn: Conn):
         str(form.get("kind") or "free_text"),
         title,
         _int_field(form, "work_seconds"),
-        _int_field(form, "contest_seconds"),
     )
     return RedirectResponse("/master/contests", status_code=303)
 
@@ -142,7 +141,7 @@ async def contests_update(contest_id: str, request: Request, conn: Conn):
         if not title:
             raise HTTPException(status_code=400, detail="нужно название конкурса")
         fields["title"] = title
-    for name in ("work_seconds", "contest_seconds", "round_no", "order_no"):
+    for name in ("work_seconds", "round_no", "order_no"):
         if name in form:
             fields[name] = _int_field(form, name)
     try:

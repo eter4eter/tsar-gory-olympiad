@@ -10,7 +10,6 @@ def test_contest_and_task_roundtrip(conn, event):
         "multi_choice3",
         "Исправленному верить",
         120,
-        420,
         rubric={"matrix": {"3,0": 3, "2,1": 2}},
     )
     create_task(

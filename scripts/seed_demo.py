@@ -25,7 +25,7 @@ def seed_demo(conn) -> str | None:
     for index, color in enumerate(COLORS, start=1):
         create_team(conn, event.id, f"Команда {index}", f"{index} факультет", color)
 
-    contest = create_contest(conn, event.id, 1, 1, "multi_choice3", "Исправленному верить", 120, 420)
+    contest = create_contest(conn, event.id, 1, 1, "multi_choice3", "Исправленному верить", 120)
     create_task(
         conn,
         contest.id,
@@ -40,7 +40,7 @@ def seed_demo(conn) -> str | None:
         answer={"correct": ["a", "b"]},
     )
 
-    contest = create_contest(conn, event.id, 1, 2, "free_text", "Где логика?", 120, 420)
+    contest = create_contest(conn, event.id, 1, 2, "free_text", "Где логика?", 120)
     create_task(
         conn,
         contest.id,
@@ -49,7 +49,7 @@ def seed_demo(conn) -> str | None:
         answer={"reference": "повышение гидростатического давления"},
     )
 
-    contest = create_contest(conn, event.id, 1, 3, "single_choice", "Один из четырёх", 60, 300)
+    contest = create_contest(conn, event.id, 1, 3, "single_choice", "Один из четырёх", 60)
     create_task(
         conn,
         contest.id,
@@ -65,7 +65,7 @@ def seed_demo(conn) -> str | None:
         answer={"correct": "a"},
     )
 
-    contest = create_contest(conn, event.id, 2, 1, "quiz_board", "Свояк", 0, 2400)
+    contest = create_contest(conn, event.id, 2, 1, "quiz_board", "Свояк", 0)
     for number, (category, value) in enumerate(
         [("А", 10), ("А", 20), ("Б", 30), ("Б", 40), ("В", 50)], start=1
     ):
@@ -82,7 +82,7 @@ def seed_demo(conn) -> str | None:
             answer={},
         )
 
-    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео-вопрос", 0, 0)
+    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео-вопрос", 0)
     create_task(
         conn,
         contest.id,

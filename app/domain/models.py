@@ -30,7 +30,6 @@ class Contest:
     kind: str
     title: str
     work_seconds: int | None
-    contest_seconds: int | None
     rubric: dict
     payload: dict
 

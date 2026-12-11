@@ -1,10 +1,8 @@
 (function () {
   const timer = document.querySelector('[data-role="timer"]');
   const workOutput = document.querySelector('[data-role="work-remaining"]');
-  const contestOutput = document.querySelector('[data-role="contest-remaining"]');
   let offsetMs = 0;
   let workDeadline = null;
-  let contestDeadline = null;
 
   const clock = (seconds) => {
     const left = Math.max(0, Math.round(seconds));
@@ -15,10 +13,8 @@
   const render = () => {
     const now = (Date.now() + offsetMs) / 1000;
     const work = workDeadline === null ? '—' : clock(workDeadline - now);
-    const contest = contestDeadline === null ? '—' : clock(contestDeadline - now);
     if (timer) timer.textContent = workDeadline === null ? '' : work;
     if (workOutput) workOutput.textContent = work;
-    if (contestOutput) contestOutput.textContent = contest;
   };
   setInterval(render, 250);
   render();
@@ -39,11 +35,14 @@
       workDeadline = active && contest.work_seconds && typeof state.work_remaining === 'number'
         ? state.server_now + state.work_remaining
         : null;
-      contestDeadline = active && contest.contest_seconds && typeof state.contest_remaining === 'number'
-        ? state.server_now + state.contest_remaining
-        : null;
       render();
     }
+    (state.teams || []).forEach((team) => {
+      const cell = document.querySelector(
+        '[data-role="team-total"][data-team="' + team.id + '"]'
+      );
+      if (cell) cell.textContent = team.total;
+    });
   };
 })();
 

@@ -25,7 +25,6 @@ async def test_edit_contest_timings(master_client, conn, seeded_event):
         data={
             "title": "Исправленному верить",
             "work_seconds": "150",
-            "contest_seconds": "420",
             "rubric": "{}",
         },
         follow_redirects=False,

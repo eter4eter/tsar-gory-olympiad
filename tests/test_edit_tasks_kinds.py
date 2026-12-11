@@ -11,7 +11,7 @@ async def test_tasks_pages_render_for_each_kind(master_client, seeded_full):
 async def test_single_choice_legacy_options_shown_and_converted(
     master_client, client, conn, event, teams
 ):
-    contest = create_contest(conn, event.id, 1, 9, "single_choice", "Опции", 60, 300)
+    contest = create_contest(conn, event.id, 1, 9, "single_choice", "Опции", 60)
     task = create_task(
         conn,
         contest.id,
@@ -56,7 +56,7 @@ async def test_quiz_board_from_form(master_client, conn, contest_quiz):
 
 
 async def test_video_task_from_form_and_second_rejected(master_client, conn, event):
-    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео", 0, 0)
+    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео", 0)
     data = {"no": "1", "video": "/media/v.mp4", "question": "?", "reference": "!"}
     first = await master_client.post(
         f"/master/contests/{contest.id}/tasks", data=data, follow_redirects=False

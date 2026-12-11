@@ -52,7 +52,7 @@ def teams(conn, event):
 @pytest.fixture
 def contest_c1(conn, event):
     contest = create_contest(
-        conn, event.id, 1, 1, "multi_choice3", "Исправленному верить", 120, 420
+        conn, event.id, 1, 1, "multi_choice3", "Исправленному верить", 120
     )
     for number in range(1, 4):
         create_task(conn, contest.id, number, payload={"statements": []}, answer={"correct": []})
@@ -90,7 +90,7 @@ def seeded_c1(conn, event, teams, contest_c1):
 
 @pytest.fixture
 def contest_c2(conn, event):
-    contest = create_contest(conn, event.id, 1, 2, "free_text", "Где логика?", 120, 420)
+    contest = create_contest(conn, event.id, 1, 2, "free_text", "Где логика?", 120)
     create_task(
         conn,
         contest.id,
@@ -129,7 +129,7 @@ def seeded_c2_expired(conn, event, teams, contest_c2):
 
 @pytest.fixture
 def contest_c3(conn, event):
-    contest = create_contest(conn, event.id, 1, 3, "single_choice", "Пятый лишний", 60, 300)
+    contest = create_contest(conn, event.id, 1, 3, "single_choice", "Пятый лишний", 60)
     create_task(
         conn,
         contest.id,
@@ -199,7 +199,6 @@ def run_with_slides(conn, event, teams):
         "multi_choice3",
         "Слайды",
         120,
-        420,
         payload={"slides": {"images": images, "seconds": 8}},
     )
     create_task(conn, contest.id, 1, payload={}, answer={})
@@ -227,7 +226,7 @@ def seeded_c1_with_voice(conn, event, teams, contest_c1):
 
 @pytest.fixture
 def contest_quiz(conn, event):
-    contest = create_contest(conn, event.id, 2, 1, "quiz_board", "Свояк", None, 2400)
+    contest = create_contest(conn, event.id, 2, 1, "quiz_board", "Свояк", None)
     create_task(
         conn,
         contest.id,
@@ -277,7 +276,7 @@ def seeded_quiz_scored(conn, seeded_quiz):
 
 @pytest.fixture
 def contest_video(conn, event):
-    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео-вопрос", 0, 0)
+    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео-вопрос", 0)
     create_task(
         conn,
         contest.id,
@@ -303,7 +302,7 @@ def seeded_full(conn, event):
     kinds = ("multi_choice3", "free_text", "single_choice", "quiz_board", "video_question")
     contests = []
     for index, kind in enumerate(kinds, start=1):
-        contest = create_contest(conn, event.id, 1, index, kind, f"Конкурс {index}", 60, 420)
+        contest = create_contest(conn, event.id, 1, index, kind, f"Конкурс {index}", 60)
         if kind == "multi_choice3":
             payload, answer = {"statements": []}, {"correct": []}
         elif kind == "single_choice":

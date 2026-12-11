@@ -7,7 +7,7 @@ from app.web.views import snapshot
 
 
 def test_video_assigns_one_task_to_all(conn, event, teams):
-    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео", 120, 0)
+    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео", 120)
     create_task(
         conn,
         contest.id,
@@ -33,11 +33,10 @@ def test_video_assigns_one_task_to_all(conn, event, teams):
 
 def test_open_answers_sets_work_window_only(conn, seeded_video):
     run = seeded_video["run"]
-    run.state["contest_deadline"] = 2000.0
     open_answers(run, 1000.0)
     assert run.state["video"]["answers_deadline"] == 1180.0
     assert run.state["work_deadline"] == 1180.0
-    assert run.state["contest_deadline"] == 2000.0
+    assert "contest_deadline" not in run.state
 
 
 def test_video_board_shows_reference_only_after_reveal(conn, seeded_video):
@@ -61,7 +60,7 @@ def test_old_video_state_does_not_crash(conn, seeded_video):
 
 
 async def test_video_open_requires_exactly_one_task(master_client, conn, event):
-    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео", 0, 0)
+    contest = create_contest(conn, event.id, 3, 1, "video_question", "Видео", 0)
     response = await master_client.post(
         f"/master/contest/{contest.id}/open", follow_redirects=False
     )

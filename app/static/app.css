@@ -19,8 +19,6 @@ body {
 
 .team-name { font-weight: 600; letter-spacing: .04em; }
 
-.team-score { margin-left: auto; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-
 .center {
   display: grid;
   place-items: center;

@@ -54,4 +54,4 @@ async def test_console_has_live_timer_hooks(master_client, seeded_open):
     page = await master_client.get("/master")
     assert page.status_code == 200
     assert 'data-role="work-remaining"' in page.text
-    assert 'data-role="contest-remaining"' in page.text
+    assert 'data-role="contest-remaining"' not in page.text

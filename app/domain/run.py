@@ -15,7 +15,6 @@ def fresh_state() -> dict:
         "contest_id": None,
         "phase": "idle",
         "work_deadline": None,
-        "contest_deadline": None,
         "paused_remaining": None,
         "extensions": {},
         "slides_started_at": None,

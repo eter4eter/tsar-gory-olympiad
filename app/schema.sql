@@ -22,7 +22,6 @@ CREATE TABLE IF NOT EXISTS contests (
     kind TEXT NOT NULL,
     title TEXT NOT NULL,
     work_seconds INTEGER,
-    contest_seconds INTEGER,
     rubric TEXT NOT NULL DEFAULT '{}',
     payload TEXT NOT NULL DEFAULT '{}'
 );

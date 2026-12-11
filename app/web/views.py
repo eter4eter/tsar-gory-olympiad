@@ -122,7 +122,6 @@ def snapshot(
                 "title": contest.title,
                 "round_no": contest.round_no,
                 "work_seconds": contest.work_seconds,
-                "contest_seconds": contest.contest_seconds,
             }
             if contest
             else None
@@ -132,7 +131,6 @@ def snapshot(
             for team in list_teams(conn, run.event_id)
         ],
         "work_remaining": remaining(state.get("work_deadline"), moment),
-        "contest_remaining": remaining(state.get("contest_deadline"), moment),
         "slides": slides,
         "slides_index": slides_index,
         "slides_count": slides_count,
@@ -155,6 +153,7 @@ def snapshot(
         payload["board"]["winner"] = ordered[0].team_id if ordered else None
 
     if role == "team" and team_id:
+        payload["teams"] = []
         deadline = team_deadline(run, team_id)
         attempt = attempt_for(conn, run.id, state["contest_id"], team_id) if state.get("contest_id") else None
         task = get_task(conn, attempt["task_id"]) if attempt else None

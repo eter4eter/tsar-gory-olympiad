@@ -90,9 +90,6 @@ def open_contest(
             "contest_id": contest.id,
             "phase": "work",
             "work_deadline": work_deadline,
-            "contest_deadline": (
-                deadline(now, contest.contest_seconds) if contest.contest_seconds else None
-            ),
             "paused_remaining": None,
             "extensions": {},
             "slides_started_at": now,

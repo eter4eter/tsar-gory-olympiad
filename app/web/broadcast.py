@@ -16,6 +16,10 @@ def broadcast(app: FastAPI, conn: sqlite3.Connection, run: Run) -> None:
         hub.publish(f"team:{team.id}", snapshot(conn, run, "team", team.id))
 
 
+def broadcast_master(app: FastAPI, conn: sqlite3.Connection, run: Run) -> None:
+    app.state.hub.publish("master", snapshot(conn, run, "master"))
+
+
 def broadcast_idle(app: FastAPI) -> None:
     hub = app.state.hub
     now = time.time()
