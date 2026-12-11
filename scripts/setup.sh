@@ -97,8 +97,17 @@ fi
 [ -n "$PY" ] || die "не удалось найти Python 3.9"
 say "Python: $("$PY" --version 2>&1)"
 
-say "Ставлю зависимости"
+export UV_PROJECT_ENVIRONMENT="$PWD/.venv"
+say "Создаю виртуальное окружение .venv и ставлю в него зависимости"
 uv sync --locked --python "$PY"
+
+[ -x .venv/bin/python ] || die "виртуальное окружение .venv не создалось"
+VENV_REAL="$(cd .venv && pwd -P)"
+PREFIX="$(.venv/bin/python -c 'import sys; print(sys.prefix)')"
+[ "$PREFIX" = "$VENV_REAL" ] || die "uv использовал не .venv, а $PREFIX"
+.venv/bin/python -c "import fastapi, uvicorn, jinja2" \
+  || die "зависимости не установились в .venv"
+say "Зависимости в $VENV_REAL — системный Python не затрагивается"
 
 mkdir -p data media
 
@@ -119,3 +128,4 @@ if [ "$START" = 1 ]; then
 fi
 
 printf '\nЗапуск: ./scripts/run.sh\n'
+printf 'Активация окружения (необязательно): source .venv/bin/activate\n'
