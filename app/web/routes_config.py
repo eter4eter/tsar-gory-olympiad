@@ -301,7 +301,10 @@ async def tasks_update(task_id: str, request: Request, conn: Conn):
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from None
     update_task(conn, task_id, no=number, payload=payload, answer=answer)
-    return RedirectResponse(f"/master/contests/{contest.id}/tasks", status_code=303)
+    target = str(form.get("next") or "")
+    if not target.startswith("/master/"):
+        target = f"/master/contests/{contest.id}/tasks"
+    return RedirectResponse(target, status_code=303)
 
 
 @router.post("/master/tasks/{task_id}/delete")

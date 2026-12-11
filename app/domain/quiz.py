@@ -97,6 +97,19 @@ def judge(quiz: QuizState, team_id: str, correct: bool, value: int, now: float) 
     return quiz, outcome
 
 
+def judge_partial(
+    quiz: QuizState, team_id: str, points: int, now: float
+) -> tuple[QuizState, dict]:
+    outcome = {"award": None, "penalty": None}
+    if quiz.phase == "think" and team_id == quiz.chooser:
+        outcome["award"] = (team_id, points)
+        _close(quiz, quiz.chooser)
+    elif quiz.phase == "answering" and team_id == quiz.buzz:
+        outcome["award"] = (team_id, points)
+        _close(quiz, team_id)
+    return quiz, outcome
+
+
 def buzz(quiz: QuizState, team_id: str, now: float) -> QuizState:
     if quiz.phase != "steal" or quiz.buzz is not None or team_id in quiz.excluded:
         return quiz

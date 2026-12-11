@@ -1,4 +1,4 @@
-from app.store.content import list_tasks
+from app.store.content import get_task, list_tasks
 from app.store.play import load_run
 from app.web.views import snapshot, totals
 
@@ -57,6 +57,70 @@ async def test_quiz_pages_render(client, master_client, seeded_quiz):
     screen = await client.get("/screen")
     assert screen.status_code == 200
     assert 'data-role="quiz"' in screen.text
+
+
+async def test_manual_partial_points(client, master_client, conn, seeded_quiz):
+    teams = seeded_quiz["teams"]
+    run = seeded_quiz["run"]
+    contest = seeded_quiz["contest"]
+    _, question_30 = list_tasks(conn, contest.id)
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question_30.id})
+    response = await master_client.post(
+        "/master/quiz/judge",
+        data={"team_id": teams[0].id, "correct": "partial", "manual": "12"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert totals(conn, load_run(conn, run.id))[teams[0].id] == 12
+    board = snapshot(conn, load_run(conn, run.id), "screen")["board"]
+    assert board["quiz"]["phase"] == "select"
+    assert board["quiz"]["questions"][question_30.id] == "closed"
+
+
+async def test_manual_points_above_nominal_rejected(client, master_client, conn, seeded_quiz):
+    teams = seeded_quiz["teams"]
+    _, question_30 = list_tasks(conn, seeded_quiz["contest"].id)
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question_30.id})
+    response = await master_client.post(
+        "/master/quiz/judge",
+        data={"team_id": teams[0].id, "correct": "partial", "manual": "31"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 400
+
+
+async def test_screen_marks_question_stage(client, conn, seeded_quiz):
+    teams = seeded_quiz["teams"]
+    question = list_tasks(conn, seeded_quiz["contest"].id)[1]
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question.id})
+    page = await client.get("/screen")
+    assert 'data-quiz-stage="question"' in page.text
+
+
+async def test_master_edits_question_from_quiz_panel(master_client, conn, seeded_quiz):
+    contest = seeded_quiz["contest"]
+    task = list_tasks(conn, contest.id)[0]
+    page = await master_client.get(f"/master/contest/{contest.id}/review")
+    assert f'/master/tasks/{task.id}' in page.text
+    response = await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "next": f"/master/contest/{contest.id}/review",
+            "category": "НОВАЯ",
+            "value": "25",
+            "question": "Новый вопрос?",
+            "answer_text": "Новый ответ",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == f"/master/contest/{contest.id}/review"
+    saved = get_task(conn, task.id)
+    assert saved.payload["category"] == "НОВАЯ"
+    assert saved.payload["value"] == 25
+    assert saved.payload["question"] == "Новый вопрос?"
+    assert saved.payload["answer_text"] == "Новый ответ"
 
 
 async def test_quiz_close_converts_to_places(master_client, conn, seeded_quiz_scored):

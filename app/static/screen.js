@@ -61,12 +61,14 @@
     const tasks = (board && board.tasks) || [];
     if (!tasks.length) {
       body.dataset.scene = '';
+      body.dataset.quizStage = '';
       quizBox.textContent = '';
       if (quizQuestion) quizQuestion.textContent = '';
       if (quizStatus) quizStatus.textContent = '';
       return;
     }
     body.dataset.scene = 'quiz';
+    body.dataset.quizStage = board.current ? 'question' : 'board';
     quizBox.textContent = '';
     let category = null;
     tasks.forEach((task) => {

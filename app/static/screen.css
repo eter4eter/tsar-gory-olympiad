@@ -129,6 +129,12 @@ html, body { height: 100%; margin: 0; }
   max-width: 84vw;
 }
 
+[data-scene="quiz"][data-quiz-stage="question"] .quiz-board { display: none; }
+
+[data-scene="quiz"][data-quiz-stage="question"] .quiz-question-screen {
+  font-size: 3.4rem;
+}
+
 [data-scene="quiz"] .quiz-status {
   display: block;
   font-size: 2rem;

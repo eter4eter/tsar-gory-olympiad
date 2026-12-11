@@ -1,4 +1,4 @@
-from app.domain.quiz import buzz, judge, select_question, start_quiz, tick
+from app.domain.quiz import buzz, judge, judge_partial, select_question, start_quiz, tick
 
 
 def _in_think(team="t1", value=10, now=0.0):
@@ -54,3 +54,17 @@ def test_last_question_finishes():
     quiz = select_question(quiz, "q1", "t1", 10, now=0.0)
     quiz, _ = judge(quiz, "t1", True, 10, now=1.0)
     assert quiz.phase == "finished"
+
+
+def test_partial_award_closes_question_and_keeps_chooser():
+    quiz, out = judge_partial(_in_think("t1", 10, 0.0), "t1", 4, now=1.0)
+    assert out == {"award": ("t1", 4), "penalty": None}
+    assert quiz.questions["q1"] == "closed" and quiz.phase == "select"
+    assert quiz.chooser == "t1"
+
+
+def test_partial_award_after_steal_makes_buzzer_chooser():
+    quiz = buzz(_in_steal(), "t2", now=11.0)
+    quiz, out = judge_partial(quiz, "t2", 5, now=12.0)
+    assert out == {"award": ("t2", 5), "penalty": None}
+    assert quiz.chooser == "t2"

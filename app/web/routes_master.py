@@ -5,7 +5,7 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
-from app.domain.quiz import judge, tick
+from app.domain.quiz import judge, judge_partial, tick
 from app.domain.scoring import MANUAL_RUBRICS
 from app.store.content import (
     get_contest,
@@ -258,6 +258,17 @@ async def review(request: Request, contest_id: str, conn: Conn):
             "quiz_team": names.get(answering) if answering else None,
             "quiz_team_id": answering,
             "teams": list_teams(conn, contest.event_id),
+            "quiz_questions": [
+                {
+                    "id": task.id,
+                    "no": task.no,
+                    "category": (task.payload or {}).get("category") or "",
+                    "value": (task.payload or {}).get("value") or 10,
+                    "question": (task.payload or {}).get("question") or "",
+                    "answer_text": (task.payload or {}).get("answer_text") or "",
+                }
+                for task in list_tasks(conn, contest.id)
+            ],
         }
     if contest.kind == "video_question":
         video = load_video(run)
@@ -318,20 +329,38 @@ async def quiz_judge(request: Request, conn: Conn):
     contest, quiz = _active_quiz(conn, run)
     form = await request.form()
     team_id = str(form.get("team_id") or "")
-    correct = str(form.get("correct") or "") == "1"
+    mode = str(form.get("correct") or "")
     now = time.time()
     task = get_task(conn, quiz.current) if quiz.current else None
     value = int((task.payload or {}).get("value") or 0) if task else 0
     if quiz.phase in ("think", "answering"):
-        quiz, outcome = judge(quiz, team_id, correct, value, now)
+        if mode == "partial":
+            try:
+                points = int(str(form.get("manual") or ""))
+            except ValueError:
+                raise HTTPException(status_code=400, detail="балл — целое число") from None
+            if points < 0 or points > value:
+                raise HTTPException(
+                    status_code=400, detail=f"балл от 0 до {value}"
+                )
+            quiz, outcome = judge_partial(quiz, team_id, points, now)
+            audit(
+                conn,
+                run.id,
+                "master",
+                "quiz_judge_partial",
+                {"team_id": team_id, "points": points, "value": value},
+            )
+        else:
+            quiz, outcome = judge(quiz, team_id, mode == "1", value, now)
+            audit(
+                conn,
+                run.id,
+                "master",
+                "quiz_judge",
+                {"team_id": team_id, "correct": mode == "1", "value": value},
+            )
         apply_outcome(conn, run, contest, outcome, now)
-        audit(
-            conn,
-            run.id,
-            "master",
-            "quiz_judge",
-            {"team_id": team_id, "correct": correct, "value": value},
-        )
     quiz = tick(quiz, now)
     store_quiz(run, quiz)
     save_run(conn, run)

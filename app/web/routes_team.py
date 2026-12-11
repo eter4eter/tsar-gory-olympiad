@@ -48,6 +48,10 @@ def _page(request: Request, conn, team):
         return templates.TemplateResponse(
             request, "team/wait.html", context | {"message": "Ждём начала олимпиады"}
         )
+    if run.state.get("paused_remaining") is not None:
+        return templates.TemplateResponse(
+            request, "team/wait.html", context | {"message": "Пауза"}
+        )
     if run.state.get("phase") not in ("work",):
         return templates.TemplateResponse(
             request, "team/done.html", context | {"message": "Ответ сохранён"}

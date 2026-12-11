@@ -30,6 +30,20 @@ async def test_pause_blocks_team_answer(master_client, client, seeded_open):
     assert response.status_code == 409
 
 
+async def test_pause_hides_task_and_resume_returns_it(master_client, client, seeded_open):
+    contest = seeded_open["c1"]
+    team = seeded_open["teams"][0]
+    before = await client.get(f"/team/{team.id}")
+    assert "Завершить досрочно" in before.text
+    await master_client.post(f"/master/contest/{contest.id}/pause", follow_redirects=False)
+    paused = await client.get(f"/team/{team.id}")
+    assert "Пауза" in paused.text
+    assert "Завершить досрочно" not in paused.text
+    await master_client.post(f"/master/contest/{contest.id}/resume", follow_redirects=False)
+    resumed = await client.get(f"/team/{team.id}")
+    assert "Завершить досрочно" in resumed.text
+
+
 async def test_bare_team_url_resolves_by_ip(app, conn, seeded_c1):
     team = seeded_c1["teams"][0]
     update_team(conn, team.id, machine_ip="10.0.0.11")

@@ -12,11 +12,41 @@
         <span class="quiz-answerer">Отвечает {{ quiz_team }}</span>
         <button class="btn btn-sm btn-success" name="correct" value="1">Верно</button>
         <button class="btn btn-sm btn-outline-danger" name="correct" value="0">Неверно</button>
+        <label class="d-flex align-items-center gap-1 mb-0">
+          <input class="form-control form-control-sm" style="width: 5rem" type="number"
+                 name="manual" min="0" max="{{ quiz_task.payload.value }}"
+                 value="{{ quiz_task.payload.value }}">
+          <button class="btn btn-sm btn-outline-primary" name="correct" value="partial">Частично</button>
+        </label>
       </form>
     {% endif %}
     <form method="post" action="/master/quiz/tick" class="quiz-tick mb-2">
       <button class="btn btn-sm btn-outline-secondary">Время вышло</button>
     </form>
+    <details class="quiz-edit mb-2">
+      <summary>Правка вопросов</summary>
+      {% for item in quiz_questions %}
+        <form method="post" action="/master/tasks/{{ item.id }}" class="row g-2 align-items-end mt-2">
+          <input type="hidden" name="no" value="{{ item.no }}">
+          <input type="hidden" name="next" value="/master/contest/{{ contest.id }}/review">
+          <label class="col-md-3">Категория
+            <input class="form-control form-control-sm" name="category" value="{{ item.category }}" required>
+          </label>
+          <label class="col-md-2">Номинал
+            <input class="form-control form-control-sm" name="value" type="number" min="1" value="{{ item.value }}" required>
+          </label>
+          <label class="col-md-7">Вопрос
+            <input class="form-control form-control-sm" name="question" value="{{ item.question }}" required>
+          </label>
+          <label class="col-md-10">Ответ
+            <input class="form-control form-control-sm" name="answer_text" value="{{ item.answer_text }}" required>
+          </label>
+          <div class="col-md-2">
+            <button class="btn btn-sm btn-primary w-100">Сохранить</button>
+          </div>
+        </form>
+      {% endfor %}
+    </details>
     <table class="table table-sm align-middle review">
       <thead><tr><th>Команда</th><th>Очки</th></tr></thead>
       <tbody>
