@@ -85,7 +85,15 @@
       quizBox.append(cell);
     });
     if (quizQuestion) {
-      quizQuestion.textContent = board.current ? board.current.text : '';
+      quizQuestion.textContent = '';
+      if (board.current) {
+        const head = document.createElement('div');
+        head.className = 'quiz-question-head';
+        head.textContent = board.current.category + ' · ' + board.current.value;
+        const text = document.createElement('div');
+        text.textContent = board.current.text;
+        quizQuestion.append(head, text);
+      }
     }
     if (quizStatus) {
       const names = new Map((state.teams || []).map((team) => [team.id, team.name]));

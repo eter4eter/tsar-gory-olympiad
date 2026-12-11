@@ -22,19 +22,27 @@ def _matrix_default(hits: int, misses: int) -> int:
 def parse_rubric(kind: str, form, existing: dict) -> dict:
     rubric = dict(existing or {})
     if kind == "multi_choice3":
+        saved = rubric.get("matrix") or {}
         rubric["matrix"] = {
             f"{hits},{misses}": (
                 _int(form[f"matrix-{hits}-{misses}"])
                 if f"matrix-{hits}-{misses}" in form
+                else _int(saved[f"{hits},{misses}"])
+                if f"{hits},{misses}" in saved
                 else _matrix_default(hits, misses)
             )
             for hits in range(4)
             for misses in range(4)
         }
     elif kind == "quiz_board":
+        saved = list(rubric.get("places") or [])
         defaults = list(DEFAULT_PLACE_POINTS) + [0] * (8 - len(DEFAULT_PLACE_POINTS))
         rubric["places"] = [
-            _int(form[f"place-{index}"]) if f"place-{index}" in form else defaults[index]
+            _int(form[f"place-{index}"])
+            if f"place-{index}" in form
+            else _int(saved[index])
+            if index < len(saved)
+            else defaults[index]
             for index in range(8)
         ]
     elif kind in MANUAL_RUBRICS and "allowed" in form:

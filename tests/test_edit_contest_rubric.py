@@ -20,6 +20,30 @@ async def test_places_saved(master_client, conn, contest_quiz):
     assert get_contest(conn, contest.id).rubric["places"] == list(range(10, 2, -1))
 
 
+async def test_places_kept_when_form_has_no_place_fields(master_client, conn, contest_quiz):
+    contest = contest_quiz
+    update_contest(conn, contest.id, rubric={"places": [50, 40, 30, 20, 10, 5, 3, 1]})
+    await master_client.post(
+        f"/master/contests/{contest.id}",
+        data={"title": "Свояк 2"},
+        follow_redirects=False,
+    )
+    saved = get_contest(conn, contest.id)
+    assert saved.title == "Свояк 2"
+    assert saved.rubric["places"] == [50, 40, 30, 20, 10, 5, 3, 1]
+
+
+async def test_matrix_kept_when_form_has_no_matrix_fields(master_client, conn, seeded_event):
+    contest = seeded_event["c1"]
+    update_contest(conn, contest.id, rubric={"matrix": {"3,0": 7}})
+    await master_client.post(
+        f"/master/contests/{contest.id}",
+        data={"title": contest.title},
+        follow_redirects=False,
+    )
+    assert get_contest(conn, contest.id).rubric["matrix"]["3,0"] == 7
+
+
 async def test_allowed_saved(master_client, conn, seeded_event):
     contest = seeded_event["c2"]
     await master_client.post(

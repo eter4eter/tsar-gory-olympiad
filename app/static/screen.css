@@ -129,6 +129,14 @@ html, body { height: 100%; margin: 0; }
   max-width: 84vw;
 }
 
+[data-scene="quiz"] .quiz-question-head {
+  font-size: 1.4rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8b8f9a;
+  margin-bottom: .6rem;
+}
+
 [data-scene="quiz"][data-quiz-stage="question"] .quiz-board { display: none; }
 
 [data-scene="quiz"][data-quiz-stage="question"] .quiz-question-screen {

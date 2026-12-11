@@ -1,3 +1,10 @@
   <div class="quiz-board" data-role="quiz"></div>
-  <div class="quiz-question-screen" data-role="quiz-question"></div>
+  <div class="quiz-question-screen" data-role="quiz-question">
+    {% if state.board and state.board.current %}
+      <div class="quiz-question-head">
+        {{ state.board.current.category }} · {{ state.board.current.value }}
+      </div>
+      {{ state.board.current.text }}
+    {% endif %}
+  </div>
   <div class="quiz-status" data-role="quiz-status"></div>

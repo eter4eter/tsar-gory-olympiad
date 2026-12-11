@@ -1,5 +1,7 @@
-from app.store.content import get_task, list_tasks
-from app.store.play import load_run
+import time
+
+from app.store.content import get_contest, get_task, list_tasks
+from app.store.play import load_run, set_computed
 from app.web.views import snapshot, totals
 
 
@@ -95,6 +97,22 @@ async def test_screen_marks_question_stage(client, conn, seeded_quiz):
     await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question.id})
     page = await client.get("/screen")
     assert 'data-quiz-stage="question"' in page.text
+    assert "А · 30" in page.text
+    assert "Вопрос 30" in page.text
+
+
+async def test_screen_returns_to_board_after_answer(client, master_client, conn, seeded_quiz):
+    teams = seeded_quiz["teams"]
+    question = list_tasks(conn, seeded_quiz["contest"].id)[1]
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question.id})
+    await master_client.post(
+        "/master/quiz/judge",
+        data={"team_id": teams[0].id, "correct": "1"},
+        follow_redirects=False,
+    )
+    page = await client.get("/screen")
+    assert 'data-quiz-stage="board"' in page.text
+    assert "Вопрос 30" not in page.text
 
 
 async def test_master_edits_question_from_quiz_panel(master_client, conn, seeded_quiz):
@@ -121,6 +139,33 @@ async def test_master_edits_question_from_quiz_panel(master_client, conn, seeded
     assert saved.payload["value"] == 25
     assert saved.payload["question"] == "Новый вопрос?"
     assert saved.payload["answer_text"] == "Новый ответ"
+
+
+async def test_quiz_close_uses_configured_places(master_client, conn, seeded_quiz):
+    contest = seeded_quiz["contest"]
+    run = seeded_quiz["run"]
+    teams = seeded_quiz["teams"]
+    data = {
+        "title": contest.title,
+        "work_seconds": str(contest.work_seconds or 0),
+        "round_no": str(contest.round_no),
+        "order_no": str(contest.order_no),
+    }
+    data |= {
+        f"place-{index}": str(value)
+        for index, value in enumerate([50, 40, 30, 20, 10, 5, 3, 1])
+    }
+    saved = await master_client.post(
+        f"/master/contests/{contest.id}", data=data, follow_redirects=False
+    )
+    assert saved.status_code == 303
+    assert get_contest(conn, contest.id).rubric["places"] == [50, 40, 30, 20, 10, 5, 3, 1]
+    set_computed(conn, run.id, contest.id, teams[0].id, 30, time.time())
+    set_computed(conn, run.id, contest.id, teams[1].id, 10, time.time())
+    await master_client.post(f"/master/contest/{contest.id}/close", follow_redirects=False)
+    after = totals(conn, load_run(conn, run.id))
+    assert after[teams[0].id] == 50
+    assert after[teams[1].id] == 40
 
 
 async def test_quiz_close_converts_to_places(master_client, conn, seeded_quiz_scored):
