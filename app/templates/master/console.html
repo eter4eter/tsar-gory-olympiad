@@ -56,9 +56,11 @@
               <form method="post" action="/master/contest/{{ contest.id }}/pause"><button class="btn btn-sm btn-outline-secondary">Пауза</button></form>
               <form method="post" action="/master/contest/{{ contest.id }}/resume"><button class="btn btn-sm btn-outline-secondary">Продолжить</button></form>
               <a class="btn btn-sm btn-outline-secondary" href="/master/contest/{{ contest.id }}/review">Решения</a>
+              <!--
               <form method="post" action="/master/contest/{{ contest.id }}/confirm"><button class="btn btn-sm btn-outline-success">Зафиксировать</button></form>
               <form method="post" action="/master/contest/{{ contest.id }}/recalc"><button class="btn btn-sm btn-outline-secondary">Пересчитать</button></form>
-              <form method="post" action="/master/contest/{{ contest.id }}/close"><button class="btn btn-sm btn-outline-secondary">Завершить</button></form>
+              -->
+              <form method="post" action="/master/contest/{{ contest.id }}/close"><button class="btn btn-sm btn-outline-danger">Завершить</button></form>
             </td>
           </tr>
         {% endfor %}
