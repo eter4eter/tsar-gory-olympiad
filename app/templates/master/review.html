@@ -1,48 +1,50 @@
 {% extends "master/base.html" %}
 {% block content %}
-  <h2>{{ contest.title }} · разбор</h2>
+  <h2 class="h4">{{ contest.title }} · разбор</h2>
   <p class="current">{{ contest.kind }}, работа {{ contest.work_seconds or '—' }} с,
     фаза {{ run.state.phase }}</p>
 
   {% if contest.kind == 'quiz_board' %}
-    {% include "master/quiz.html" %}
+    <div class="card shadow-sm p-3 mb-3">{% include "master/quiz.html" %}</div>
   {% endif %}
   {% if contest.kind == 'video_question' %}
-    {% include "master/video.html" %}
+    <div class="card shadow-sm p-3 mb-3">{% include "master/video.html" %}</div>
   {% endif %}
   {% if (contest.payload or {}).get('voice') %}
-    {% include "master/voice.html" %}
+    <div class="card shadow-sm p-3 mb-3">{% include "master/voice.html" %}</div>
   {% endif %}
 
-  <table class="review">
-    <thead>
-      <tr><th>Команда</th><th>Ответ</th><th>Верно</th><th>Балл</th><th>Правка</th></tr>
-    </thead>
-    <tbody>
-      {% for row in rows %}
-        <tr>
-          <td>{{ row.team_name }}</td>
-          <td>{{ row.answer }}</td>
-          <td>{{ row.correct }}</td>
-          <td>
-            {{ row.computed }}
-            {% if row.override is not none %}<strong> → {{ row.override }}</strong>{% endif %}
-            {% if row.reason %}<div class="reason">{{ row.reason }}</div>{% endif %}
-          </td>
-          <td>
-            <form method="post" action="/master/score/{{ contest.id }}/{{ row.team_id }}" class="score-form">
-              <input name="reason" placeholder="причина правки" required>
-              <input name="value" type="number" value="{{ row.override if row.override is not none else row.computed }}">
-              {% for point in allowed %}
-                <button type="button" data-points="{{ point }}">{{ point }}</button>
-              {% endfor %}
-              <button type="submit">Поставить</button>
-            </form>
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="card shadow-sm">
+    <table class="table align-middle mb-0 review">
+      <thead>
+        <tr><th>Команда</th><th>Ответ</th><th>Верно</th><th>Балл</th><th>Правка</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.team_name }}</td>
+            <td>{{ row.answer }}</td>
+            <td>{{ row.correct }}</td>
+            <td>
+              {{ row.computed }}
+              {% if row.override is not none %}<strong> → {{ row.override }}</strong>{% endif %}
+              {% if row.reason %}<div class="reason">{{ row.reason }}</div>{% endif %}
+            </td>
+            <td>
+              <form method="post" action="/master/score/{{ contest.id }}/{{ row.team_id }}" class="score-form">
+                <input class="form-control form-control-sm" name="reason" placeholder="причина правки" required>
+                <input class="form-control form-control-sm" name="value" type="number" value="{{ row.override if row.override is not none else row.computed }}">
+                {% for point in allowed %}
+                  <button class="btn btn-sm btn-outline-secondary" type="button" data-points="{{ point }}">{{ point }}</button>
+                {% endfor %}
+                <button class="btn btn-sm btn-primary" type="submit">Поставить</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
-  <p><a class="link" href="/master">← назад к пульту</a></p>
+  <p class="mt-4"><a class="link-primary" href="/master">← назад к пульту</a></p>
 {% endblock %}

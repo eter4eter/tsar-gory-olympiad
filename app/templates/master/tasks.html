@@ -1,41 +1,41 @@
 {% extends "master/base.html" %}
 {% block content %}
-  <h2>Задания · {{ contest.title }} ({{ contest.kind }})</h2>
+  <h2 class="h4">Задания · {{ contest.title }} ({{ contest.kind }})</h2>
 
-  <form id="media-form" class="media-form" enctype="multipart/form-data">
-    <input type="file" name="file" accept="image/*,video/*">
-    <button type="submit">Загрузить файл</button>
-    <output data-role="media-path"></output>
+  <form id="media-form" class="media-form card shadow-sm p-3 mb-3 d-flex flex-wrap gap-2 align-items-center" enctype="multipart/form-data">
+    <input class="form-control w-auto" type="file" name="file" accept="image/*,video/*">
+    <button class="btn btn-outline-primary" type="submit">Загрузить файл</button>
+    <output class="font-monospace small" data-role="media-path"></output>
   </form>
 
   {% for task in tasks %}
-    <section class="task-edit">
-      <h3>Задание {{ task.no }}</h3>
+    <section class="task-edit card shadow-sm p-3 mb-3">
+      <h3 class="h5">Задание {{ task.no }}</h3>
       <form method="post" action="/master/tasks/{{ task.id }}" class="task-form">
-        <label>payload
-          <textarea name="payload" rows="4">{{ task.payload | tojson }}</textarea>
+        <label class="form-label">payload
+          <textarea class="form-control font-monospace" name="payload" rows="4">{{ task.payload | tojson }}</textarea>
         </label>
-        <label>answer
-          <textarea name="answer" rows="3">{{ task.answer | tojson }}</textarea>
+        <label class="form-label">answer
+          <textarea class="form-control font-monospace" name="answer" rows="3">{{ task.answer | tojson }}</textarea>
         </label>
-        <button type="submit">Сохранить</button>
+        <button class="btn btn-primary mt-2" type="submit">Сохранить</button>
       </form>
-      <form method="post" action="/master/tasks/{{ task.id }}/delete">
-        <button>Удалить задание</button>
+      <form method="post" action="/master/tasks/{{ task.id }}/delete" class="mt-2">
+        <button class="btn btn-sm btn-outline-danger">Удалить задание</button>
       </form>
     </section>
   {% endfor %}
 
-  <h3>Новое задание</h3>
-  <form method="post" action="/master/contests/{{ contest.id }}/tasks" class="task-form">
-    <label>payload
-      <textarea name="payload" rows="4">{}</textarea>
+  <h3 class="h5 mt-4">Новое задание</h3>
+  <form method="post" action="/master/contests/{{ contest.id }}/tasks" class="task-form card shadow-sm p-3">
+    <label class="form-label">payload
+      <textarea class="form-control font-monospace" name="payload" rows="4">{}</textarea>
     </label>
-    <label>answer
-      <textarea name="answer" rows="3">{}</textarea>
+    <label class="form-label">answer
+      <textarea class="form-control font-monospace" name="answer" rows="3">{}</textarea>
     </label>
-    <button type="submit">Добавить</button>
+    <button class="btn btn-primary mt-2" type="submit">Добавить</button>
   </form>
 
-  <p><a class="link" href="/master/contests">← к конкурсам</a></p>
+  <p class="mt-4"><a class="link-primary" href="/master/contests">← к конкурсам</a></p>
 {% endblock %}

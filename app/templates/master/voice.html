@@ -1,12 +1,12 @@
   <div class="voice-panel">
     <p class="current">Реплики конкурса</p>
     {% for line in (contest.payload or {}).get('voice', []) %}
-      <form method="post" action="/master/voice/play" class="voice-line">
+      <form method="post" action="/master/voice/play" class="voice-line mb-2">
         <input type="hidden" name="line_id" value="{{ line.id }}">
-        <button type="submit">▶ {{ line.text }}</button>
+        <button class="btn btn-outline-secondary">▶ {{ line.text }}</button>
       </form>
     {% endfor %}
     <form method="post" action="/master/voice/stop">
-      <button>■ Остановить голос</button>
+      <button class="btn btn-outline-danger">■ Остановить голос</button>
     </form>
   </div>

@@ -7,17 +7,17 @@
       <p class="quiz-answer">Ответ: {{ quiz_task.payload.answer_text }}</p>
     {% endif %}
     {% if quiz.phase in ('think', 'answering') %}
-      <form method="post" action="/master/quiz/judge" class="quiz-judge">
+      <form method="post" action="/master/quiz/judge" class="quiz-judge d-flex flex-wrap gap-2 align-items-center mb-2">
         <input type="hidden" name="team_id" value="{{ quiz_team_id }}">
         <span class="quiz-answerer">Отвечает {{ quiz_team }}</span>
-        <button name="correct" value="1">Верно</button>
-        <button name="correct" value="0">Неверно</button>
+        <button class="btn btn-sm btn-success" name="correct" value="1">Верно</button>
+        <button class="btn btn-sm btn-outline-danger" name="correct" value="0">Неверно</button>
       </form>
     {% endif %}
-    <form method="post" action="/master/quiz/tick" class="quiz-tick">
-      <button>Время вышло</button>
+    <form method="post" action="/master/quiz/tick" class="quiz-tick mb-2">
+      <button class="btn btn-sm btn-outline-secondary">Время вышло</button>
     </form>
-    <table class="review">
+    <table class="table table-sm align-middle review">
       <thead><tr><th>Команда</th><th>Очки</th></tr></thead>
       <tbody>
         {% for row in rows %}

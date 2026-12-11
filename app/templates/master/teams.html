@@ -1,51 +1,53 @@
 {% extends "master/base.html" %}
 {% block content %}
-  <h2>Команды · {{ event.name }}</h2>
+  <h2 class="h4">Команды · {{ event.name }}</h2>
 
-  <table class="teams">
-    <thead>
-      <tr><th>Порядок</th><th>Название</th><th>Факультет</th><th>Цвет</th><th>IP машины</th><th></th></tr>
-    </thead>
-    <tbody>
-      {% for team in teams %}
-        <tr>
-          <td>{{ loop.index }}</td>
-          <td>
-            <form method="post" action="/master/teams/{{ team.id }}" class="team-form">
-              <input name="name" value="{{ team.name }}" required>
-              <input name="faculty" value="{{ team.faculty }}" placeholder="факультет">
-              <input name="color" value="{{ team.color }}" placeholder="#888888">
-              <input name="machine_ip" value="{{ team.machine_ip or '' }}" placeholder="10.0.0.5">
-              <button type="submit">Сохранить</button>
-            </form>
-          </td>
-          <td>{{ team.faculty }}</td>
-          <td><span class="dot" style="background: {{ team.color }}"></span></td>
-          <td>{{ team.machine_ip or '—' }}</td>
-          <td>
-            <form method="post" action="/master/teams/{{ team.id }}/delete">
-              <button>Удалить</button>
-            </form>
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="card shadow-sm">
+    <table class="table align-middle mb-0 teams">
+      <thead>
+        <tr><th>Порядок</th><th>Название</th><th>Факультет</th><th>Цвет</th><th>IP машины</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for team in teams %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+              <form method="post" action="/master/teams/{{ team.id }}" class="team-form d-flex flex-wrap gap-2">
+                <input class="form-control form-control-sm w-auto" name="name" value="{{ team.name }}" required>
+                <input class="form-control form-control-sm w-auto" name="faculty" value="{{ team.faculty }}" placeholder="факультет">
+                <input class="form-control form-control-sm w-auto" name="color" value="{{ team.color }}" placeholder="#888888">
+                <input class="form-control form-control-sm w-auto" name="machine_ip" value="{{ team.machine_ip or '' }}" placeholder="10.0.0.5">
+                <button class="btn btn-sm btn-primary" type="submit">Сохранить</button>
+              </form>
+            </td>
+            <td>{{ team.faculty }}</td>
+            <td><span class="dot" style="background: {{ team.color }}"></span></td>
+            <td>{{ team.machine_ip or '—' }}</td>
+            <td>
+              <form method="post" action="/master/teams/{{ team.id }}/delete">
+                <button class="btn btn-sm btn-outline-danger">Удалить</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
-  <h3>Новая команда</h3>
-  <form method="post" action="/master/teams" class="team-form">
-    <input name="name" placeholder="название" required>
-    <input name="faculty" placeholder="факультет">
-    <input name="color" value="#888888">
-    <input name="machine_ip" placeholder="IP машины (необязательно)">
-    <button type="submit">Добавить</button>
+  <h3 class="h5 mt-4">Новая команда</h3>
+  <form method="post" action="/master/teams" class="team-form d-flex flex-wrap gap-2">
+    <input class="form-control w-auto" name="name" placeholder="название" required>
+    <input class="form-control w-auto" name="faculty" placeholder="факультет">
+    <input class="form-control w-auto" name="color" value="#888888">
+    <input class="form-control w-auto" name="machine_ip" placeholder="IP машины (необязательно)">
+    <button class="btn btn-primary" type="submit">Добавить</button>
   </form>
 
-  <h3>Порядок в списке</h3>
-  <form method="post" action="/master/teams/reorder" class="team-form">
-    <input name="order" value="{{ teams | map(attribute='id') | join(',') }}" size="60">
-    <button type="submit">Сохранить порядок</button>
+  <h3 class="h5 mt-4">Порядок в списке</h3>
+  <form method="post" action="/master/teams/reorder" class="team-form d-flex flex-wrap gap-2">
+    <input class="form-control w-auto flex-grow-1" name="order" value="{{ teams | map(attribute='id') | join(',') }}" size="60">
+    <button class="btn btn-outline-primary" type="submit">Сохранить порядок</button>
   </form>
 
-  <p><a class="link" href="/master">← назад к пульту</a></p>
+  <p class="mt-4"><a class="link-primary" href="/master">← назад к пульту</a></p>
 {% endblock %}

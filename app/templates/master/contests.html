@@ -1,33 +1,45 @@
 {% extends "master/base.html" %}
 {% block content %}
-  <h2>Конкурсы · {{ event.name }}</h2>
+  <h2 class="h4">Конкурсы · {{ event.name }}</h2>
 
   {% for contest in contests %}
-    <section class="contest-edit">
-      <h3>{{ contest.round_no }}.{{ contest.order_no }} · {{ contest.title }} ({{ contest.kind }})</h3>
-      <form method="post" action="/master/contests/{{ contest.id }}" class="contest-form">
-        <label>Название <input name="title" value="{{ contest.title }}" required></label>
-        <label>Работа, с <input name="work_seconds" type="number" value="{{ contest.work_seconds or 0 }}"></label>
-        <label>Конкурс, с <input name="contest_seconds" type="number" value="{{ contest.contest_seconds or 0 }}"></label>
-        <label>Раунд <input name="round_no" type="number" value="{{ contest.round_no }}"></label>
-        <label>Порядок <input name="order_no" type="number" value="{{ contest.order_no }}"></label>
-        <label>Рубрика (JSON)
-          <textarea name="rubric" rows="3">{{ contest.rubric | tojson }}</textarea>
+    <section class="contest-edit card shadow-sm p-3 mb-3">
+      <h3 class="h5">{{ contest.round_no }}.{{ contest.order_no }} · {{ contest.title }} ({{ contest.kind }})</h3>
+      <form method="post" action="/master/contests/{{ contest.id }}" class="contest-form row g-2 align-items-end">
+        <label class="col-md-4">Название
+          <input class="form-control" name="title" value="{{ contest.title }}" required>
         </label>
-        <button type="submit">Сохранить</button>
+        <label class="col-md-2">Работа, с
+          <input class="form-control" name="work_seconds" type="number" value="{{ contest.work_seconds or 0 }}">
+        </label>
+        <label class="col-md-2">Конкурс, с
+          <input class="form-control" name="contest_seconds" type="number" value="{{ contest.contest_seconds or 0 }}">
+        </label>
+        <label class="col-md-2">Раунд
+          <input class="form-control" name="round_no" type="number" value="{{ contest.round_no }}">
+        </label>
+        <label class="col-md-2">Порядок
+          <input class="form-control" name="order_no" type="number" value="{{ contest.order_no }}">
+        </label>
+        <label class="col-12">Рубрика (JSON)
+          <textarea class="form-control font-monospace" name="rubric" rows="3">{{ contest.rubric | tojson }}</textarea>
+        </label>
+        <div class="col-12 d-flex flex-wrap gap-2 mt-2">
+          <button class="btn btn-primary" type="submit">Сохранить</button>
+          <a class="btn btn-outline-secondary" href="/master/contests/{{ contest.id }}/tasks">Задания</a>
+        </div>
       </form>
-      <p><a class="link" href="/master/contests/{{ contest.id }}/tasks">Задания</a></p>
-      <form method="post" action="/master/contests/{{ contest.id }}/delete">
-        <button>Удалить конкурс</button>
+      <form method="post" action="/master/contests/{{ contest.id }}/delete" class="mt-2">
+        <button class="btn btn-sm btn-outline-danger">Удалить конкурс</button>
       </form>
     </section>
   {% endfor %}
 
-  <h3>Новый конкурс</h3>
-  <form method="post" action="/master/contests" class="contest-form">
-    <label>Название <input name="title" required></label>
-    <label>Вид
-      <select name="kind">
+  <h3 class="h5 mt-4">Новый конкурс</h3>
+  <form method="post" action="/master/contests" class="contest-form card shadow-sm p-3 row g-2 align-items-end">
+    <label class="col-md-4">Название <input class="form-control" name="title" required></label>
+    <label class="col-md-4">Вид
+      <select class="form-select" name="kind">
         <option value="multi_choice3">multi_choice3</option>
         <option value="free_text">free_text</option>
         <option value="single_choice">single_choice</option>
@@ -35,12 +47,12 @@
         <option value="video_question">video_question</option>
       </select>
     </label>
-    <label>Раунд <input name="round_no" type="number" value="1"></label>
-    <label>Порядок <input name="order_no" type="number" value="1"></label>
-    <label>Работа, с <input name="work_seconds" type="number" value="0"></label>
-    <label>Конкурс, с <input name="contest_seconds" type="number" value="0"></label>
-    <button type="submit">Добавить</button>
+    <label class="col-md-2">Раунд <input class="form-control" name="round_no" type="number" value="1"></label>
+    <label class="col-md-2">Порядок <input class="form-control" name="order_no" type="number" value="1"></label>
+    <label class="col-md-3">Работа, с <input class="form-control" name="work_seconds" type="number" value="0"></label>
+    <label class="col-md-3">Конкурс, с <input class="form-control" name="contest_seconds" type="number" value="0"></label>
+    <div class="col-12 mt-2"><button class="btn btn-primary" type="submit">Добавить</button></div>
   </form>
 
-  <p><a class="link" href="/master">← назад к пульту</a></p>
+  <p class="mt-4"><a class="link-primary" href="/master">← назад к пульту</a></p>
 {% endblock %}

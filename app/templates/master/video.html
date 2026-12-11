@@ -5,17 +5,19 @@
     </p>
     {% if video_task %}
       <p>{{ video_task.payload.question }}</p>
-      <video class="video-preview" src="{{ video_task.payload.video }}" controls></video>
+      <video class="video-preview w-100 rounded" src="{{ video_task.payload.video }}" controls></video>
       {% if video.revealed %}
         <p class="video-reference">Эталон: {{ video_task.answer.reference }}</p>
       {% endif %}
     {% else %}
       <p class="empty">Задание видео-конкурса не найдено — сбросьте партию или откройте конкурс заново.</p>
     {% endif %}
-    <form method="post" action="/master/video/open_answers">
-      <button>Открыть ответы на 3 минуты</button>
-    </form>
-    <form method="post" action="/master/video/reveal">
-      <button>Показать эталон</button>
-    </form>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <form method="post" action="/master/video/open_answers">
+        <button class="btn btn-primary">Открыть ответы на 3 минуты</button>
+      </form>
+      <form method="post" action="/master/video/reveal">
+        <button class="btn btn-outline-secondary">Показать эталон</button>
+      </form>
+    </div>
   </div>

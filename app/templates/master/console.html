@@ -1,16 +1,29 @@
 {% extends "master/base.html" %}
 {% block content %}
   {% if event %}
-    <h2>{{ event.name }} · {{ event.date }}</h2>
-    <p class="links"><a class="link" href="/master/teams">Команды</a>
-      <a class="link" href="/master/contests">Конкурсы</a>
-      <a class="link" href="/master/results.csv">Выгрузить CSV</a>
-      <form method="post" action="/master/final" class="inline"><button>Завершить олимпиаду</button></form></p>
-    <p class="links">
-      <form method="post" action="/master/scene" class="inline"><input type="hidden" name="phase" value="rules"><button>Правила на экран</button></form>
-      <form method="post" action="/master/scene" class="inline"><input type="hidden" name="phase" value="results"><button>Итоги конкурса</button></form>
-      <form method="post" action="/master/scene" class="inline"><input type="hidden" name="phase" value="round_results"><button>Итоги раунда</button></form>
-    </p>
+    <div class="d-flex flex-wrap align-items-baseline gap-3 mb-2">
+      <h2 class="h4 mb-0">{{ event.name }} · {{ event.date }}</h2>
+      <a class="link-primary small" href="/master/teams">Команды</a>
+      <a class="link-primary small" href="/master/contests">Конкурсы</a>
+      <a class="link-primary small" href="/master/results.csv">Выгрузить CSV</a>
+      <form method="post" action="/master/final" class="d-inline">
+        <button class="btn btn-sm btn-outline-danger">Завершить олимпиаду</button>
+      </form>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <form method="post" action="/master/scene" class="d-inline">
+        <input type="hidden" name="phase" value="rules">
+        <button class="btn btn-sm btn-outline-secondary">Правила на экран</button>
+      </form>
+      <form method="post" action="/master/scene" class="d-inline">
+        <input type="hidden" name="phase" value="results">
+        <button class="btn btn-sm btn-outline-secondary">Итоги конкурса</button>
+      </form>
+      <form method="post" action="/master/scene" class="d-inline">
+        <input type="hidden" name="phase" value="round_results">
+        <button class="btn btn-sm btn-outline-secondary">Итоги раунда</button>
+      </form>
+    </div>
   {% else %}
     <p class="empty">Олимпиада ещё не заведена.</p>
   {% endif %}
@@ -20,39 +33,41 @@
       работа {{ work_remaining }} с, конкурс {{ contest_remaining }} с</p>
   {% endif %}
 
-  <table class="contests">
-    <thead>
-      <tr><th>#</th><th>Конкурс</th><th>Работа</th><th>Конкурс</th><th>Действия</th></tr>
-    </thead>
-    <tbody>
-      {% for contest in contests %}
-        <tr>
-          <td>{{ contest.round_no }}.{{ contest.order_no }}</td>
-          <td>{{ contest.title }}</td>
-          <td>{{ contest.work_seconds or '—' }} с</td>
-          <td>{{ contest.contest_seconds or '—' }} с</td>
-          <td class="actions">
-            <form method="post" action="/master/contest/{{ contest.id }}/open"><button>Открыть</button></form>
-            <form method="post" action="/master/contest/{{ contest.id }}/close"><button>Закрыть</button></form>
-            <form method="post" action="/master/contest/{{ contest.id }}/pause"><button>Пауза</button></form>
-            <form method="post" action="/master/contest/{{ contest.id }}/resume"><button>Продолжить</button></form>
-            <a class="link" href="/master/contest/{{ contest.id }}/review">Разбор</a>
-            <form method="post" action="/master/contest/{{ contest.id }}/confirm"><button>Зафиксировать</button></form>
-            <form method="post" action="/master/contest/{{ contest.id }}/recalc"><button>Пересчитать</button></form>
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="card shadow-sm">
+    <table class="table table-hover align-middle mb-0 contests">
+      <thead>
+        <tr><th>#</th><th>Конкурс</th><th>Работа</th><th>Конкурс</th><th>Действия</th></tr>
+      </thead>
+      <tbody>
+        {% for contest in contests %}
+          <tr>
+            <td>{{ contest.round_no }}.{{ contest.order_no }}</td>
+            <td>{{ contest.title }}</td>
+            <td>{{ contest.work_seconds or '—' }} с</td>
+            <td>{{ contest.contest_seconds or '—' }} с</td>
+            <td class="actions">
+              <form method="post" action="/master/contest/{{ contest.id }}/open"><button class="btn btn-sm btn-primary">Открыть</button></form>
+              <form method="post" action="/master/contest/{{ contest.id }}/close"><button class="btn btn-sm btn-outline-secondary">Закрыть</button></form>
+              <form method="post" action="/master/contest/{{ contest.id }}/pause"><button class="btn btn-sm btn-outline-secondary">Пауза</button></form>
+              <form method="post" action="/master/contest/{{ contest.id }}/resume"><button class="btn btn-sm btn-outline-secondary">Продолжить</button></form>
+              <a class="btn btn-sm btn-outline-secondary" href="/master/contest/{{ contest.id }}/review">Разбор</a>
+              <form method="post" action="/master/contest/{{ contest.id }}/confirm"><button class="btn btn-sm btn-outline-success">Зафиксировать</button></form>
+              <form method="post" action="/master/contest/{{ contest.id }}/recalc"><button class="btn btn-sm btn-outline-secondary">Пересчитать</button></form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 
   {% if run and teams %}
-    <h3>Продлить время команде</h3>
+    <h3 class="h5 mt-4">Продлить время команде</h3>
     <div class="extend">
       {% for team in teams %}
         <form method="post" action="/master/contest/{{ run.state.contest_id }}/extend">
           <input type="hidden" name="team_id" value="{{ team.id }}">
           <input type="hidden" name="seconds" value="60">
-          <button>+60 с · {{ team.name }}</button>
+          <button class="btn btn-sm btn-outline-primary">+60 с · {{ team.name }}</button>
         </form>
       {% endfor %}
     </div>
