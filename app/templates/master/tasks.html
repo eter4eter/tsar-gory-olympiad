@@ -29,7 +29,7 @@
           </div>
           <fieldset class="col-12 mt-2">
             <legend class="fs-6">Утверждения и верные</legend>
-            {% for statement in view["items"] + [{'id': '', 'text': ''}, {'id': '', 'text': ''}, {'id': '', 'text': ''}] %}
+            {% for statement in view["statements"] + [{'id': '', 'text': ''}, {'id': '', 'text': ''}, {'id': '', 'text': ''}] %}
               <div class="row g-2 align-items-center mb-1">
                 <input type="hidden" name="statement_id" value="{{ statement.id }}">
                 <label class="col-md-9">Текст

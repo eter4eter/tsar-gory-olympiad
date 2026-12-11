@@ -69,6 +69,19 @@ async def test_tasks_page_renders(master_client, seeded_c1):
     assert "Задания" in page.text
 
 
+async def test_tasks_page_shows_saved_statements(master_client, conn, seeded_c1):
+    contest = seeded_c1["contest"]
+    task = list_tasks(conn, contest.id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"statements": [{"id": "s1", "text": "Уникальное утверждение"}]},
+        answer={"correct": ["s1"]},
+    )
+    page = await master_client.get(f"/master/contests/{contest.id}/tasks")
+    assert "Уникальное утверждение" in page.text
+
+
 async def test_create_multi_choice_from_form(master_client, conn, seeded_event):
     contest = seeded_event["c1"]
     response = await master_client.post(

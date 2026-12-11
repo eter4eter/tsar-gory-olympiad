@@ -258,7 +258,14 @@ async def tasks_page(contest_id: str, request: Request, conn: Conn):
         {
             "request": request,
             "contest": contest,
-            "views": [{"task": task, "items": task_items(task.payload)} for task in tasks],
+            "views": [
+                {
+                    "task": task,
+                    "items": task_items(task.payload),
+                    "statements": task.payload.get("statements") or [],
+                }
+                for task in tasks
+            ],
         },
     )
 
