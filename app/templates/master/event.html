@@ -1,0 +1,31 @@
+{% extends "master/base.html" %}
+{% block content %}
+  <h2 class="h4">Олимпиада</h2>
+
+  <div class="card shadow-sm p-3" style="max-width: 34rem;">
+    {% if event %}
+      <form method="post" action="/master/event/{{ event.id }}" class="row g-2">
+        <label class="col-12">Название
+          <input class="form-control" name="name" value="{{ event.name }}" required>
+        </label>
+        <label class="col-12">Дата
+          <input class="form-control" name="date" type="date" value="{{ event.date }}" required>
+        </label>
+        <div class="col-12 mt-2"><button class="btn btn-primary" type="submit">Сохранить</button></div>
+      </form>
+    {% else %}
+      <p class="empty">Олимпиада ещё не заведена.</p>
+      <form method="post" action="/master/event" class="row g-2">
+        <label class="col-12">Название
+          <input class="form-control" name="name" placeholder="Олимпиада 2027" required>
+        </label>
+        <label class="col-12">Дата
+          <input class="form-control" name="date" type="date" required>
+        </label>
+        <div class="col-12 mt-2"><button class="btn btn-primary" type="submit">Завести олимпиаду</button></div>
+      </form>
+    {% endif %}
+  </div>
+
+  <p class="mt-4"><a class="link-primary" href="/master">← назад к пульту</a></p>
+{% endblock %}

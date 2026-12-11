@@ -15,6 +15,15 @@ def create_event(conn: sqlite3.Connection, name: str, date: str) -> Event:
     return Event(id=event_id, name=name, date=date)
 
 
+def update_event(conn: sqlite3.Connection, event_id: str, name: str, date: str) -> Event:
+    conn.execute("UPDATE events SET name = ?, date = ? WHERE id = ?", (name, date, event_id))
+    conn.commit()
+    event = get_event(conn, event_id)
+    if event is None:
+        raise KeyError(event_id)
+    return event
+
+
 def list_events(conn: sqlite3.Connection) -> list[Event]:
     rows = conn.execute("SELECT * FROM events ORDER BY date, name").fetchall()
     return [_row_to_event(r) for r in rows]

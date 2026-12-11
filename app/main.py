@@ -8,6 +8,7 @@ from app.db import init_db
 from app.web.auth import MasterAuthMiddleware
 from app.web.auth import router as auth_router
 from app.web.hub import Hub
+from app.web.routes_config import router as config_router
 from app.web.routes_master import router as master_router
 from app.web.routes_results import router as results_router
 from app.web.routes_screen import router as screen_router
@@ -30,6 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router)
     app.include_router(team_router)
     app.include_router(master_router)
+    app.include_router(config_router)
     app.include_router(results_router)
     app.include_router(screen_router)
 
