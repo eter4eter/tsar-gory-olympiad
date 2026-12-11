@@ -1,5 +1,7 @@
 """Демо-олимпиада: 8 команд и 5 конкурсов всех видов."""
 
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
 
@@ -12,10 +14,13 @@ EVENT_NAME = "Демо-олимпиада"
 COLORS = ["#e05a5a", "#e0a95a", "#c9e05a", "#5ae07a", "#5ae0c9", "#5a9ae0", "#9a5ae0", "#e05ac0"]
 
 
-def seed_demo(conn) -> str:
-    for event in list_events(conn):
+def seed_demo(conn) -> str | None:
+    events = list_events(conn)
+    for event in events:
         if event.name == EVENT_NAME:
             return event.id
+    if events:
+        return None
     event = create_event(conn, EVENT_NAME, "2026-12-20")
     for index, color in enumerate(COLORS, start=1):
         create_team(conn, event.id, f"Команда {index}", f"{index} факультет", color)
@@ -96,7 +101,10 @@ def main() -> None:
     init_db(path)
     conn = connect(path)
     event_id = seed_demo(conn)
-    print(f"event: {event_id}")
+    if event_id is None:
+        print("в базе уже есть олимпиада — демо не добавляю")
+    else:
+        print(f"event: {event_id}")
     conn.close()
 
 
