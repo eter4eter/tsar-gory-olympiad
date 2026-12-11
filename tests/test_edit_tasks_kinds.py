@@ -2,6 +2,12 @@ from app.store.content import create_contest, create_task, get_task, list_tasks
 from app.store.play import open_contest, start_run
 
 
+async def test_tasks_pages_render_for_each_kind(master_client, seeded_full):
+    for contest in seeded_full["contests"]:
+        page = await master_client.get(f"/master/contests/{contest.id}/tasks")
+        assert page.status_code == 200, contest.kind
+
+
 async def test_single_choice_legacy_options_shown_and_converted(
     master_client, client, conn, event, teams
 ):
