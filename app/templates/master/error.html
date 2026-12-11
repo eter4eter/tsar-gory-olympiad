@@ -1,0 +1,8 @@
+{% extends "master/base.html" %}
+{% block content %}
+  <div class="card shadow-sm p-4" style="max-width: 34rem;">
+    <h2 class="h4">Ошибка {{ status }}</h2>
+    <p class="current">{{ detail }}</p>
+    <a class="btn btn-primary" href="/master">← на пульт</a>
+  </div>
+{% endblock %}
