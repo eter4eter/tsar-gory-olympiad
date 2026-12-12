@@ -241,6 +241,8 @@ async def review(request: Request, contest_id: str, conn: Conn):
             }
         )
     allowed = contest.rubric.get("allowed") or MANUAL_RUBRICS.get(contest.kind, [])
+    if contest.kind in MANUAL_RUBRICS:
+        allowed = list(range(max(allowed) + 1))
     context = {
         "request": request,
         "contest": contest,
