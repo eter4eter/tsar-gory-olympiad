@@ -3,8 +3,12 @@
   {% set statements = task.payload.statements if task else [] %}
   <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
   <h1 class="contest-title">{{ contest.title }}</h1>
-  {% if task and task.payload.note %}<p class="note">{{ task.payload.note }}</p>{% endif %}
-  {% if task and task.payload.portrait %}<img class="portrait" src="{{ task.payload.portrait }}" alt="">{% endif %}
+  {% if task and (task.payload.note or task.payload.portrait) %}
+    <div class="task-hero">
+      {% if task.payload.note %}<p class="note">{{ task.payload.note }}</p>{% endif %}
+      {% if task.payload.portrait %}<img class="portrait" src="{{ task.payload.portrait }}" alt="">{% endif %}
+    </div>
+  {% endif %}
   <div class="statements">
     {% for statement in statements %}
       <label class="statement">

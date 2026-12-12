@@ -4,8 +4,12 @@
   <div class="answers" data-role="answers">
     {% if task %}
       {% if contest.kind == 'multi_choice3' %}
-        {% if task.payload.note %}<p class="note">{{ task.payload.note }}</p>{% endif %}
-        {% if task.payload.portrait %}<img class="portrait" src="{{ task.payload.portrait }}" alt="">{% endif %}
+        {% if task.payload.note or task.payload.portrait %}
+          <div class="task-hero">
+            {% if task.payload.note %}<p class="note">{{ task.payload.note }}</p>{% endif %}
+            {% if task.payload.portrait %}<img class="portrait" src="{{ task.payload.portrait }}" alt="">{% endif %}
+          </div>
+        {% endif %}
         <div class="statements">
           {% for statement in task.payload.statements %}
             <div class="statement{% if statement.id in task.answer.correct %} answer-right{% elif selected and statement.id in selected %} answer-wrong{% endif %}">

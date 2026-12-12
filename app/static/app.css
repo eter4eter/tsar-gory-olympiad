@@ -40,9 +40,19 @@ body {
 
 .note { color: var(--bs-secondary-color); max-width: 48rem; line-height: 1.5; }
 
-.portrait { max-width: 18rem; border-radius: .5rem; float: right; margin: 0 0 1rem 1.5rem; }
+.task-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 1rem 0;
+}
 
-.statements, .options { display: grid; gap: .6rem; margin: 1.5rem 0; clear: both; }
+.task-hero .note { flex: 1 1 20rem; max-width: 48rem; margin: 0; }
+
+.portrait { width: auto; max-width: 18rem; border-radius: .5rem; }
+
+.statements, .options { display: grid; gap: .6rem; margin: 1.5rem 0; }
 
 .statement, .option {
   display: flex;

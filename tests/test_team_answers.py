@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from app.store.content import list_tasks, update_task
 from app.store.play import attempt_for
 
@@ -82,6 +84,40 @@ async def test_single_choice_marks_correct_green_and_selected_wrong_red(client, 
     assert 'class="option answer-right"' in page.text
     assert 'class="option answer-wrong"' in page.text
     assert page.text.count('class="option answer-wrong"') == 1
+
+
+async def test_note_and_portrait_use_centered_hero_row(client, conn, seeded_c1):
+    teams = seeded_c1["teams"]
+    run = seeded_c1["run"]
+    contest = seeded_c1["contest"]
+    attempt = attempt_for(conn, run.id, contest.id, teams[0].id)
+    update_task(
+        conn,
+        attempt["task_id"],
+        payload={
+            "note": "Примечание к заданию",
+            "portrait": "/media/portrait.png",
+            "statements": [{"id": "a", "text": "Утверждение"}],
+        },
+        answer={"correct": ["a"]},
+    )
+    task_page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-hero"' in task_page.text
+    assert "Примечание к заданию" in task_page.text
+    assert "/media/portrait.png" in task_page.text
+    await _finish_all(client, conn, run, contest, teams)
+    answers = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-hero"' in answers.text
+    assert "/media/portrait.png" in answers.text
+
+
+def test_portrait_layout_is_centered_flex_row():
+    css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
+    hero = css.split(".task-hero {", 1)[1].split("}", 1)[0]
+    portrait = css.split(".portrait {", 1)[1].split("}", 1)[0]
+    assert "display: flex;" in hero
+    assert "align-items: center;" in hero
+    assert "float:" not in portrait
 
 
 async def test_team_sees_reference_after_contest(client, conn, seeded_c2):
