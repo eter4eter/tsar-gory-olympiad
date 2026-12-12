@@ -26,7 +26,7 @@ from app.web.templating import templates
 
 router = APIRouter()
 
-ANSWER_KINDS = ("multi_choice3", "single_choice", "free_text", "video_question")
+ANSWER_KINDS = ("multi_choice3", "single_choice", "free_text") # , "video_question")
 
 
 def _team(conn, code: str):
