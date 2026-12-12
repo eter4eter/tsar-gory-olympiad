@@ -91,6 +91,9 @@
             </div>
             <button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-row-add="item">Добавить вариант</button>
           </fieldset>
+          <label class="col-12">Пояснение к верному ответу
+            <textarea class="form-control" name="explanation" rows="2">{{ task.answer.explanation or '' }}</textarea>
+          </label>
 
         {% elif contest.kind == 'quiz_board' %}
           <label class="col-md-3">Категория
@@ -218,6 +221,9 @@
         </div>
         <button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-row-add="item">Добавить вариант</button>
       </fieldset>
+      <label class="col-12">Пояснение к верному ответу
+        <textarea class="form-control" name="explanation" rows="2"></textarea>
+      </label>
 
     {% elif contest.kind == 'quiz_board' %}
       <label class="col-md-3">Категория

@@ -105,9 +105,7 @@ async def test_create_multi_choice_from_form(master_client, conn, seeded_event):
     assert task.answer["correct"] == ["s1"]
 
 
-async def test_update_multi_choice_preserves_ids_and_unknown_keys(
-    master_client, conn, seeded_c1
-):
+async def test_update_multi_choice_preserves_ids_and_unknown_keys(master_client, conn, seeded_c1):
     task = list_tasks(conn, seeded_c1["contest"].id)[0]
     update_task(
         conn,
@@ -216,3 +214,47 @@ async def test_five_options_from_form(master_client, conn, contest_c3):
     task = next(t for t in list_tasks(conn, contest_c3.id) if t.no == 2)
     assert [item["text"] for item in task.payload["items"]] == texts
     assert task.answer["correct"] == task.payload["items"][4]["id"]
+
+
+async def test_single_choice_explanation_from_form(master_client, conn, contest_c3):
+    response = await master_client.post(
+        f"/master/contests/{contest_c3.id}/tasks",
+        data={
+            "no": "2",
+            "prompt": "Пятый лишний?",
+            "item_id": ["x", "y"],
+            "item_text": ["Алкалоз", "Ацидоз"],
+            "correct_index": "1",
+            "explanation": "Ацидоз — единственный вариант с повышенной кислотностью.",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    task = next(t for t in list_tasks(conn, contest_c3.id) if t.no == 2)
+    assert task.answer["explanation"] == "Ацидоз — единственный вариант с повышенной кислотностью."
+    page = await master_client.get(f"/master/contests/{contest_c3.id}/tasks")
+    assert "Ацидоз — единственный вариант с повышенной кислотностью." in page.text
+
+
+async def test_single_choice_explanation_kept_when_absent_from_form(
+    master_client, conn, contest_c3
+):
+    task = list_tasks(conn, contest_c3.id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"items": [{"id": "i1", "text": "A"}, {"id": "i3", "text": "C"}]},
+        answer={"correct": "i3", "explanation": "Сохранённое пояснение"},
+    )
+    response = await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "item_id": ["i1", "i3"],
+            "item_text": ["A", "C"],
+            "correct_index": "1",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert get_task(conn, task.id).answer["explanation"] == "Сохранённое пояснение"

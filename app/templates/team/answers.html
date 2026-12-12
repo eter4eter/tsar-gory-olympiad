@@ -22,6 +22,9 @@
             </div>
           {% endfor %}
         </div>
+        {% if task.answer.explanation %}
+          <div class="answer-explanation">{{ task.answer.explanation }}</div>
+        {% endif %}
       {% elif contest.kind == 'free_text' %}
         {% if task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
         <div class="task-images">

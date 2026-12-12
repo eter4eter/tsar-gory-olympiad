@@ -76,6 +76,14 @@ body {
 
 .answer-reference { color: var(--bs-success); font-weight: 600; }
 
+.answer-explanation {
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  border-left: 4px solid var(--bs-success);
+  background: rgba(var(--bs-success-rgb), .08);
+  border-radius: .25rem;
+}
+
 .statement input { margin-top: .25rem; }
 
 .counter { color: var(--bs-secondary-color); }

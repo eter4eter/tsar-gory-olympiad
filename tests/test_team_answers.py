@@ -116,6 +116,29 @@ async def test_team_sees_prompt_with_correct_option(client, conn, seeded_c3):
     assert "Конкурс завершён" not in page.text
 
 
+async def test_team_sees_explanation_with_correct_option(client, conn, seeded_c3):
+    teams = seeded_c3["teams"]
+    contest = seeded_c3["contest"]
+    task = list_tasks(conn, contest.id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={
+            "prompt": "Пятый лишний?",
+            "items": [{"id": "i1", "text": "Алкалоз"}, {"id": "i3", "text": "Ацидоз"}],
+        },
+        answer={
+            "correct": "i3",
+            "explanation": "Ацидоз — единственный вариант с повышенной кислотностью.",
+        },
+    )
+    for team in teams:
+        await client.post(f"/team/{team.id}/answer", json={"selected": "i3"})
+        await client.post(f"/team/{team.id}/finish")
+    page = await client.get(f"/team/{teams[0].id}")
+    assert "Ацидоз — единственный вариант с повышенной кислотностью." in page.text
+
+
 async def test_answers_replaced_when_next_contest_starts(master_client, client, seeded_event):
     teams = seeded_event["teams"]
     first = seeded_event["c1"]

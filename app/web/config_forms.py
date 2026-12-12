@@ -199,6 +199,12 @@ def build_task(
         payload["items"] = items
         payload.pop("options", None)
         answer["correct"] = row_ids[correct_index]
+        if "explanation" in form:
+            explanation = str(form.get("explanation") or "").strip()
+            if explanation:
+                answer["explanation"] = explanation
+            else:
+                answer.pop("explanation", None)
     elif kind == "quiz_board":
         category = str(form.get("category") or "").strip()
         question = str(form.get("question") or "").strip()

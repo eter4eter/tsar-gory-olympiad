@@ -224,6 +224,8 @@ def _validate_task(kind: str, payload: dict, answer: dict) -> None:
     elif kind == "single_choice":
         if not isinstance(answer.get("correct", ""), str):
             raise HTTPException(status_code=400, detail="верный вариант — строка")
+        if "explanation" in answer and not isinstance(answer["explanation"], str):
+            raise HTTPException(status_code=400, detail="пояснение — строка")
     elif kind == "free_text":
         if not isinstance(answer.get("reference", ""), str):
             raise HTTPException(status_code=400, detail="эталон — строка")
