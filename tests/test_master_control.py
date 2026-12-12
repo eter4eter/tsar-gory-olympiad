@@ -23,3 +23,13 @@ async def test_extend_one_team(master_client, conn, seeded_open):
         follow_redirects=False,
     )
     assert team_deadline(load_run(conn, seeded_open["run"].id), team.id) == 1180.0
+
+
+async def test_only_console_follows_run_phase(master_client, seeded_c1):
+    console = await master_client.get("/master")
+    assert 'data-phase="work"' in console.text
+    assert "data-follow-phase" in console.text
+    contests = await master_client.get("/master/contests")
+    assert "data-follow-phase" not in contests.text
+    tasks = await master_client.get(f"/master/contests/{seeded_c1['contest'].id}/tasks")
+    assert "data-follow-phase" not in tasks.text

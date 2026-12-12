@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="/static/app.css">
   <link rel="stylesheet" href="/static/master.css">
 </head>
-<body class="master bg-body-tertiary" data-phase="{{ run.state.phase if run else 'idle' }}">
+<body class="master bg-body-tertiary"
+      data-phase="{{ (run.state.phase or 'idle') if run else 'idle' }}"
+      {% if run %}data-follow-phase{% endif %}>
   <nav class="navbar bg-white border-bottom">
     <div class="container-fluid px-3">
       <a class="navbar-brand fw-bold" href="/master">Пульт</a>

@@ -24,7 +24,10 @@
     const state = JSON.parse(event.data);
     const phase = document.querySelector('[data-role="phase"]');
     if (phase) phase.textContent = state.phase || '—';
-    if (document.body.dataset.phase !== (state.phase || 'idle')) {
+    if (
+      'followPhase' in document.body.dataset &&
+      document.body.dataset.phase !== (state.phase || 'idle')
+    ) {
       location.reload();
       return;
     }
