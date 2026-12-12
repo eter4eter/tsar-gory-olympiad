@@ -26,6 +26,8 @@ from app.web.templating import templates
 
 router = APIRouter()
 
+ANSWER_KINDS = ("multi_choice3", "single_choice", "free_text", "video_question")
+
 
 def _team(conn, code: str):
     team = team_by_code(conn, code)
@@ -53,6 +55,20 @@ def _page(request: Request, conn, team):
             request, "team/wait.html", context | {"message": "Пауза"}
         )
     if run.state.get("phase") not in ("work",):
+        closed = get_contest(conn, run.state["contest_id"]) if run.state.get("contest_id") else None
+        if closed is not None and closed.kind in ANSWER_KINDS:
+            attempt = attempt_for(conn, run.id, closed.id, team.id)
+            task = get_task(conn, attempt["task_id"]) if attempt else None
+            return templates.TemplateResponse(
+                request,
+                "team/answers.html",
+                context
+                | {
+                    "contest": closed,
+                    "task": task,
+                    "items": task_items(task.payload) if task else [],
+                },
+            )
         return templates.TemplateResponse(
             request, "team/done.html", context | {"message": "Ответ сохранён"}
         )

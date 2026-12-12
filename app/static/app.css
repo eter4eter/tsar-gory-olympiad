@@ -62,6 +62,12 @@ body {
   background: rgba(184, 134, 11, .08);
 }
 
+.statement.answer-right, .option.answer-right {
+  border-color: var(--accent);
+  background: rgba(184, 134, 11, .08);
+  font-weight: 600;
+}
+
 .statement input { margin-top: .25rem; }
 
 .counter { color: var(--bs-secondary-color); }
