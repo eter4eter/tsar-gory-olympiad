@@ -46,6 +46,16 @@
       );
       if (cell) cell.textContent = team.total;
     });
+    const scores = document.querySelector('[data-role="team-scores"] tbody');
+    if (scores) {
+      const points = (row) => {
+        const cell = row.querySelector('[data-role="team-total"]');
+        return cell ? Number(cell.textContent) || 0 : 0;
+      };
+      Array.from(scores.querySelectorAll('tr'))
+        .sort((left, right) => points(right) - points(left))
+        .forEach((row) => scores.append(row));
+    }
   };
 })();
 

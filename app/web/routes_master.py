@@ -81,6 +81,9 @@ async def console(request: Request, conn: Conn):
     events = list_events(conn)
     event = events[-1] if events else None
     run = find_run(conn, event.id) if event else None
+    team_totals = totals(conn, run) if run else {}
+    teams = list_teams(conn, event.id) if event else []
+    teams.sort(key=lambda team: team_totals.get(team.id, 0), reverse=True)
     context = {
         "request": request,
         "event": event,
@@ -89,8 +92,8 @@ async def console(request: Request, conn: Conn):
         "current_contest": (
             get_contest(conn, run.state.get("contest_id") or "") if run else None
         ),
-        "teams": list_teams(conn, event.id) if event else [],
-        "totals": totals(conn, run) if run else {},
+        "teams": teams,
+        "totals": team_totals,
     }
     return templates.TemplateResponse(request, "master/console.html", context)
 

@@ -33,3 +33,11 @@ async def test_only_console_follows_run_phase(master_client, seeded_c1):
     assert "data-follow-phase" not in contests.text
     tasks = await master_client.get(f"/master/contests/{seeded_c1['contest'].id}/tasks")
     assert "data-follow-phase" not in tasks.text
+
+
+async def test_console_team_scores_sorted_by_points(master_client, seeded_quiz_scored):
+    teams = seeded_quiz_scored["teams"]
+    page = await master_client.get("/master")
+    table = page.text.split('data-role="team-scores"', 1)[1]
+    order = [table.index(team.name) for team in (teams[0], teams[2], teams[1])]
+    assert order == sorted(order)
