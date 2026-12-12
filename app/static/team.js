@@ -97,9 +97,17 @@
   }
 
   let reloading = false;
+  const pageVersion = document.body.dataset.version || '';
   const source = new EventSource(location.pathname.replace(/\/$/, '') + '/events');
-  source.onmessage = () => {
+  source.onmessage = (event) => {
     if (reloading) return;
+    let state;
+    try {
+      state = JSON.parse(event.data);
+    } catch (error) {
+      state = null;
+    }
+    if (state && state.version === pageVersion) return;
     reloading = true;
     setTimeout(() => location.reload(), 500);
   };

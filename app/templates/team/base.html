@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="/static/app.css">
 </head>
-<body class="team bg-body-tertiary">
+<body class="team bg-body-tertiary" data-version="{{ version or '' }}">
   <header class="team-head bg-white border-bottom">
     <span class="dot" style="background: {{ team.color }}"></span>
     <span class="team-name">{{ team.name }}</span>

@@ -1,7 +1,10 @@
 import time
+from pathlib import Path
+from types import SimpleNamespace
 
 from app.store.content import get_contest, get_task, list_tasks
 from app.store.play import load_run, set_computed
+from app.web.routes_team import team_events
 from app.web.views import snapshot, totals
 
 
@@ -31,6 +34,42 @@ async def test_full_question_cycle(client, master_client, conn, seeded_quiz):
 async def test_buzz_outside_steal_ignored(client, seeded_quiz):
     r = await client.post(f"/team/{seeded_quiz['teams'][1].id}/buzz")
     assert r.status_code == 409
+
+
+def test_quiz_cell_centers_text():
+    css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
+    rule = css.split(".quiz-cell {", 1)[1].split("}", 1)[0]
+    assert "text-align: center;" in rule
+
+
+async def test_team_page_carries_run_version(client, conn, seeded_quiz):
+    run = load_run(conn, seeded_quiz["run"].id)
+    team = seeded_quiz["teams"][0]
+    page = await client.get(f"/team/{team.id}")
+    assert f'data-version="{run.updated_at}"' in page.text
+    assert snapshot(conn, run, "team", team_id=team.id)["version"] == str(run.updated_at)
+
+
+async def test_team_events_starts_with_current_version(conn, seeded_quiz):
+    run = load_run(conn, seeded_quiz["run"].id)
+    team = seeded_quiz["teams"][0]
+
+    class HubStub:
+        initial = None
+
+        def stream(self, role, initial=None):
+            self.initial = initial
+
+            async def iterator():
+                yield ": ping\n\n"
+
+            return iterator()
+
+    hub = HubStub()
+    request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(hub=hub)))
+    response = await team_events(request, team.id, conn)
+    assert hub.initial == {"version": str(run.updated_at)}
+    await response.body_iterator.aclose()
 
 
 async def test_screen_snapshot_hides_quiz_answer(client, conn, seeded_quiz):
@@ -119,9 +158,7 @@ async def test_screen_hides_quiz_question_on_results(client, master_client, conn
     teams = seeded_quiz["teams"]
     question = list_tasks(conn, seeded_quiz["contest"].id)[1]
     await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question.id})
-    await master_client.post(
-        "/master/scene", data={"phase": "results"}, follow_redirects=False
-    )
+    await master_client.post("/master/scene", data={"phase": "results"}, follow_redirects=False)
     page = await client.get("/screen")
     assert 'data-quiz-stage="board"' in page.text
     assert "Вопрос 30" not in page.text
@@ -131,7 +168,7 @@ async def test_master_edits_question_from_quiz_panel(master_client, conn, seeded
     contest = seeded_quiz["contest"]
     task = list_tasks(conn, contest.id)[0]
     page = await master_client.get(f"/master/contest/{contest.id}/review")
-    assert f'/master/tasks/{task.id}' in page.text
+    assert f"/master/tasks/{task.id}" in page.text
     response = await master_client.post(
         f"/master/tasks/{task.id}",
         data={
@@ -164,8 +201,7 @@ async def test_quiz_close_uses_configured_places(master_client, conn, seeded_qui
         "order_no": str(contest.order_no),
     }
     data |= {
-        f"place-{index}": str(value)
-        for index, value in enumerate([50, 40, 30, 20, 10, 5, 3, 1])
+        f"place-{index}": str(value) for index, value in enumerate([50, 40, 30, 20, 10, 5, 3, 1])
     }
     saved = await master_client.post(
         f"/master/contests/{contest.id}", data=data, follow_redirects=False

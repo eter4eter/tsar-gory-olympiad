@@ -27,7 +27,7 @@ from app.web.templating import templates
 
 router = APIRouter()
 
-ANSWER_KINDS = ("multi_choice3", "single_choice", "free_text") # , "video_question")
+ANSWER_KINDS = ("multi_choice3", "single_choice", "free_text")  # , "video_question")
 
 
 def _team(conn, code: str):
@@ -47,14 +47,13 @@ def _context(request: Request, team) -> dict:
 def _page(request: Request, conn, team):
     context = _context(request, team)
     run = find_run(conn, team.event_id)
+    context |= {"version": str(run.updated_at) if run is not None else ""}
     if run is None or run.state.get("phase") in (None, "idle"):
         return templates.TemplateResponse(
             request, "team/wait.html", context | {"message": "Ждём начала олимпиады"}
         )
     if run.state.get("paused_remaining") is not None:
-        return templates.TemplateResponse(
-            request, "team/wait.html", context | {"message": "Пауза"}
-        )
+        return templates.TemplateResponse(request, "team/wait.html", context | {"message": "Пауза"})
     if run.state.get("phase") not in ("work",):
         closed = get_contest(conn, run.state["contest_id"]) if run.state.get("contest_id") else None
         if closed is not None and closed.kind in ANSWER_KINDS:
@@ -144,8 +143,10 @@ async def team_by_ip(request: Request, conn: Conn):
 @router.get("/team/{code}/events")
 async def team_events(request: Request, code: str, conn: Conn):
     team = _team(conn, code)
+    run = find_run(conn, team.event_id)
     hub = request.app.state.hub
-    return StreamingResponse(hub.stream(f"team:{team.id}"), media_type="text/event-stream")
+    initial = {"version": str(run.updated_at) if run is not None else ""}
+    return StreamingResponse(hub.stream(f"team:{team.id}", initial), media_type="text/event-stream")
 
 
 def _open_contest(conn, team):
