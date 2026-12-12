@@ -104,6 +104,14 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
   });
 });
 
+document.querySelectorAll('[data-color]').forEach((swatch) => {
+  swatch.addEventListener('click', () => {
+    const field = swatch.closest('[data-color-field]');
+    const input = field && field.querySelector('input[name="color"]');
+    if (input) input.value = swatch.dataset.color;
+  });
+});
+
 document.querySelectorAll('[data-choice-rows]').forEach((box) => {
   const kind = box.dataset.choiceRows;
   const name = kind === 'statement' ? 'correct' : 'correct_index';

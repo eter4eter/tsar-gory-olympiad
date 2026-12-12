@@ -1,5 +1,21 @@
 {% extends "master/base.html" %}
 {% block content %}
+  {% set palette = [
+    "#e05a5a", "#e0a95a", "#c9e05a", "#5ae07a",
+    "#5ae0c9", "#5a9ae0", "#9a5ae0", "#e05ac0",
+  ] %}
+  {% macro color_field(value, size) %}
+    <div class="d-flex flex-wrap align-items-center gap-1" data-color-field>
+      <input type="color" class="form-control {{ size }} form-control-color w-auto"
+             name="color" value="{{ value or '#888888' }}">
+      {% for swatch in palette %}
+        <button type="button" class="btn p-0 border-0" data-color="{{ swatch }}"
+                style="background: {{ swatch }}; width: 1.25rem; height: 1.25rem; border-radius: .25rem"
+                aria-label="цвет {{ swatch }}"></button>
+      {% endfor %}
+    </div>
+  {% endmacro %}
+
   <h2 class="h4">Команды · {{ event.name }}</h2>
 
   <div class="card shadow-sm">
@@ -15,7 +31,7 @@
               <form method="post" action="/master/teams/{{ team.id }}" class="team-form d-flex flex-wrap gap-2">
                 <input class="form-control form-control-sm w-auto" name="name" value="{{ team.name }}" required>
                 <input class="form-control form-control-sm w-auto" name="faculty" value="{{ team.faculty }}" placeholder="факультет">
-                <input class="form-control form-control-sm w-auto" name="color" value="{{ team.color }}" placeholder="#888888">
+                {{ color_field(team.color, 'form-control-sm') }}
                 <input class="form-control form-control-sm w-auto" name="machine_ip" value="{{ team.machine_ip or '' }}" placeholder="10.0.0.5">
                 <button class="btn btn-sm btn-primary" type="submit">Сохранить</button>
               </form>
@@ -38,7 +54,7 @@
   <form method="post" action="/master/teams" class="team-form d-flex flex-wrap gap-2">
     <input class="form-control w-auto" name="name" placeholder="название" required>
     <input class="form-control w-auto" name="faculty" placeholder="факультет">
-    <input class="form-control w-auto" name="color" value="#888888">
+    {{ color_field('#888888', '') }}
     <input class="form-control w-auto" name="machine_ip" placeholder="IP машины (необязательно)">
     <button class="btn btn-primary" type="submit">Добавить</button>
   </form>

@@ -64,3 +64,10 @@ async def test_edit_pages_render(master_client, seeded_event):
     assert teams.status_code == 200 and seeded_event["teams"][0].name in teams.text
     contests = await master_client.get("/master/contests")
     assert contests.status_code == 200 and seeded_event["c1"].title in contests.text
+
+
+async def test_teams_page_has_color_palette(master_client, seeded_event):
+    page = await master_client.get("/master/teams")
+    assert page.text.count("data-color-field") >= 2
+    assert page.text.count('type="color"') >= 2
+    assert page.text.count("data-color=") >= 2 * 8
