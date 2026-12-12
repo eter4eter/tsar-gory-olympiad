@@ -1,4 +1,4 @@
-from app.store.content import update_task
+from app.store.content import list_tasks, update_task
 from app.store.play import attempt_for
 
 
@@ -31,6 +31,7 @@ async def test_team_sees_correct_answers_after_all_finish(client, conn, seeded_c
     assert "Верное утверждение" in page.text
     assert "Неверное утверждение" in page.text
     assert "Завершить досрочно" not in page.text
+    assert "Конкурс завершён" not in page.text
 
 
 async def test_team_sees_reference_after_contest(client, conn, seeded_c2):
@@ -39,6 +40,29 @@ async def test_team_sees_reference_after_contest(client, conn, seeded_c2):
         await client.post(f"/team/{team.id}/finish")
     page = await client.get(f"/team/{teams[0].id}")
     assert "кетоацидоз" in page.text
+    assert "Конкурс завершён" not in page.text
+
+
+async def test_team_sees_prompt_with_correct_option(client, conn, seeded_c3):
+    teams = seeded_c3["teams"]
+    contest = seeded_c3["contest"]
+    task = list_tasks(conn, contest.id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={
+            "prompt": "Пятый лишний?",
+            "items": [{"id": "i1", "text": "Алкалоз"}, {"id": "i3", "text": "Ацидоз"}],
+        },
+        answer={"correct": "i3"},
+    )
+    for team in teams:
+        await client.post(f"/team/{team.id}/answer", json={"selected": "i3"})
+        await client.post(f"/team/{team.id}/finish")
+    page = await client.get(f"/team/{teams[0].id}")
+    assert "Пятый лишний?" in page.text
+    assert "Ацидоз" in page.text
+    assert "Конкурс завершён" not in page.text
 
 
 async def test_answers_replaced_when_next_contest_starts(master_client, client, seeded_event):
@@ -50,8 +74,8 @@ async def test_answers_replaced_when_next_contest_starts(master_client, client, 
         await client.post(f"/team/{team.id}/answer", json={"selected": ["a"]})
         await client.post(f"/team/{team.id}/finish")
     answers = await client.get(f"/team/{teams[0].id}")
-    assert "Конкурс завершён" in answers.text
+    assert 'data-role="answers"' in answers.text
     await master_client.post(f"/master/contest/{second.id}/open", follow_redirects=False)
     next_task = await client.get(f"/team/{teams[0].id}")
     assert "Что это?" in next_task.text
-    assert "Конкурс завершён" not in next_task.text
+    assert 'data-role="answers"' not in next_task.text

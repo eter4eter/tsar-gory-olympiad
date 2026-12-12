@@ -1,32 +1,39 @@
 {% extends "team/base.html" %}
 {% block content %}
   <h1 class="contest-title">{{ contest.title }}</h1>
-  <p class="done">Конкурс завершён</p>
-  {% if task %}
-    {% if contest.kind == 'multi_choice3' %}
-      <p class="note">Правильные утверждения отмечены.</p>
-      <div class="statements">
-        {% for statement in task.payload.statements %}
-          <div class="statement{% if statement.id in task.answer.correct %} answer-right{% endif %}">
-            <span>{{ statement.text }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    {% elif contest.kind == 'single_choice' %}
-      <p class="note">Правильный вариант отмечен.</p>
-      <div class="options">
-        {% for item in items %}
-          <div class="option{% if item.id == task.answer.correct %} answer-right{% endif %}">
-            <span>{{ item.text }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    {% elif contest.kind == 'free_text' %}
-      <p class="note">{{ task.payload.prompt }}</p>
-      <p class="done">Правильный ответ: {{ task.answer.reference }}</p>
-    {% elif contest.kind == 'video_question' %}
-      <p class="note">{{ task.payload.question }}</p>
-      <p class="done">Правильный ответ: {{ task.answer.reference }}</p>
+  <div class="answers" data-role="answers">
+    {% if task %}
+      {% if contest.kind == 'multi_choice3' %}
+        {% if task.payload.note %}<p class="note">{{ task.payload.note }}</p>{% endif %}
+        {% if task.payload.portrait %}<img class="portrait" src="{{ task.payload.portrait }}" alt="">{% endif %}
+        <div class="statements">
+          {% for statement in task.payload.statements %}
+            <div class="statement{% if statement.id in task.answer.correct %} answer-right{% endif %}">
+              <span>{{ statement.text }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% elif contest.kind == 'single_choice' %}
+        {% if task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
+        <div class="options">
+          {% for item in items %}
+            <div class="option{% if item.id == task.answer.correct %} answer-right{% endif %}">
+              <span>{{ item.text }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% elif contest.kind == 'free_text' %}
+        {% if task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
+        <div class="task-images">
+          {% for image in task.payload.images or [] %}
+            <img class="task-image" src="{{ image }}" alt="">
+          {% endfor %}
+        </div>
+        <p class="done">Правильный ответ: {{ task.answer.reference }}</p>
+      {% elif contest.kind == 'video_question' %}
+        {% if task.payload.question %}<p class="note">{{ task.payload.question }}</p>{% endif %}
+        <p class="done">Правильный ответ: {{ task.answer.reference }}</p>
+      {% endif %}
     {% endif %}
-  {% endif %}
+  </div>
 {% endblock %}
