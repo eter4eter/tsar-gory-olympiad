@@ -187,8 +187,8 @@ async def team_answer(
     else:
         raise HTTPException(status_code=400, detail="конкурс не принимает ответы")
     save_draft(conn, run, contest.id, team.id, attempt["task_id"], answer, now)
-    if score_attempt(conn, run, contest, team.id, attempt["task_id"], answer, now) is not None:
-        broadcast_master(request.app, conn, run)
+    score_attempt(conn, run, contest, team.id, attempt["task_id"], answer, now)
+    broadcast_master(request.app, conn, run)
     return {"ok": True}
 
 
@@ -206,11 +206,11 @@ async def team_finish(code: str, request: Request, conn: Conn):
         raise HTTPException(status_code=400, detail="ничего не выбрано")
     if not submit(conn, run, contest.id, team.id, attempt["task_id"], answer, now):
         raise HTTPException(status_code=409, detail="время вышло")
-    scored = score_attempt(conn, run, contest, team.id, attempt["task_id"], answer, now)
+    score_attempt(conn, run, contest, team.id, attempt["task_id"], answer, now)
     if all_submitted(conn, run, contest.id):
         run = close_and_score(conn, run, contest, now=now, actor="system", auto=True)
         broadcast(request.app, conn, run)
-    elif scored is not None:
+    else:
         broadcast_master(request.app, conn, run)
     return {"ok": True}
 

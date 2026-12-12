@@ -1,5 +1,6 @@
 {% extends "master/base.html" %}
 {% block content %}
+  <div hidden data-review-contest="{{ contest.id }}" data-review-version="{{ review_version }}"></div>
   <h2 class="h4">{{ contest.title }} · разбор</h2>
   <p class="current">{{ contest.kind }}, работа {{ contest.work_seconds or '—' }} с,
     фаза {{ run.state.phase }}</p>

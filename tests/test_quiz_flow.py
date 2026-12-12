@@ -115,6 +115,18 @@ async def test_screen_returns_to_board_after_answer(client, master_client, conn,
     assert "Вопрос 30" not in page.text
 
 
+async def test_screen_hides_quiz_question_on_results(client, master_client, conn, seeded_quiz):
+    teams = seeded_quiz["teams"]
+    question = list_tasks(conn, seeded_quiz["contest"].id)[1]
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question.id})
+    await master_client.post(
+        "/master/scene", data={"phase": "results"}, follow_redirects=False
+    )
+    page = await client.get("/screen")
+    assert 'data-quiz-stage="board"' in page.text
+    assert "Вопрос 30" not in page.text
+
+
 async def test_master_edits_question_from_quiz_panel(master_client, conn, seeded_quiz):
     contest = seeded_quiz["contest"]
     task = list_tasks(conn, contest.id)[0]

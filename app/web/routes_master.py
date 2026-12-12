@@ -53,7 +53,7 @@ from app.web.video_flow import (
     reveal,
     start_video_for,
 )
-from app.web.views import snapshot, totals
+from app.web.views import review_version, snapshot, totals
 
 router = APIRouter()
 
@@ -252,6 +252,7 @@ async def review(request: Request, contest_id: str, conn: Conn):
         "run": run,
         "rows": rows,
         "allowed": allowed,
+        "review_version": review_version(conn, run, contest.id),
     }
     if contest.kind == "quiz_board":
         quiz = load_quiz(run)

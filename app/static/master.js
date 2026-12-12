@@ -1,6 +1,7 @@
 (function () {
   const timer = document.querySelector('[data-role="timer"]');
   const workOutput = document.querySelector('[data-role="work-remaining"]');
+  const reviewMarker = document.querySelector('[data-review-version]');
   let offsetMs = 0;
   let workDeadline = null;
 
@@ -27,6 +28,16 @@
     if (
       'followPhase' in document.body.dataset &&
       document.body.dataset.phase !== (state.phase || 'idle')
+    ) {
+      location.reload();
+      return;
+    }
+    const review = state.review;
+    if (
+      reviewMarker &&
+      review &&
+      review.contest_id === reviewMarker.dataset.reviewContest &&
+      review.version !== reviewMarker.dataset.reviewVersion
     ) {
       location.reload();
       return;

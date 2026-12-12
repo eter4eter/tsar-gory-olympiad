@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 import time
 
@@ -20,6 +21,18 @@ def totals(conn: sqlite3.Connection, run: Run) -> dict[str, int]:
         value = row["override"] if row["override"] is not None else row["computed"]
         sums[row["team_id"]] = sums.get(row["team_id"], 0) + value
     return sums
+
+
+def review_version(conn: sqlite3.Connection, run: Run, contest_id: str) -> str:
+    rows = conn.execute(
+        "SELECT a.team_id, a.submitted, a.answer, s.computed, s.override, s.reason"
+        " FROM attempts a LEFT JOIN scores s ON s.run_id = a.run_id"
+        " AND s.contest_id = a.contest_id AND s.team_id = a.team_id"
+        " WHERE a.run_id = ? AND a.contest_id = ? ORDER BY a.team_id",
+        (run.id, contest_id),
+    ).fetchall()
+    extra = [run.state.get("quiz"), run.state.get("video")]
+    return hashlib.sha1(repr([tuple(row) for row in rows] + extra).encode()).hexdigest()
 
 
 def _slides(contest, state: dict, now: float) -> tuple[dict | None, int, int]:
@@ -72,7 +85,7 @@ def _quiz_board(conn, contest, state: dict, role: str) -> dict:
         }
         for task in tasks
     ]
-    current_id = quiz.get("current")
+    current_id = quiz.get("current") if state.get("phase") == "work" else None
     if current_id:
         task = get_task(conn, current_id)
         if task is not None:
@@ -138,6 +151,12 @@ def snapshot(
         "voice": state.get("voice"),
         "board": _board(conn, run, contest, role),
     }
+    if role == "master":
+        payload["review"] = (
+            {"contest_id": state["contest_id"], "version": review_version(conn, run, state["contest_id"])}
+            if state.get("contest_id")
+            else None
+        )
     if payload["phase"] == "final":
         names = {team["id"]: team["name"] for team in payload["teams"]}
         ordered = standings([team["id"] for team in payload["teams"]], team_totals)
