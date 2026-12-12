@@ -90,3 +90,33 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
     button.textContent = 'Скопировано';
   });
 });
+
+document.querySelectorAll('[data-choice-rows]').forEach((box) => {
+  const kind = box.dataset.choiceRows;
+  const name = kind === 'statement' ? 'correct' : 'correct_index';
+  const rows = box.querySelector('[data-rows]');
+  if (!rows) return;
+
+  const renumber = () => {
+    Array.from(rows.querySelectorAll('[data-choice-row]')).forEach((row, index) => {
+      row.querySelectorAll('input[name="' + name + '"]').forEach((input) => {
+        input.value = String(index);
+      });
+    });
+  };
+
+  box.addEventListener('click', (event) => {
+    const add = event.target.closest('[data-row-add]');
+    if (add) {
+      const template = document.getElementById('row-' + kind);
+      if (template) rows.append(template.content.firstElementChild.cloneNode(true));
+      renumber();
+      return;
+    }
+    const remove = event.target.closest('[data-row-remove]');
+    if (!remove) return;
+    if (rows.querySelectorAll('[data-choice-row]').length <= 1) return;
+    remove.closest('[data-choice-row]').remove();
+    renumber();
+  });
+});

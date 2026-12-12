@@ -27,21 +27,27 @@
             </label>
             <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
           </div>
-          <fieldset class="col-12 mt-2">
+          <fieldset class="col-12 mt-2" data-choice-rows="statement">
             <legend class="fs-6">Утверждения и верные</legend>
-            {% for statement in view["statements"] + [{'id': '', 'text': ''}, {'id': '', 'text': ''}, {'id': '', 'text': ''}] %}
-              <div class="row g-2 align-items-center mb-1">
-                <input type="hidden" name="statement_id" value="{{ statement.id }}">
-                <label class="col-md-9">Текст
-                  <input class="form-control" name="statement_text" value="{{ statement.text }}">
-                </label>
-                <label class="col-md-3 form-check mt-4">
-                  <input class="form-check-input" type="checkbox" name="correct" value="{{ loop.index0 }}"
-                         {% if statement.id and statement.id in task.answer.correct %}checked{% endif %}>
-                  <span class="form-check-label">Верное</span>
-                </label>
-              </div>
-            {% endfor %}
+            <div data-rows>
+              {% for statement in view["statements"] + [{'id': '', 'text': ''}, {'id': '', 'text': ''}, {'id': '', 'text': ''}] %}
+                <div class="row g-2 align-items-center mb-1" data-choice-row>
+                  <input type="hidden" name="statement_id" value="{{ statement.id }}">
+                  <label class="col-md-8">Текст
+                    <input class="form-control" name="statement_text" value="{{ statement.text }}">
+                  </label>
+                  <label class="col-md-3 form-check mt-4">
+                    <input class="form-check-input" type="checkbox" name="correct" value="{{ loop.index0 }}"
+                           {% if statement.id and statement.id in task.answer.correct %}checked{% endif %}>
+                    <span class="form-check-label">Верное</span>
+                  </label>
+                  <div class="col-md-1">
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-row-remove>×</button>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-row-add="statement">Добавить утверждение</button>
           </fieldset>
 
         {% elif contest.kind == 'free_text' %}
@@ -63,21 +69,27 @@
           <label class="col-md-5">Задание
             <input class="form-control" name="prompt" value="{{ task.payload.prompt or '' }}">
           </label>
-          <fieldset class="col-12 mt-2">
+          <fieldset class="col-12 mt-2" data-choice-rows="item">
             <legend class="fs-6">Варианты и верный</legend>
-            {% for item in view["items"] + [{'id': '', 'text': ''}, {'id': '', 'text': ''}, {'id': '', 'text': ''}] %}
-              <div class="row g-2 align-items-center mb-1">
-                <input type="hidden" name="item_id" value="{{ item.id }}">
-                <label class="col-md-9">Текст
-                  <input class="form-control" name="item_text" value="{{ item.text }}">
-                </label>
-                <label class="col-md-3 form-check mt-4">
-                  <input class="form-check-input" type="radio" name="correct_index" value="{{ loop.index0 }}"
-                         {% if item.id and item.id == task.answer.correct %}checked{% endif %}>
-                  <span class="form-check-label">Верный</span>
-                </label>
-              </div>
-            {% endfor %}
+            <div data-rows>
+              {% for item in view["items"] + [{'id': '', 'text': ''}, {'id': '', 'text': ''}, {'id': '', 'text': ''}] %}
+                <div class="row g-2 align-items-center mb-1" data-choice-row>
+                  <input type="hidden" name="item_id" value="{{ item.id }}">
+                  <label class="col-md-8">Текст
+                    <input class="form-control" name="item_text" value="{{ item.text }}">
+                  </label>
+                  <label class="col-md-3 form-check mt-4">
+                    <input class="form-check-input" type="radio" name="correct_index" value="{{ loop.index0 }}"
+                           {% if item.id and item.id == task.answer.correct %}checked{% endif %}>
+                    <span class="form-check-label">Верный</span>
+                  </label>
+                  <div class="col-md-1">
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-row-remove>×</button>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-row-add="item">Добавить вариант</button>
           </fieldset>
 
         {% elif contest.kind == 'quiz_board' %}
@@ -137,20 +149,26 @@
         </label>
         <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
       </div>
-      <fieldset class="col-12 mt-2">
+      <fieldset class="col-12 mt-2" data-choice-rows="statement">
         <legend class="fs-6">Утверждения и верные</legend>
-        {% for index in range(3) %}
-          <div class="row g-2 align-items-center mb-1">
-            <input type="hidden" name="statement_id" value="">
-            <label class="col-md-9">Текст
-              <input class="form-control" name="statement_text">
-            </label>
-            <label class="col-md-3 form-check mt-4">
-              <input class="form-check-input" type="checkbox" name="correct" value="{{ index }}">
-              <span class="form-check-label">Верное</span>
-            </label>
-          </div>
-        {% endfor %}
+        <div data-rows>
+          {% for index in range(3) %}
+            <div class="row g-2 align-items-center mb-1" data-choice-row>
+              <input type="hidden" name="statement_id" value="">
+              <label class="col-md-8">Текст
+                <input class="form-control" name="statement_text">
+              </label>
+              <label class="col-md-3 form-check mt-4">
+                <input class="form-check-input" type="checkbox" name="correct" value="{{ index }}">
+                <span class="form-check-label">Верное</span>
+              </label>
+              <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-outline-danger" data-row-remove>×</button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-row-add="statement">Добавить утверждение</button>
       </fieldset>
 
     {% elif contest.kind == 'free_text' %}
@@ -172,20 +190,26 @@
       <label class="col-md-5">Задание
         <input class="form-control" name="prompt">
       </label>
-      <fieldset class="col-12 mt-2">
+      <fieldset class="col-12 mt-2" data-choice-rows="item">
         <legend class="fs-6">Варианты и верный</legend>
-        {% for index in range(3) %}
-          <div class="row g-2 align-items-center mb-1">
-            <input type="hidden" name="item_id" value="">
-            <label class="col-md-9">Текст
-              <input class="form-control" name="item_text">
-            </label>
-            <label class="col-md-3 form-check mt-4">
-              <input class="form-check-input" type="radio" name="correct_index" value="{{ index }}">
-              <span class="form-check-label">Верный</span>
-            </label>
-          </div>
-        {% endfor %}
+        <div data-rows>
+          {% for index in range(3) %}
+            <div class="row g-2 align-items-center mb-1" data-choice-row>
+              <input type="hidden" name="item_id" value="">
+              <label class="col-md-8">Текст
+                <input class="form-control" name="item_text">
+              </label>
+              <label class="col-md-3 form-check mt-4">
+                <input class="form-check-input" type="radio" name="correct_index" value="{{ index }}">
+                <span class="form-check-label">Верный</span>
+              </label>
+              <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-outline-danger" data-row-remove>×</button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-row-add="item">Добавить вариант</button>
       </fieldset>
 
     {% elif contest.kind == 'quiz_board' %}
@@ -222,6 +246,40 @@
       <button class="btn btn-primary" type="submit">Добавить задание</button>
     </div>
   </form>
+  {% endif %}
+
+  {% if contest.kind == 'multi_choice3' %}
+    <template id="row-statement">
+      <div class="row g-2 align-items-center mb-1" data-choice-row>
+        <input type="hidden" name="statement_id" value="">
+        <label class="col-md-8">Текст
+          <input class="form-control" name="statement_text">
+        </label>
+        <label class="col-md-3 form-check mt-4">
+          <input class="form-check-input" type="checkbox" name="correct" value="0">
+          <span class="form-check-label">Верное</span>
+        </label>
+        <div class="col-md-1">
+          <button type="button" class="btn btn-sm btn-outline-danger" data-row-remove>×</button>
+        </div>
+      </div>
+    </template>
+  {% elif contest.kind == 'single_choice' %}
+    <template id="row-item">
+      <div class="row g-2 align-items-center mb-1" data-choice-row>
+        <input type="hidden" name="item_id" value="">
+        <label class="col-md-8">Текст
+          <input class="form-control" name="item_text">
+        </label>
+        <label class="col-md-3 form-check mt-4">
+          <input class="form-check-input" type="radio" name="correct_index" value="0">
+          <span class="form-check-label">Верный</span>
+        </label>
+        <div class="col-md-1">
+          <button type="button" class="btn btn-sm btn-outline-danger" data-row-remove>×</button>
+        </div>
+      </div>
+    </template>
   {% endif %}
 
   <p class="mt-4"><a class="link-primary" href="/master/contests">← к конкурсам</a></p>

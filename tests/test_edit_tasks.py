@@ -174,3 +174,45 @@ async def test_multi_choice_without_correct_rejected(master_client, conn, seeded
         follow_redirects=False,
     )
     assert response.status_code == 400
+
+
+async def test_choice_forms_have_dynamic_rows(master_client, seeded_c1, seeded_c3):
+    statements = await master_client.get(f"/master/contests/{seeded_c1['contest'].id}/tasks")
+    assert 'data-row-add="statement"' in statements.text
+    assert "Добавить утверждение" in statements.text
+    assert "data-row-remove" in statements.text
+    options = await master_client.get(f"/master/contests/{seeded_c3['contest'].id}/tasks")
+    assert 'data-row-add="item"' in options.text
+    assert "Добавить вариант" in options.text
+
+
+async def test_ten_statements_from_form(master_client, conn, seeded_event):
+    contest = seeded_event["c1"]
+    texts = [f"Утверждение {index}" for index in range(10)]
+    response = await master_client.post(
+        f"/master/contests/{contest.id}/tasks",
+        data={
+            "no": "7",
+            "statement_id": [""] * 10,
+            "statement_text": texts,
+            "correct": ["0", "1", "2"],
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    task = next(t for t in list_tasks(conn, contest.id) if t.no == 7)
+    assert [item["text"] for item in task.payload["statements"]] == texts
+    assert task.answer["correct"] == ["s1", "s2", "s3"]
+
+
+async def test_five_options_from_form(master_client, conn, contest_c3):
+    texts = ["A", "B", "C", "D", "E"]
+    response = await master_client.post(
+        f"/master/contests/{contest_c3.id}/tasks",
+        data={"no": "2", "item_id": [""] * 5, "item_text": texts, "correct_index": "4"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    task = next(t for t in list_tasks(conn, contest_c3.id) if t.no == 2)
+    assert [item["text"] for item in task.payload["items"]] == texts
+    assert task.answer["correct"] == task.payload["items"][4]["id"]
