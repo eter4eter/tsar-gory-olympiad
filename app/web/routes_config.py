@@ -233,6 +233,9 @@ def _validate_task(kind: str, payload: dict, answer: dict) -> None:
                 raise HTTPException(status_code=400, detail=f"в вопросе нет поля {key}")
         if not isinstance(payload.get("value", 0), int):
             raise HTTPException(status_code=400, detail="номинал — целое число")
+        media = payload.get("media", [])
+        if not isinstance(media, list) or not all(isinstance(item, str) for item in media):
+            raise HTTPException(status_code=400, detail="вложения — список путей")
     elif kind == "video_question":
         if not payload.get("video"):
             raise HTTPException(status_code=400, detail="нет пути к видео")

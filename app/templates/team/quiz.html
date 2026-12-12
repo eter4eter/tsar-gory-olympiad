@@ -1,4 +1,5 @@
 {% extends "team/base.html" %}
+{% from "_media.html" import media_list %}
 {% block content %}
   <div class="quiz" data-phase="{{ quiz.phase or 'select' }}" data-chooser="{{ quiz.chooser or '' }}"
        data-team="{{ team.id }}" data-watch="/team/{{ team.id }}/events">
@@ -9,6 +10,7 @@
           {{ quiz_task.payload.category }} · {{ quiz_task.payload.value }}
         </div>
         <p>{{ quiz_task.payload.question }}</p>
+        <div class="question-media">{{ media_list(quiz_media) }}</div>
       </div>
       {% if quiz.phase == 'think' and is_chooser %}
         <p class="note">Ваш вопрос. Отвечайте ведущему.</p>

@@ -135,6 +135,8 @@ body {
   font-size: 1.3rem;
 }
 .quiz-question-head { color: var(--accent); letter-spacing: .12em; }
+.question-media { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+.question-media img, .question-media video { max-width: 100%; max-height: 20rem; border-radius: .5rem; }
 
 .buzz {
   display: block;

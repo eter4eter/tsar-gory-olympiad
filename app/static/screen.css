@@ -87,7 +87,7 @@ html, body { height: 100%; margin: 0; }
 [data-phase="final"] .scene-message { display: block; }
 
 /* «Свояк»: доска вопросов вместо слайда */
-.quiz-board, .quiz-question-screen, .quiz-status { display: none; }
+.quiz-board, .quiz-question-screen, .quiz-status, .question-media { display: none; }
 
 [data-scene="quiz"] .quiz-board {
   display: grid;
@@ -141,6 +141,22 @@ html, body { height: 100%; margin: 0; }
 
 [data-scene="quiz"][data-quiz-stage="question"] .quiz-question-screen {
   font-size: 3.4rem;
+}
+
+[data-scene="quiz"][data-quiz-stage="question"] .question-media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+[data-scene="quiz"] .question-media img,
+[data-scene="quiz"] .question-media video {
+  max-width: 60vw;
+  max-height: 38vh;
+  border-radius: 12px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, .55);
 }
 
 [data-scene="quiz"] .quiz-status {

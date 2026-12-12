@@ -1,9 +1,11 @@
+{% from "_media.html" import media_list %}
   <div class="quiz-panel">
     <p class="current">
       фаза {{ quiz.phase }}, выбирает {{ quiz.chooser }}, перехват {{ quiz.buzz or '—' }}
     </p>
     {% if quiz_task %}
       <p>{{ quiz_task.payload.question }}</p>
+      <div class="question-media">{{ media_list(quiz_media) }}</div>
       <p class="quiz-answer">Ответ: {{ quiz_task.payload.answer_text }}</p>
     {% endif %}
     {% if quiz.phase in ('think', 'answering') %}
@@ -41,6 +43,13 @@
           <label class="col-md-10">Ответ
             <input class="form-control form-control-sm" name="answer_text" value="{{ item.answer_text }}" required>
           </label>
+          <div class="col-md-10" data-media-field>
+            <label>Фото и видео, по пути на строку
+              <textarea class="form-control form-control-sm font-monospace" name="media" rows="2"
+                        data-media-target data-media-append="1">{{ (item.media or []) | join('\n') }}</textarea>
+            </label>
+            <input class="form-control form-control-sm mt-1" type="file" accept="image/*,video/*" data-media-upload>
+          </div>
           <div class="col-md-2">
             <button class="btn btn-sm btn-primary w-100">Сохранить</button>
           </div>

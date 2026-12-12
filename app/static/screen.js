@@ -7,6 +7,7 @@
   const boardBody = document.querySelector('[data-role="board"] tbody');
   const quizBox = document.querySelector('[data-role="quiz"]');
   const quizQuestion = document.querySelector('[data-role="quiz-question"]');
+  const quizMedia = document.querySelector('[data-role="quiz-media"]');
   const quizStatus = document.querySelector('[data-role="quiz-status"]');
   const videoEl = document.querySelector('[data-role="video"]');
   const videoQuestion = document.querySelector('[data-role="video-question"]');
@@ -56,6 +57,37 @@
   }
   setInterval(renderTimer, 250);
 
+  let quizMediaKey = null;
+
+  function renderQuizMedia(media) {
+    if (!quizMedia) return;
+    const items = Array.isArray(media) ? media : [];
+    const key = items.map((item) => item.kind + ':' + item.path).join('|');
+    if (key === quizMediaKey) return;
+    quizMediaKey = key;
+    quizMedia.textContent = '';
+    let played = false;
+    items.forEach((item) => {
+      if (item.kind === 'video') {
+        const video = document.createElement('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.src = item.path;
+        quizMedia.append(video);
+        if (!played) {
+          played = true;
+          video.play().catch(() => {});
+        }
+      } else {
+        const image = document.createElement('img');
+        image.src = item.path;
+        image.alt = '';
+        quizMedia.append(image);
+      }
+    });
+  }
+
   function renderQuiz(board, state) {
     if (!quizBox) return;
     const tasks = (board && board.tasks) || [];
@@ -65,6 +97,7 @@
       quizBox.textContent = '';
       if (quizQuestion) quizQuestion.textContent = '';
       if (quizStatus) quizStatus.textContent = '';
+      renderQuizMedia([]);
       return;
     }
     body.dataset.scene = 'quiz';
@@ -95,6 +128,7 @@
         quizQuestion.append(head, text);
       }
     }
+    renderQuizMedia(board.current ? board.current.media : []);
     if (quizStatus) {
       const names = new Map((state.teams || []).map((team) => [team.id, team.name]));
       const quiz = board.quiz || {};

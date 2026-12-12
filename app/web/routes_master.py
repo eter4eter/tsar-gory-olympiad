@@ -5,6 +5,7 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
+from app.domain.media import media_items
 from app.domain.quiz import judge, judge_partial, tick
 from app.domain.scoring import MANUAL_RUBRICS
 from app.store.content import (
@@ -261,6 +262,7 @@ async def review(request: Request, contest_id: str, conn: Conn):
         context |= {
             "quiz": quiz,
             "quiz_task": current,
+            "quiz_media": media_items((current.payload or {}).get("media")) if current else [],
             "quiz_team": names.get(answering) if answering else None,
             "quiz_team_id": answering,
             "teams": list_teams(conn, contest.event_id),
@@ -272,6 +274,7 @@ async def review(request: Request, contest_id: str, conn: Conn):
                     "value": (task.payload or {}).get("value") or 10,
                     "question": (task.payload or {}).get("question") or "",
                     "answer_text": (task.payload or {}).get("answer_text") or "",
+                    "media": (task.payload or {}).get("media") or [],
                 }
                 for task in list_tasks(conn, contest.id)
             ],

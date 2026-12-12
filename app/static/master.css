@@ -29,5 +29,7 @@
 .video-preview { max-height: 22rem; }
 
 .quiz-answer { color: var(--accent); }
+.question-media { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.question-media img, .question-media video { max-height: 12rem; max-width: 100%; border-radius: .4rem; }
 
 .voice-line button { width: 100%; text-align: left; }

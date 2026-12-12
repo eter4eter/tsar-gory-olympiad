@@ -1,3 +1,4 @@
+{% from "_media.html" import media_list %}
   <div class="quiz-board" data-role="quiz"></div>
   <div class="quiz-question-screen" data-role="quiz-question">
     {% if state.board and state.board.current %}
@@ -5,6 +6,11 @@
         {{ state.board.current.category }} · {{ state.board.current.value }}
       </div>
       {{ state.board.current.text }}
+    {% endif %}
+  </div>
+  <div class="question-media" data-role="quiz-media">
+    {% if state.board and state.board.current %}
+      {{ media_list(state.board.current.media) }}
     {% endif %}
   </div>
   <div class="quiz-status" data-role="quiz-status"></div>

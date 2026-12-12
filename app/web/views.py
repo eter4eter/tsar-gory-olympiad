@@ -4,6 +4,7 @@ import hashlib
 import sqlite3
 import time
 
+from app.domain.media import media_items
 from app.domain.run import Run
 from app.domain.standings import standings
 from app.domain.timer import remaining
@@ -94,6 +95,7 @@ def _quiz_board(conn, contest, state: dict, role: str) -> dict:
                 "category": task.payload.get("category") or "",
                 "value": task.payload.get("value") or 0,
                 "text": task.payload.get("question") or "",
+                "media": media_items(task.payload.get("media")),
                 "answer": (
                     task.payload.get("answer_text") if role == "master" else None
                 ),

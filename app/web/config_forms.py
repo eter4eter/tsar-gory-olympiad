@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import itertools
 
+from app.domain.media import media_kind
 from app.domain.rank import DEFAULT_PLACE_POINTS
 from app.domain.scoring import DEFAULT_MATRIX, MANUAL_RUBRICS
 
@@ -83,6 +84,13 @@ def parse_payload(form, existing: dict) -> dict:
 
 def _lines(value) -> list[str]:
     return [line.strip() for line in str(value or "").splitlines() if line.strip()]
+
+
+def _question_media(value) -> list[str]:
+    paths = _lines(value)
+    if any(media_kind(path) is None for path in paths):
+        raise ValueError("в вопрос можно вложить только фото или видео")
+    return paths
 
 
 def build_task(
@@ -204,6 +212,8 @@ def build_task(
         payload["value"] = value
         payload["question"] = question
         payload["answer_text"] = answer_text
+        if "media" in form:
+            payload["media"] = _question_media(form.get("media"))
     elif kind == "video_question":
         video = str(form.get("video") or "").strip()
         if not video:

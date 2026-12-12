@@ -105,6 +105,13 @@
           <label class="col-12">Ответ
             <input class="form-control" name="answer_text" value="{{ task.payload.answer_text or '' }}" required>
           </label>
+          <div class="col-12" data-media-field>
+            <label>Фото и видео, по пути на строку
+              <textarea class="form-control font-monospace" name="media" rows="2"
+                        data-media-target data-media-append="1">{{ (task.payload.media or []) | join('\n') }}</textarea>
+            </label>
+            <input class="form-control mt-1" type="file" accept="image/*,video/*" data-media-upload>
+          </div>
 
         {% elif contest.kind == 'video_question' %}
           <div class="col-md-6" data-media-field>
@@ -225,6 +232,13 @@
       <label class="col-12">Ответ
         <input class="form-control" name="answer_text" required>
       </label>
+      <div class="col-12" data-media-field>
+        <label>Фото и видео, по пути на строку
+          <textarea class="form-control font-monospace" name="media" rows="2"
+                    data-media-target data-media-append="1"></textarea>
+        </label>
+        <input class="form-control mt-1" type="file" accept="image/*,video/*" data-media-upload>
+      </div>
 
     {% elif contest.kind == 'video_question' %}
       <div class="col-md-6" data-media-field>

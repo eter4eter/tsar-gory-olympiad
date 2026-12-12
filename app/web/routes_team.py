@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
+from app.domain.media import media_items
 from app.domain.quiz import buzz, select_question, tick
 from app.domain.timer import remaining
 from app.store.content import get_contest, get_task, list_tasks
@@ -105,6 +106,7 @@ def _page(request: Request, conn, team):
             "questions": questions,
             "is_chooser": bool(quiz and quiz.chooser == team.id),
             "quiz_task": current,
+            "quiz_media": media_items((current.payload or {}).get("media")) if current else [],
         }
         return templates.TemplateResponse(request, "team/quiz.html", context)
     if contest.kind == "video_question":

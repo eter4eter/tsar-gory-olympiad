@@ -1,0 +1,26 @@
+from __future__ import annotations
+
+from pathlib import PurePosixPath
+
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
+VIDEO_SUFFIXES = {".mp4", ".webm", ".mov", ".m4v"}
+AUDIO_SUFFIXES = {".mp3", ".wav", ".ogg", ".m4a", ".aac"}
+MEDIA_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES | AUDIO_SUFFIXES
+
+
+def media_kind(path: str) -> str | None:
+    suffix = PurePosixPath(str(path)).suffix.lower()
+    if suffix in VIDEO_SUFFIXES:
+        return "video"
+    if suffix in IMAGE_SUFFIXES:
+        return "image"
+    return None
+
+
+def media_items(paths) -> list[dict]:
+    items = []
+    for path in paths or []:
+        kind = media_kind(path)
+        if kind is not None:
+            items.append({"path": str(path), "kind": kind})
+    return items

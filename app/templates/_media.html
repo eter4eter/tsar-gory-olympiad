@@ -1,0 +1,9 @@
+{% macro media_list(items) -%}
+  {% for item in items %}
+    {% if item.kind == 'video' %}
+      <video controls playsinline preload="metadata" src="{{ item.path }}"></video>
+    {% else %}
+      <img src="{{ item.path }}" alt="">
+    {% endif %}
+  {% endfor %}
+{%- endmacro %}
