@@ -63,10 +63,18 @@ body {
 }
 
 .statement.answer-right, .option.answer-right {
-  border-color: var(--accent);
-  background: rgba(184, 134, 11, .08);
+  border-color: var(--bs-success);
+  background: rgba(var(--bs-success-rgb), .12);
   font-weight: 600;
 }
+
+.statement.answer-wrong, .option.answer-wrong {
+  border-color: var(--bs-danger);
+  background: rgba(var(--bs-danger-rgb), .12);
+  font-weight: 600;
+}
+
+.answer-reference { color: var(--bs-success); font-weight: 600; }
 
 .statement input { margin-top: .25rem; }
 

@@ -68,6 +68,7 @@ def _page(request: Request, conn, team):
                     "contest": closed,
                     "task": task,
                     "items": task_items(task.payload) if task else [],
+                    "selected": (attempt["answer"] or {}).get("selected") if attempt else None,
                 },
             )
         return templates.TemplateResponse(

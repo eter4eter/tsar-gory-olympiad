@@ -34,12 +34,63 @@ async def test_team_sees_correct_answers_after_all_finish(client, conn, seeded_c
     assert "Конкурс завершён" not in page.text
 
 
+async def test_answers_mark_correct_green_and_selected_wrong_red(client, conn, seeded_c1):
+    teams = seeded_c1["teams"]
+    run = seeded_c1["run"]
+    contest = seeded_c1["contest"]
+    attempt = attempt_for(conn, run.id, contest.id, teams[0].id)
+    update_task(
+        conn,
+        attempt["task_id"],
+        payload={
+            "statements": [
+                {"id": "a", "text": "Верное утверждение"},
+                {"id": "b", "text": "Выбранное неверное"},
+                {"id": "c", "text": "Невыбранное неверное"},
+            ]
+        },
+        answer={"correct": ["a"]},
+    )
+    for team in teams:
+        selected = ["b"] if team.id == teams[0].id else ["a"]
+        await client.post(f"/team/{team.id}/answer", json={"selected": selected})
+        await client.post(f"/team/{team.id}/finish")
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="statement answer-right"' in page.text
+    assert 'class="statement answer-wrong"' in page.text
+    assert page.text.count('class="statement answer-wrong"') == 1
+
+
+async def test_single_choice_marks_correct_green_and_selected_wrong_red(client, conn, seeded_c3):
+    teams = seeded_c3["teams"]
+    contest = seeded_c3["contest"]
+    task = list_tasks(conn, contest.id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={
+            "prompt": "Пятый лишний?",
+            "items": [{"id": "i1", "text": "Алкалоз"}, {"id": "i3", "text": "Ацидоз"}],
+        },
+        answer={"correct": "i3"},
+    )
+    for team in teams:
+        selected = "i1" if team.id == teams[0].id else "i3"
+        await client.post(f"/team/{team.id}/answer", json={"selected": selected})
+        await client.post(f"/team/{team.id}/finish")
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="option answer-right"' in page.text
+    assert 'class="option answer-wrong"' in page.text
+    assert page.text.count('class="option answer-wrong"') == 1
+
+
 async def test_team_sees_reference_after_contest(client, conn, seeded_c2):
     teams = seeded_c2["teams"]
     for team in teams:
         await client.post(f"/team/{team.id}/finish")
     page = await client.get(f"/team/{teams[0].id}")
     assert "кетоацидоз" in page.text
+    assert 'class="done answer-reference"' in page.text
     assert "Конкурс завершён" not in page.text
 
 

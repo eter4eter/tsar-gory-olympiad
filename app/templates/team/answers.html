@@ -8,7 +8,7 @@
         {% if task.payload.portrait %}<img class="portrait" src="{{ task.payload.portrait }}" alt="">{% endif %}
         <div class="statements">
           {% for statement in task.payload.statements %}
-            <div class="statement{% if statement.id in task.answer.correct %} answer-right{% endif %}">
+            <div class="statement{% if statement.id in task.answer.correct %} answer-right{% elif selected and statement.id in selected %} answer-wrong{% endif %}">
               <span>{{ statement.text }}</span>
             </div>
           {% endfor %}
@@ -17,7 +17,7 @@
         {% if task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
         <div class="options">
           {% for item in items %}
-            <div class="option{% if item.id == task.answer.correct %} answer-right{% endif %}">
+            <div class="option{% if item.id == task.answer.correct %} answer-right{% elif selected and item.id == selected %} answer-wrong{% endif %}">
               <span>{{ item.text }}</span>
             </div>
           {% endfor %}
@@ -29,10 +29,10 @@
             <img class="task-image" src="{{ image }}" alt="">
           {% endfor %}
         </div>
-        <p class="done">Правильный ответ: {{ task.answer.reference }}</p>
+        <p class="done answer-reference">Правильный ответ: {{ task.answer.reference }}</p>
       {% elif contest.kind == 'video_question' %}
         {% if task.payload.question %}<p class="note">{{ task.payload.question }}</p>{% endif %}
-        <p class="done">Правильный ответ: {{ task.answer.reference }}</p>
+        <p class="done answer-reference">Правильный ответ: {{ task.answer.reference }}</p>
       {% endif %}
     {% endif %}
   </div>
