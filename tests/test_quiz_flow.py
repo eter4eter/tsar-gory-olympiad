@@ -2,7 +2,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from app.store.content import get_contest, get_task, list_tasks
+from app.store.content import create_task, get_contest, get_task, list_tasks
 from app.store.play import load_run, set_computed
 from app.web.routes_team import team_events
 from app.web.views import snapshot, totals
@@ -40,6 +40,58 @@ def test_quiz_cell_centers_text():
     css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
     rule = css.split(".quiz-cell {", 1)[1].split("}", 1)[0]
     assert "text-align: center;" in rule
+
+
+async def test_team_quiz_board_has_side_categories(client, seeded_quiz):
+    page = await client.get(f"/team/{seeded_quiz['teams'][0].id}")
+    assert 'class="quiz-row"' in page.text
+    row = page.text.split('class="quiz-row"', 1)[1]
+    assert row.index('class="quiz-category"') < row.index('class="quiz-cell"')
+
+
+def test_quiz_categories_are_vertical_side_column():
+    css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
+    row = css.split(".quiz-row {", 1)[1].split("}", 1)[0]
+    category = css.split(".quiz-category {", 1)[1].split("}", 1)[0]
+    assert "grid-template-columns: 2.5rem repeat(5, minmax(6rem, 1fr));" in row
+    assert "writing-mode: vertical-rl;" in category
+    assert "rotate(180deg)" in category
+    assert "overflow: hidden;" in category
+
+
+async def test_team_quiz_board_keeps_single_question_category_in_one_row(
+    client, conn, seeded_quiz
+):
+    contest = seeded_quiz["contest"]
+    create_task(
+        conn,
+        contest.id,
+        3,
+        payload={"category": "Б", "value": 40, "question": "Вопрос 40", "answer_text": "Ответ"},
+        answer={},
+    )
+    page = await client.get(f"/team/{seeded_quiz['teams'][0].id}")
+    rows = page.text.split('class="quiz-row"')[1:]
+    assert len(rows) == 2
+    assert ">Б</div>" in rows[1]
+    assert rows[1].count('class="quiz-cell') == 1
+    assert "40" in rows[1]
+
+
+async def test_steal_flash_only_for_buzzing_team(client, master_client, conn, seeded_quiz):
+    teams = seeded_quiz["teams"]
+    _, question_30 = list_tasks(conn, seeded_quiz["contest"].id)
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question_30.id})
+    chooser = await client.get(f"/team/{teams[0].id}")
+    assert 'data-flash="steal"' not in chooser.text
+    await master_client.post(
+        "/master/quiz/judge", data={"team_id": teams[0].id, "correct": "0"}, follow_redirects=False
+    )
+    await client.post(f"/team/{teams[1].id}/buzz")
+    buzzed = await client.get(f"/team/{teams[1].id}")
+    assert 'data-flash="steal"' in buzzed.text
+    other = await client.get(f"/team/{teams[2].id}")
+    assert 'data-flash="steal"' not in other.text
 
 
 async def test_team_page_carries_run_version(client, conn, seeded_quiz):

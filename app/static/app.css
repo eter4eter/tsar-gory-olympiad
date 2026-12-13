@@ -182,11 +182,16 @@ body {
 .hint-take:hover { background: rgba(184, 134, 11, .08); }
 .task-hints { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
 
-.quiz-grid { display: grid; grid-template-columns: repeat(5, minmax(6rem, 1fr)); gap: .5rem; margin: 1.5rem 0; }
+.quiz-grid { display: flex; flex-direction: column; gap: .5rem; margin: 1.5rem 0; }
+.quiz-row { display: grid; grid-template-columns: 2.5rem repeat(5, minmax(6rem, 1fr)); gap: .5rem; }
 
 .quiz-category {
-  grid-column: span 5;
-  margin-top: .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
   color: var(--bs-secondary-color);
   letter-spacing: .18em;
   text-transform: uppercase;
@@ -208,6 +213,9 @@ body {
 
 .quiz-cell.closed { color: var(--bs-secondary-color); background: transparent; cursor: default; }
 .quiz-cell:disabled { cursor: default; opacity: .55; }
+
+@keyframes quiz-steal-flash { from { background: #1f7a3f; } to { background: transparent; } }
+.quiz[data-flash="steal"] { animation: quiz-steal-flash 2s ease-out; border-radius: .75rem; }
 
 .quiz-question {
   padding: 1.2rem 1.5rem;
