@@ -146,12 +146,17 @@ async def test_multi_choice_with_portrait_and_without_note_keeps_photo_column(
 def test_task_layout_css_is_equal_height_grid():
     css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
     layout = css.split(".task-layout {", 1)[1].split("}", 1)[0]
+    text = css.split(".task-layout-text {", 1)[1].split("}", 1)[0]
+    photo = css.split(".task-layout-photo {", 1)[1].split("}", 1)[0]
     both = css.split(".task-layout-photo.task-layout-text {", 1)[1].split("}", 1)[0]
     note = css.split(".task-text .note {", 1)[1].split("}", 1)[0]
     narrow = css.split("@media (max-width: 60rem) {", 1)[1].split("\n}", 1)[0]
     assert "display: grid;" in layout
     assert "align-items: stretch;" in layout
+    assert "minmax(0, 1.1fr) minmax(0, 1fr)" in text
+    assert "minmax(10rem, 18rem) minmax(0, 1fr)" in photo
     assert both.count("minmax(") == 3
+    assert "grid-template-columns: minmax(0, 1fr);" in narrow
     assert "max-height: 14rem;" in narrow
     assert "max-height" not in note
     assert "overflow" not in note
