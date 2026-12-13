@@ -86,7 +86,7 @@ async def test_single_choice_marks_correct_green_and_selected_wrong_red(client, 
     assert page.text.count('class="option answer-wrong"') == 1
 
 
-async def test_note_and_portrait_use_centered_hero_row(client, conn, seeded_c1):
+async def test_multi_choice_task_uses_three_column_layout(client, conn, seeded_c1):
     teams = seeded_c1["teams"]
     run = seeded_c1["run"]
     contest = seeded_c1["contest"]
@@ -101,23 +101,60 @@ async def test_note_and_portrait_use_centered_hero_row(client, conn, seeded_c1):
         },
         answer={"correct": ["a"]},
     )
-    task_page = await client.get(f"/team/{teams[0].id}")
-    assert 'class="task-hero"' in task_page.text
-    assert "Примечание к заданию" in task_page.text
-    assert "/media/portrait.png" in task_page.text
-    await _finish_all(client, conn, run, contest, teams)
-    answers = await client.get(f"/team/{teams[0].id}")
-    assert 'class="task-hero"' in answers.text
-    assert "/media/portrait.png" in answers.text
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-layout task-layout-photo task-layout-text"' in page.text
+    assert 'class="task-hero"' not in page.text
+    assert page.text.index('class="task-photo"') < page.text.index('class="task-text"')
+    assert page.text.index('class="task-text"') < page.text.index('class="task-answers"')
+    assert "/media/portrait.png" in page.text
 
 
-def test_portrait_layout_is_centered_flex_row():
+async def test_multi_choice_with_note_and_without_portrait_uses_two_columns(
+    client, conn, seeded_c1
+):
+    teams = seeded_c1["teams"]
+    attempt = attempt_for(conn, seeded_c1["run"].id, seeded_c1["contest"].id, teams[0].id)
+    update_task(
+        conn,
+        attempt["task_id"],
+        payload={"note": "Примечание", "statements": [{"id": "a", "text": "Утверждение"}]},
+        answer={"correct": ["a"]},
+    )
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-layout task-layout-text"' in page.text
+    assert "task-layout-photo" not in page.text
+    assert page.text.index('class="task-text"') < page.text.index('class="task-answers"')
+
+
+async def test_multi_choice_with_portrait_and_without_note_keeps_photo_column(
+    client, conn, seeded_c1
+):
+    teams = seeded_c1["teams"]
+    attempt = attempt_for(conn, seeded_c1["run"].id, seeded_c1["contest"].id, teams[0].id)
+    update_task(
+        conn,
+        attempt["task_id"],
+        payload={"portrait": "/media/portrait.png", "statements": [{"id": "a", "text": "Утверждение"}]},
+        answer={"correct": ["a"]},
+    )
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-layout task-layout-photo"' in page.text
+    assert "task-layout-text" not in page.text
+    assert page.text.index('class="task-photo"') < page.text.index('class="task-answers"')
+
+
+def test_task_layout_css_is_equal_height_grid():
     css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
-    hero = css.split(".task-hero {", 1)[1].split("}", 1)[0]
-    portrait = css.split(".portrait {", 1)[1].split("}", 1)[0]
-    assert "display: flex;" in hero
-    assert "align-items: center;" in hero
-    assert "float:" not in portrait
+    layout = css.split(".task-layout {", 1)[1].split("}", 1)[0]
+    both = css.split(".task-layout-photo.task-layout-text {", 1)[1].split("}", 1)[0]
+    note = css.split(".task-text .note {", 1)[1].split("}", 1)[0]
+    narrow = css.split("@media (max-width: 60rem) {", 1)[1].split("\n}", 1)[0]
+    assert "display: grid;" in layout
+    assert "align-items: stretch;" in layout
+    assert both.count("minmax(") == 3
+    assert "max-height: 14rem;" in narrow
+    assert "max-height" not in note
+    assert "overflow" not in note
 
 
 async def test_team_sees_reference_after_contest(client, conn, seeded_c2):

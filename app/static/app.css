@@ -40,6 +40,49 @@ body {
 
 .note { color: var(--bs-secondary-color); max-width: 48rem; line-height: 1.5; }
 
+.task-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
+  margin: 1rem 0 1.5rem;
+}
+
+.task-layout-text { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+
+.task-layout-photo { grid-template-columns: minmax(10rem, 18rem) minmax(0, 1fr); }
+
+.task-layout-photo.task-layout-text {
+  grid-template-columns: minmax(10rem, 18rem) minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.task-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.task-photo .portrait { width: auto; max-width: 100%; max-height: 22rem; border-radius: .5rem; }
+
+.task-text { display: flex; align-items: center; }
+
+.task-text .note { font-size: 1.15rem; line-height: 1.6; max-width: none; margin: 0; }
+
+.task-answers { display: flex; flex-direction: column; gap: .75rem; }
+
+.task-layout .statements,
+.task-layout .options,
+.task-answers .counter { margin: 0; }
+
+@media (max-width: 60rem) {
+  .task-layout-text,
+  .task-layout-photo,
+  .task-layout-photo.task-layout-text { grid-template-columns: minmax(0, 1fr); }
+
+  .task-photo .portrait { max-height: 14rem; }
+}
+
 .task-hero {
   display: flex;
   flex-wrap: wrap;

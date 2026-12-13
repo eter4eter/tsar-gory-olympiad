@@ -3,23 +3,29 @@
   {% set statements = task.payload.statements if task else [] %}
   <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
   <h1 class="contest-title">{{ contest.title }}</h1>
-  {% if task and (task.payload.note or task.payload.portrait) %}
-    <div class="task-hero">
-      {% if task.payload.note %}<p class="note">{{ task.payload.note }}</p>{% endif %}
-      {% if task.payload.portrait %}<img class="portrait" src="{{ task.payload.portrait }}" alt="">{% endif %}
+  <div class="task-layout{% if task and task.payload.portrait %} task-layout-photo{% endif %}{% if task and task.payload.note %} task-layout-text{% endif %}">
+    {% if task and task.payload.portrait %}
+      <figure class="task-photo">
+        <img class="portrait" src="{{ task.payload.portrait }}" alt="">
+      </figure>
+    {% endif %}
+    {% if task and task.payload.note %}
+      <div class="task-text"><p class="note">{{ task.payload.note }}</p></div>
+    {% endif %}
+    <div class="task-answers">
+      <div class="statements">
+        {% for statement in statements %}
+          <label class="statement">
+            <input type="checkbox" name="statement" value="{{ statement.id }}"
+                   {% if statement.id in selected %}checked{% endif %}
+                   {% if submitted %}disabled{% endif %}>
+            <span>{{ statement.text }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <p class="counter" id="counter">выбрано {{ selected|length }} из 3</p>
     </div>
-  {% endif %}
-  <div class="statements">
-    {% for statement in statements %}
-      <label class="statement">
-        <input type="checkbox" name="statement" value="{{ statement.id }}"
-               {% if statement.id in selected %}checked{% endif %}
-               {% if submitted %}disabled{% endif %}>
-        <span>{{ statement.text }}</span>
-      </label>
-    {% endfor %}
   </div>
-  <p class="counter" id="counter">выбрано {{ selected|length }} из 3</p>
   {% if submitted %}
     <p class="done">Ответ принят</p>
   {% else %}
