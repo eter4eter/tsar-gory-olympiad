@@ -139,6 +139,12 @@ def build_task(
             raise ValueError("отметьте хотя бы одно верное утверждение")
         payload["statements"] = statements
         answer["correct"] = correct
+        if "explanation" in form:
+            explanation = str(form.get("explanation") or "").strip()
+            if explanation:
+                answer["explanation"] = explanation
+            else:
+                answer.pop("explanation", None)
         for key in ("note", "portrait"):
             value = str(form.get(key) or "").strip()
             if value:
@@ -160,6 +166,12 @@ def build_task(
         else:
             payload.pop("hints", None)
         answer["reference"] = reference
+        if "explanation" in form:
+            explanation = str(form.get("explanation") or "").strip()
+            if explanation:
+                answer["explanation"] = explanation
+            else:
+                answer.pop("explanation", None)
     elif kind == "single_choice":
         rows = itertools.zip_longest(
             form.getlist("item_id"),

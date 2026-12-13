@@ -330,3 +330,103 @@ async def test_free_text_update_removes_empty_hints(master_client, conn, seeded_
 def test_free_text_hints_validation_limits_three():
     with pytest.raises(HTTPException):
         _validate_task("free_text", {"hints": ["a", "b", "c", "d"]}, {"reference": "x"})
+
+
+async def test_multi_choice_explanation_from_form(master_client, conn, seeded_event):
+    contest = seeded_event["c1"]
+    await master_client.post(
+        f"/master/contests/{contest.id}/tasks",
+        data={
+            "no": "9",
+            "statement_id": [""],
+            "statement_text": ["A"],
+            "correct": ["0"],
+            "explanation": "Потому что так",
+        },
+        follow_redirects=False,
+    )
+    task = next(t for t in list_tasks(conn, contest.id) if t.no == 9)
+    assert task.answer["explanation"] == "Потому что так"
+
+
+async def test_multi_choice_explanation_kept_when_absent_from_form(
+    master_client, conn, seeded_c1
+):
+    task = list_tasks(conn, seeded_c1["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"statements": [{"id": "s1", "text": "A"}]},
+        answer={"correct": ["s1"], "explanation": "Сохранённое пояснение"},
+    )
+    await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "statement_id": ["s1"],
+            "statement_text": ["A"],
+            "correct": ["0"],
+        },
+        follow_redirects=False,
+    )
+    assert get_task(conn, task.id).answer["explanation"] == "Сохранённое пояснение"
+
+
+async def test_multi_choice_empty_explanation_removed(master_client, conn, seeded_c1):
+    task = list_tasks(conn, seeded_c1["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"statements": [{"id": "s1", "text": "A"}]},
+        answer={"correct": ["s1"], "explanation": "Старое"},
+    )
+    await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "statement_id": ["s1"],
+            "statement_text": ["A"],
+            "correct": ["0"],
+            "explanation": "",
+        },
+        follow_redirects=False,
+    )
+    assert "explanation" not in get_task(conn, task.id).answer
+
+
+async def test_free_text_explanation_from_form(master_client, conn, seeded_event):
+    contest = seeded_event["c2"]
+    await master_client.post(
+        f"/master/contests/{contest.id}/tasks",
+        data={
+            "no": "4",
+            "prompt": "Где логика?",
+            "images": "",
+            "reference": "ответ",
+            "explanation": "Потому что метаболизм",
+        },
+        follow_redirects=False,
+    )
+    task = next(t for t in list_tasks(conn, contest.id) if t.no == 4)
+    assert task.answer["explanation"] == "Потому что метаболизм"
+
+
+async def test_free_text_explanation_kept_when_absent_from_form(master_client, conn, seeded_c2):
+    task = list_tasks(conn, seeded_c2["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"prompt": "Где логика?", "images": []},
+        answer={"reference": "ответ", "explanation": "Сохранённое пояснение"},
+    )
+    await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "prompt": "Где логика?",
+            "images": "",
+            "reference": "ответ",
+        },
+        follow_redirects=False,
+    )
+    assert get_task(conn, task.id).answer["explanation"] == "Сохранённое пояснение"

@@ -49,6 +49,9 @@
             </div>
             <button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-row-add="statement">Добавить утверждение</button>
           </fieldset>
+          <label class="col-12">Пояснение к верному ответу
+            <textarea class="form-control" name="explanation" rows="2">{{ task.answer.explanation or '' }}</textarea>
+          </label>
 
         {% elif contest.kind == 'free_text' %}
           <label class="col-md-5">Задание
@@ -66,6 +69,9 @@
           </div>
           <label class="col-12">Подсказки, по строке (до трёх)
             <textarea class="form-control" name="hints" rows="3">{{ (task.payload.hints or []) | join('\n') }}</textarea>
+          </label>
+          <label class="col-12">Пояснение к верному ответу
+            <textarea class="form-control" name="explanation" rows="2">{{ task.answer.explanation or '' }}</textarea>
           </label>
 
         {% elif contest.kind == 'single_choice' %}
@@ -183,6 +189,9 @@
         </div>
         <button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-row-add="statement">Добавить утверждение</button>
       </fieldset>
+      <label class="col-12">Пояснение к верному ответу
+        <textarea class="form-control" name="explanation" rows="2"></textarea>
+      </label>
 
     {% elif contest.kind == 'free_text' %}
       <label class="col-md-5">Задание
@@ -200,6 +209,9 @@
       </div>
       <label class="col-12">Подсказки, по строке (до трёх)
         <textarea class="form-control" name="hints" rows="3"></textarea>
+      </label>
+      <label class="col-12">Пояснение к верному ответу
+        <textarea class="form-control" name="explanation" rows="2"></textarea>
       </label>
 
     {% elif contest.kind == 'single_choice' %}
