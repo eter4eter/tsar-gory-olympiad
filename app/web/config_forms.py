@@ -154,6 +154,11 @@ def build_task(
             raise ValueError("нужен эталон")
         payload["prompt"] = prompt
         payload["images"] = _lines(form.get("images"))
+        hints = _lines(form.get("hints"))[:3]
+        if hints:
+            payload["hints"] = hints
+        else:
+            payload.pop("hints", None)
         answer["reference"] = reference
     elif kind == "single_choice":
         rows = itertools.zip_longest(

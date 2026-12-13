@@ -1,4 +1,8 @@
+import pytest
+from fastapi import HTTPException
+
 from app.store.content import get_task, list_tasks, update_task
+from app.web.routes_config import _validate_task
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
 
@@ -258,3 +262,71 @@ async def test_single_choice_explanation_kept_when_absent_from_form(
     )
     assert response.status_code == 303
     assert get_task(conn, task.id).answer["explanation"] == "Сохранённое пояснение"
+
+
+async def test_free_text_hints_from_form(master_client, conn, seeded_event):
+    contest = seeded_event["c2"]
+    await master_client.post(
+        f"/master/contests/{contest.id}/tasks",
+        data={
+            "no": "3",
+            "prompt": "Где логика?",
+            "images": "/media/a.png",
+            "hints": "первая\n\nвторая\nтретья\nчетвёртая",
+            "reference": "ответ",
+        },
+        follow_redirects=False,
+    )
+    task = next(t for t in list_tasks(conn, contest.id) if t.no == 3)
+    assert task.payload["hints"] == ["первая", "вторая", "третья"]
+
+
+async def test_free_text_update_replaces_hints_keeps_unknown(master_client, conn, seeded_c2):
+    task = list_tasks(conn, seeded_c2["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"prompt": "Где логика?", "images": [], "hints": ["старая"], "extra": 1},
+        answer={"reference": "ответ"},
+    )
+    await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "prompt": "Где логика?",
+            "images": "",
+            "hints": "новая\nвторая",
+            "reference": "ответ",
+        },
+        follow_redirects=False,
+    )
+    saved = get_task(conn, task.id)
+    assert saved.payload["hints"] == ["новая", "вторая"]
+    assert saved.payload["extra"] == 1
+
+
+async def test_free_text_update_removes_empty_hints(master_client, conn, seeded_c2):
+    task = list_tasks(conn, seeded_c2["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"prompt": "Где логика?", "images": [], "hints": ["старая"]},
+        answer={"reference": "ответ"},
+    )
+    await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "prompt": "Где логика?",
+            "images": "",
+            "hints": "",
+            "reference": "ответ",
+        },
+        follow_redirects=False,
+    )
+    assert "hints" not in get_task(conn, task.id).payload
+
+
+def test_free_text_hints_validation_limits_three():
+    with pytest.raises(HTTPException):
+        _validate_task("free_text", {"hints": ["a", "b", "c", "d"]}, {"reference": "x"})

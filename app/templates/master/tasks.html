@@ -64,6 +64,9 @@
             </label>
             <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
           </div>
+          <label class="col-12">Подсказки, по строке (до трёх)
+            <textarea class="form-control" name="hints" rows="3">{{ (task.payload.hints or []) | join('\n') }}</textarea>
+          </label>
 
         {% elif contest.kind == 'single_choice' %}
           <label class="col-md-5">Задание
@@ -195,6 +198,9 @@
         </label>
         <input class="form-control mt-1" type="file" accept="image/*" data-media-upload>
       </div>
+      <label class="col-12">Подсказки, по строке (до трёх)
+        <textarea class="form-control" name="hints" rows="3"></textarea>
+      </label>
 
     {% elif contest.kind == 'single_choice' %}
       <label class="col-md-5">Задание

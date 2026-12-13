@@ -229,6 +229,13 @@ def _validate_task(kind: str, payload: dict, answer: dict) -> None:
     elif kind == "free_text":
         if not isinstance(answer.get("reference", ""), str):
             raise HTTPException(status_code=400, detail="эталон — строка")
+        hints = payload.get("hints")
+        if hints is not None and (
+            not isinstance(hints, list)
+            or len(hints) > 3
+            or not all(isinstance(hint, str) for hint in hints)
+        ):
+            raise HTTPException(status_code=400, detail="подсказки — до трёх строк")
     elif kind == "quiz_board":
         for key in ("category", "question", "answer_text"):
             if not payload.get(key):
