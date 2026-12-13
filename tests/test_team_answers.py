@@ -157,6 +157,35 @@ def test_task_layout_css_is_equal_height_grid():
     assert "overflow" not in note
 
 
+async def test_answers_use_three_column_layout(client, conn, seeded_c1):
+    teams = seeded_c1["teams"]
+    run = seeded_c1["run"]
+    contest = seeded_c1["contest"]
+    attempt = attempt_for(conn, run.id, contest.id, teams[0].id)
+    update_task(
+        conn,
+        attempt["task_id"],
+        payload={
+            "note": "Примечание к заданию",
+            "portrait": "/media/portrait.png",
+            "statements": [{"id": "a", "text": "Утверждение"}],
+        },
+        answer={"correct": ["a"]},
+    )
+    await _finish_all(client, conn, run, contest, teams)
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-layout task-layout-photo task-layout-text"' in page.text
+    assert 'class="task-hero"' not in page.text
+    assert page.text.index('class="task-photo"') < page.text.index('class="task-text"')
+    assert page.text.index('class="task-text"') < page.text.index('class="statements"')
+    assert "/media/portrait.png" in page.text
+
+
+def test_hero_layout_removed_from_css():
+    css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
+    assert ".task-hero" not in css
+
+
 async def test_team_sees_reference_after_contest(client, conn, seeded_c2):
     teams = seeded_c2["teams"]
     for team in teams:

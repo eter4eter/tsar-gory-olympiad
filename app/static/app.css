@@ -83,18 +83,6 @@ body {
   .task-photo .portrait { max-height: 14rem; }
 }
 
-.task-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.5rem;
-  margin: 1rem 0;
-}
-
-.task-hero .note { flex: 1 1 20rem; max-width: 48rem; margin: 0; }
-
-.portrait { width: auto; max-width: 18rem; border-radius: .5rem; }
-
 .statements, .options { display: grid; gap: .6rem; margin: 1.5rem 0; }
 
 .statement, .option {
