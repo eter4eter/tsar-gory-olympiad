@@ -25,17 +25,13 @@
           <div class="answer-explanation">{{ task.answer.explanation }}</div>
         {% endif %}
       {% elif contest.kind == 'single_choice' %}
-        <div class="task-layout{% if task.payload.prompt %} task-layout-text{% endif %}">
-          {% if task.payload.prompt %}
-            <div class="task-text"><p class="note">{{ task.payload.prompt }}</p></div>
-          {% endif %}
-          <div class="options">
-            {% for item in items %}
-              <div class="option{% if item.id == task.answer.correct %} answer-right{% elif selected and item.id == selected %} answer-wrong{% endif %}">
-                <span>{{ item.text }}</span>
-              </div>
-            {% endfor %}
-          </div>
+        {% if task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
+        <div class="options">
+          {% for item in items %}
+            <div class="option{% if item.id == task.answer.correct %} answer-right{% elif selected and item.id == selected %} answer-wrong{% endif %}">
+              <span>{{ item.text }}</span>
+            </div>
+          {% endfor %}
         </div>
         {% if task.answer.explanation %}
           <div class="answer-explanation">{{ task.answer.explanation }}</div>

@@ -191,7 +191,7 @@ def test_hero_layout_removed_from_css():
     assert ".task-hero" not in css
 
 
-async def test_single_choice_task_uses_two_column_layout(client, conn, seeded_c3):
+async def test_single_choice_task_uses_single_column(client, conn, seeded_c3):
     teams = seeded_c3["teams"]
     contest = seeded_c3["contest"]
     task = list_tasks(conn, contest.id)[0]
@@ -205,11 +205,11 @@ async def test_single_choice_task_uses_two_column_layout(client, conn, seeded_c3
         answer={"correct": "i3"},
     )
     page = await client.get(f"/team/{teams[0].id}")
-    assert 'class="task-layout task-layout-text"' in page.text
-    assert page.text.index('class="task-text"') < page.text.index('class="options"')
+    assert "task-layout" not in page.text
+    assert page.text.index("Пятый лишний?") < page.text.index('class="options"')
 
 
-async def test_single_choice_task_without_prompt_fills_width(client, conn, seeded_c3):
+async def test_single_choice_task_without_prompt_shows_options(client, conn, seeded_c3):
     teams = seeded_c3["teams"]
     task = list_tasks(conn, seeded_c3["contest"].id)[0]
     update_task(
@@ -219,11 +219,11 @@ async def test_single_choice_task_without_prompt_fills_width(client, conn, seede
         answer={"correct": "i3"},
     )
     page = await client.get(f"/team/{teams[0].id}")
-    assert 'class="task-layout"' in page.text
-    assert "task-layout-text" not in page.text
+    assert "task-layout" not in page.text
+    assert 'class="options"' in page.text
 
 
-async def test_single_choice_answers_put_explanation_under_columns(client, conn, seeded_c3):
+async def test_single_choice_answers_put_explanation_under_options(client, conn, seeded_c3):
     teams = seeded_c3["teams"]
     contest = seeded_c3["contest"]
     task = list_tasks(conn, contest.id)[0]
@@ -243,7 +243,7 @@ async def test_single_choice_answers_put_explanation_under_columns(client, conn,
         await client.post(f"/team/{team.id}/answer", json={"selected": "i3"})
         await client.post(f"/team/{team.id}/finish")
     page = await client.get(f"/team/{teams[0].id}")
-    assert 'class="task-layout task-layout-text"' in page.text
+    assert "task-layout" not in page.text
     assert page.text.rindex('class="option') < page.text.index('class="answer-explanation"')
 
 
