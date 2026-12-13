@@ -24,11 +24,19 @@
         {% for row in rows %}
           <tr>
             <td>{{ row.team_name }}</td>
-            <td>{{ row.answer }}</td>
+            <td>
+              {{ row.answer }}
+              {% if row.hints %}<div class="reason">Подсказки: {{ row.hints | join('; ') }}</div>{% endif %}
+            </td>
             <td>{{ row.correct }}</td>
             <td>
-              {{ row.computed }}
-              {% if row.override is not none %}<strong> → {{ row.override }}</strong>{% endif %}
+              {% if row.hints %}
+                {{ row.effective }}
+                <div class="reason">{{ row.base }} − {{ row.hints|length }} за подсказки</div>
+              {% else %}
+                {{ row.computed }}
+                {% if row.override is not none %}<strong> → {{ row.override }}</strong>{% endif %}
+              {% endif %}
               {% if row.reason %}<div class="reason">{{ row.reason }}</div>{% endif %}
             </td>
             <td>

@@ -99,3 +99,40 @@ async def test_team_snapshot_hides_hints(conn, seeded_c2):
     run = find_run(conn, seeded_c2["event"].id)
     payload = snapshot(conn, run, "team", teams[0].id)
     assert "hints" not in payload["my"]["task"]["payload"]
+
+
+async def test_hint_penalty_reduces_unscored_total(client, conn, seeded_c2):
+    teams, _ = _open_hints(conn, seeded_c2)
+    team = teams[0]
+    await _save_hint(client, conn, seeded_c2, team, 0)
+    await _save_hint(client, conn, seeded_c2, team, 1)
+    board = snapshot(conn, find_run(conn, seeded_c2["event"].id), "master")
+    totals = {item["id"]: item["total"] for item in board["teams"]}
+    assert totals[team.id] == -2
+
+
+async def test_hint_penalty_applies_to_master_score(master_client, client, conn, seeded_c2):
+    teams, contest = _open_hints(conn, seeded_c2)
+    team = teams[0]
+    await _save_hint(client, conn, seeded_c2, team, 0)
+    await _save_hint(client, conn, seeded_c2, team, 1)
+    await master_client.post(
+        f"/master/score/{contest.id}/{team.id}",
+        data={"value": "6", "reason": ""},
+        follow_redirects=False,
+    )
+    board = snapshot(conn, find_run(conn, seeded_c2["event"].id), "master")
+    totals = {item["id"]: item["total"] for item in board["teams"]}
+    assert totals[team.id] == 4
+    assert totals[teams[1].id] == 0
+    page = await master_client.get(f"/master/contest/{contest.id}/review")
+    assert "6 − 2" in page.text
+    assert "первая подсказка" in page.text
+    assert "вторая подсказка" in page.text
+
+
+async def test_hint_penalty_in_csv(master_client, client, conn, seeded_c2):
+    teams, _ = _open_hints(conn, seeded_c2)
+    await _save_hint(client, conn, seeded_c2, teams[0], 0)
+    response = await master_client.get("/master/results.csv")
+    assert f"{teams[0].name},Где логика?,-1" in response.text

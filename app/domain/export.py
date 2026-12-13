@@ -1,9 +1,11 @@
 import csv
 import io
+import json
 import sqlite3
 from collections.abc import Iterable
 
 from app.domain.run import Run
+from app.domain.scoring import hint_count
 
 
 def results_rows(conn: sqlite3.Connection, run: Run) -> list[dict]:
@@ -24,8 +26,21 @@ def results_rows(conn: sqlite3.Connection, run: Run) -> list[dict]:
             (run.id,),
         )
     }
+    penalties = {
+        (row["contest_id"], row["team_id"]): hint_count(
+            json.loads(row["answer"]) if row["answer"] else None
+        )
+        for row in conn.execute(
+            "SELECT contest_id, team_id, answer FROM attempts WHERE run_id = ?", (run.id,)
+        )
+    }
     return [
-        {"team": team["name"], "contest": contest["title"], "points": scores.get((contest["id"], team["id"]), 0)}
+        {
+            "team": team["name"],
+            "contest": contest["title"],
+            "points": scores.get((contest["id"], team["id"]), 0)
+            - penalties.get((contest["id"], team["id"]), 0),
+        }
         for team in teams
         for contest in contests
     ]

@@ -30,6 +30,11 @@ def score_single_choice(selected: str | None, correct: str, points: int = 4) -> 
     return points if selected is not None and selected == correct else 0
 
 
+def hint_count(answer: Mapping | None) -> int:
+    raw = (answer or {}).get("hints") or []
+    return len([index for index in raw if isinstance(index, int)])
+
+
 MANUAL_RUBRICS: dict[str, list[int]] = {
     "free_text": [6, 3, 0],
     "video_question": [5, 4, 3, 2, 1, 0],

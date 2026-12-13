@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import sqlite3
 import time
 
 from app.domain.media import media_items
 from app.domain.run import Run
+from app.domain.scoring import hint_count
 from app.domain.standings import standings
 from app.domain.timer import remaining
 from app.store.content import get_contest, get_task, list_tasks
@@ -21,6 +23,12 @@ def totals(conn: sqlite3.Connection, run: Run) -> dict[str, int]:
     for row in rows:
         value = row["override"] if row["override"] is not None else row["computed"]
         sums[row["team_id"]] = sums.get(row["team_id"], 0) + value
+    answers = conn.execute(
+        "SELECT team_id, answer FROM attempts WHERE run_id = ?", (run.id,)
+    ).fetchall()
+    for row in answers:
+        answer = json.loads(row["answer"]) if row["answer"] else None
+        sums[row["team_id"]] = sums.get(row["team_id"], 0) - hint_count(answer)
     return sums
 
 

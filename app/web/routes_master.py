@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse, StreamingResponse
 
 from app.domain.media import media_items
 from app.domain.quiz import judge, judge_partial, tick
-from app.domain.scoring import MANUAL_RUBRICS
+from app.domain.scoring import MANUAL_RUBRICS, hint_count
 from app.store.content import (
     get_contest,
     get_task,
@@ -233,6 +233,14 @@ async def review(request: Request, contest_id: str, conn: Conn):
             "override": None,
             "reason": None,
         }
+        answer = attempt["answer"] or {}
+        texts = (task.payload.get("hints") or []) if task else []
+        hints = [
+            texts[index]
+            for index in answer.get("hints") or []
+            if isinstance(index, int) and not isinstance(index, bool) and 0 <= index < len(texts)
+        ]
+        base = score["override"] if score["override"] is not None else score["computed"]
         rows.append(
             {
                 "team_id": attempt["team_id"],
@@ -242,6 +250,9 @@ async def review(request: Request, contest_id: str, conn: Conn):
                 "computed": score["computed"],
                 "override": score["override"],
                 "reason": score["reason"],
+                "hints": hints,
+                "base": base,
+                "effective": base - hint_count(answer),
             }
         )
     allowed = contest.rubric.get("allowed") or MANUAL_RUBRICS.get(contest.kind, [])
