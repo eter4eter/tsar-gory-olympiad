@@ -302,6 +302,43 @@ async def test_team_sees_explanation_with_correct_option(client, conn, seeded_c3
     assert "Ацидоз — единственный вариант с повышенной кислотностью." in page.text
 
 
+async def test_multi_choice_answers_show_explanation(client, conn, seeded_c1):
+    teams = seeded_c1["teams"]
+    run = seeded_c1["run"]
+    contest = seeded_c1["contest"]
+    attempt = attempt_for(conn, run.id, contest.id, teams[0].id)
+    update_task(
+        conn,
+        attempt["task_id"],
+        payload={"statements": [{"id": "a", "text": "Утверждение"}]},
+        answer={"correct": ["a"], "explanation": "Пояснение к утверждению"},
+    )
+    task_page = await client.get(f"/team/{teams[0].id}")
+    assert "Пояснение к утверждению" not in task_page.text
+    await _finish_all(client, conn, run, contest, teams)
+    page = await client.get(f"/team/{teams[0].id}")
+    assert "Пояснение к утверждению" in page.text
+    assert page.text.index("Утверждение") < page.text.index("Пояснение к утверждению")
+
+
+async def test_free_text_answers_show_explanation(client, conn, seeded_c2):
+    teams = seeded_c2["teams"]
+    contest = seeded_c2["contest"]
+    task = list_tasks(conn, contest.id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"prompt": "Где логика?", "images": []},
+        answer={"reference": "кетоацидоз", "explanation": "Пояснение к эталону"},
+    )
+    for team in teams:
+        await client.post(f"/team/{team.id}/finish")
+    page = await client.get(f"/team/{teams[0].id}")
+    assert "Правильный ответ: кетоацидоз" in page.text
+    assert "Пояснение к эталону" in page.text
+    assert page.text.index("Правильный ответ: кетоацидоз") < page.text.index("Пояснение к эталону")
+
+
 async def test_answers_replaced_when_next_contest_starts(master_client, client, seeded_event):
     teams = seeded_event["teams"]
     first = seeded_event["c1"]

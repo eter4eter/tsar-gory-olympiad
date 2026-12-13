@@ -21,6 +21,9 @@
             {% endfor %}
           </div>
         </div>
+        {% if task.answer.explanation %}
+          <div class="answer-explanation">{{ task.answer.explanation }}</div>
+        {% endif %}
       {% elif contest.kind == 'single_choice' %}
         <div class="task-layout{% if task.payload.prompt %} task-layout-text{% endif %}">
           {% if task.payload.prompt %}
@@ -45,6 +48,9 @@
           {% endfor %}
         </div>
         <p class="done answer-reference">Правильный ответ: {{ task.answer.reference }}</p>
+        {% if task.answer.explanation %}
+          <div class="answer-explanation">{{ task.answer.explanation }}</div>
+        {% endif %}
       {% elif contest.kind == 'video_question' %}
         {% if task.payload.question %}<p class="note">{{ task.payload.question }}</p>{% endif %}
         <p class="done answer-reference">Правильный ответ: {{ task.answer.reference }}</p>
