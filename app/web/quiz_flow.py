@@ -20,13 +20,16 @@ def start_quiz_for(conn: sqlite3.Connection, run: Run, contest, now: float) -> N
     team_ids = [team.id for team in list_teams(conn, run.event_id)]
     order = standings(team_ids, totals(conn, run))
     first = order[-1].team_id if order else team_ids[0]
-    fallback = order[-2].team_id if len(order) > 1 else first
-    run.state["quiz"] = asdict(start_quiz(questions, first, fallback, now=now))
+    run.state["quiz"] = asdict(start_quiz(questions, first, now=now))
 
 
 def load_quiz(run: Run) -> QuizState | None:
     raw = run.state.get("quiz")
-    return QuizState(**raw) if raw else None
+    if not raw:
+        return None
+    state = dict(raw)
+    state.pop("fallback_chooser", None)
+    return QuizState(**state)
 
 
 def store_quiz(run: Run, quiz: QuizState) -> None:

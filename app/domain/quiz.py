@@ -9,7 +9,6 @@ STEAL_SECONDS = 30
 class QuizState:
     questions: dict[str, str]
     chooser: str
-    fallback_chooser: str
     current: str | None = None
     phase: str = "select"
     think_deadline: float | None = None
@@ -26,8 +25,8 @@ def think_seconds(value: int) -> int:
     return 20
 
 
-def start_quiz(questions: dict[str, str], first_chooser: str, fallback_chooser: str, now: float) -> QuizState:
-    quiz = QuizState(questions=dict(questions), chooser=first_chooser, fallback_chooser=fallback_chooser)
+def start_quiz(questions: dict[str, str], first_chooser: str, now: float) -> QuizState:
+    quiz = QuizState(questions=dict(questions), chooser=first_chooser)
     if "open" not in quiz.questions.values():
         quiz.phase = "finished"
     return quiz
@@ -92,7 +91,7 @@ def judge(quiz: QuizState, team_id: str, correct: bool, value: int, now: float) 
             if quiz.steal_deadline is not None and now < quiz.steal_deadline:
                 quiz.phase = "steal"
             else:
-                _close(quiz, quiz.fallback_chooser)
+                _close(quiz, quiz.chooser)
         return quiz, outcome
     return quiz, outcome
 
@@ -122,5 +121,5 @@ def tick(quiz: QuizState, now: float) -> QuizState:
     if quiz.phase == "think" and quiz.think_deadline is not None and now >= quiz.think_deadline:
         _open_steal(quiz, quiz.chooser, now)
     elif quiz.phase == "steal" and quiz.steal_deadline is not None and now >= quiz.steal_deadline:
-        _close(quiz, quiz.fallback_chooser)
+        _close(quiz, quiz.chooser)
     return quiz

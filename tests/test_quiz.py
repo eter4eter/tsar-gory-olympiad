@@ -2,7 +2,7 @@ from app.domain.quiz import buzz, judge, judge_partial, select_question, start_q
 
 
 def _in_think(team="t1", value=10, now=0.0):
-    quiz = start_quiz({"q1": "open", "q2": "open"}, team, "t8", now=now)
+    quiz = start_quiz({"q1": "open", "q2": "open"}, team, now=now)
     return select_question(quiz, "q1", team, value, now=now)
 
 
@@ -13,7 +13,7 @@ def _in_steal():
 
 
 def test_think_time_by_value():
-    quiz = start_quiz({"q1": "open"}, "t1", "t8", now=0.0)
+    quiz = start_quiz({"q1": "open"}, "t1", now=0.0)
     assert select_question(quiz, "q1", "t1", 30, now=10.0).think_deadline == 25.0
 
 
@@ -44,13 +44,20 @@ def test_wrong_stealer_excluded_and_chain_continues():
     assert quiz.steal_deadline == 30.0
 
 
-def test_budget_expiry_moves_to_fallback_chooser():
+def test_budget_expiry_returns_choice_to_original_chooser():
     quiz = tick(_in_steal(), 31.0)
-    assert quiz.phase == "select" and quiz.chooser == "t8" and quiz.questions["q1"] == "closed"
+    assert quiz.phase == "select" and quiz.chooser == "t1" and quiz.questions["q1"] == "closed"
+
+
+def test_wrong_stealer_after_deadline_returns_choice_to_original_chooser():
+    quiz = buzz(_in_steal(), "t2", now=11.0)
+    quiz, out = judge(quiz, "t2", False, 20, now=31.0)
+    assert quiz.phase == "select" and quiz.chooser == "t1"
+    assert out == {"award": None, "penalty": ("t2", 20)}
 
 
 def test_last_question_finishes():
-    quiz = start_quiz({"q1": "open"}, "t1", "t8", now=0.0)
+    quiz = start_quiz({"q1": "open"}, "t1", now=0.0)
     quiz = select_question(quiz, "q1", "t1", 10, now=0.0)
     quiz, _ = judge(quiz, "t1", True, 10, now=1.0)
     assert quiz.phase == "finished"

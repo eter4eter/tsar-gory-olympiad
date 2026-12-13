@@ -251,7 +251,6 @@ def seeded_quiz(conn, event, teams, contest_quiz):
     run.state["quiz"] = {
         "questions": {task.id: "open" for task in list_tasks(conn, contest_quiz.id)},
         "chooser": teams[0].id,
-        "fallback_chooser": teams[1].id,
         "current": None,
         "phase": "select",
         "think_deadline": None,
