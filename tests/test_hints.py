@@ -136,3 +136,35 @@ async def test_hint_penalty_in_csv(master_client, client, conn, seeded_c2):
     await _save_hint(client, conn, seeded_c2, teams[0], 0)
     response = await master_client.get("/master/results.csv")
     assert f"{teams[0].name},Где логика?,-1" in response.text
+
+
+async def test_hints_without_images_are_shown_separately(client, conn, seeded_c2):
+    teams, _ = _open_hints(conn, seeded_c2)
+    task = list_tasks(conn, seeded_c2["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"prompt": "Где логика?", "images": [], "hints": ["первая", "вторая"]},
+        answer={"reference": "ответ"},
+    )
+    page = await client.get(f"/team/{teams[0].id}")
+    assert page.text.count("data-hint=") == 2
+    assert 'class="task-hints"' in page.text
+
+
+async def test_more_images_than_hints_renders_only_hint_buttons(client, conn, seeded_c2):
+    teams, _ = _open_hints(conn, seeded_c2)
+    task = list_tasks(conn, seeded_c2["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={
+            "prompt": "Где логика?",
+            "images": ["/media/1.png", "/media/2.png", "/media/3.png"],
+            "hints": ["единственная"],
+        },
+        answer={"reference": "ответ"},
+    )
+    page = await client.get(f"/team/{teams[0].id}")
+    assert page.text.count("data-hint=") == 1
+    assert page.text.count('class="task-image"') == 3
