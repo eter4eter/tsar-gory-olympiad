@@ -411,6 +411,28 @@ async def test_free_text_explanation_from_form(master_client, conn, seeded_event
     assert task.answer["explanation"] == "Потому что метаболизм"
 
 
+async def test_free_text_empty_explanation_removed(master_client, conn, seeded_c2):
+    task = list_tasks(conn, seeded_c2["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"prompt": "Где логика?", "images": []},
+        answer={"reference": "ответ", "explanation": "Старое"},
+    )
+    await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "prompt": "Где логика?",
+            "images": "",
+            "reference": "ответ",
+            "explanation": "",
+        },
+        follow_redirects=False,
+    )
+    assert "explanation" not in get_task(conn, task.id).answer
+
+
 async def test_free_text_explanation_kept_when_absent_from_form(master_client, conn, seeded_c2):
     task = list_tasks(conn, seeded_c2["contest"].id)[0]
     update_task(
