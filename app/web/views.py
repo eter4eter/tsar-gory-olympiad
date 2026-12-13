@@ -192,6 +192,8 @@ def snapshot(
         task_payload = dict(task.payload) if task else None
         if contest is not None and contest.kind == "quiz_board" and task_payload is not None:
             task_payload.pop("answer_text", None)
+        if task_payload is not None:
+            task_payload.pop("hints", None)
         payload["work_remaining"] = remaining(deadline, moment) if deadline is not None else 0
         payload["my"] = {
             "team_id": team_id,

@@ -158,6 +158,30 @@ body {
 .task-images { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
 .task-image { max-width: 22rem; max-height: 20rem; border-radius: .5rem; }
 
+.task-image-cell { display: flex; flex-direction: column; gap: .5rem; margin: 0; }
+.hint, .hint-take { max-width: 22rem; }
+.hint {
+  margin: 0;
+  padding: .5rem .75rem;
+  background: rgba(184, 134, 11, .08);
+  border-left: 3px solid var(--accent);
+  border-radius: .25rem;
+  color: var(--bs-secondary-color);
+}
+.hint-cost { color: var(--accent); white-space: nowrap; }
+.hint-take {
+  padding: .45rem .75rem;
+  font: inherit;
+  font-size: .95rem;
+  color: var(--accent);
+  background: transparent;
+  border: 1px dashed var(--accent);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.hint-take:hover { background: rgba(184, 134, 11, .08); }
+.task-hints { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+
 .quiz-grid { display: grid; grid-template-columns: repeat(5, minmax(6rem, 1fr)); gap: .5rem; margin: 1.5rem 0; }
 
 .quiz-category {

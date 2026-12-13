@@ -117,6 +117,11 @@ def _page(request: Request, conn, team):
         }
         return templates.TemplateResponse(request, "team/video_answer.html", context)
     if contest.kind == "free_text":
+        answer = (attempt["answer"] or {}) if attempt else {}
+        context |= {
+            "hints": (task.payload.get("hints") or []) if task else [],
+            "taken": answer.get("hints") or [],
+        }
         return templates.TemplateResponse(request, "team/task_text.html", context)
     if contest.kind == "single_choice":
         context |= {"items": task_items(task.payload) if task else []}
@@ -186,12 +191,47 @@ async def team_answer(
         answer = {"selected": selected}
     elif contest.kind == "single_choice":
         answer = {"selected": payload.get("selected")}
-    elif contest.kind in ("free_text", "video_question"):
+    elif contest.kind == "free_text":
+        answer = dict(attempt["answer"] or {})
+        answer["text"] = str(payload.get("text") or "")
+    elif contest.kind == "video_question":
         answer = {"text": str(payload.get("text") or "")}
     else:
         raise HTTPException(status_code=400, detail="конкурс не принимает ответы")
     save_draft(conn, run, contest.id, team.id, attempt["task_id"], answer, now)
     score_attempt(conn, run, contest, team.id, attempt["task_id"], answer, now)
+    broadcast_master(request.app, conn, run)
+    return {"ok": True}
+
+
+@router.post("/team/{code}/hint")
+async def team_hint(
+    code: str,
+    request: Request,
+    payload: Annotated[dict, Body()],
+    conn: Conn,
+):
+    team = _team(conn, code)
+    run, contest, attempt = _open_contest(conn, team)
+    if contest.kind != "free_text":
+        raise HTTPException(status_code=400, detail="конкурс не поддерживает подсказки")
+    if attempt["submitted"]:
+        raise HTTPException(status_code=409, detail="ответ уже отправлен")
+    deadline = team_deadline(run, team.id)
+    now = time.time()
+    if deadline is not None and now > deadline:
+        raise HTTPException(status_code=409, detail="время вышло")
+    task = get_task(conn, attempt["task_id"])
+    hints = (task.payload.get("hints") or []) if task else []
+    index = payload.get("index")
+    if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < len(hints):
+        raise HTTPException(status_code=400, detail="неверный номер подсказки")
+    answer = dict(attempt["answer"] or {})
+    taken = answer.get("hints") or []
+    if index in taken:
+        return {"ok": True}
+    answer["hints"] = taken + [index]
+    save_draft(conn, run, contest.id, team.id, attempt["task_id"], answer, now)
     broadcast_master(request.app, conn, run)
     return {"ok": True}
 

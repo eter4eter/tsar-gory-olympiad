@@ -1,13 +1,33 @@
 {% extends "team/base.html" %}
+{% macro hint_block(index, hint, taken, submitted) %}
+  {% if index in taken %}
+    <p class="hint"><span>{{ hint }}</span> <span class="hint-cost">−1 балл</span></p>
+  {% elif not submitted %}
+    <button type="button" class="hint-take" data-hint="{{ index }}">Взять подсказку · −1 балл</button>
+  {% endif %}
+{% endmacro %}
 {% block content %}
   <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
   <h1 class="contest-title">{{ contest.title }}</h1>
   {% if task and task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
+  {% set images = task.payload.images if task else [] %}
   <div class="task-images">
-    {% for image in (task.payload.images if task else []) %}
-      <img class="task-image" src="{{ image }}" alt="">
+    {% for image in images %}
+      <figure class="task-image-cell">
+        <img class="task-image" src="{{ image }}" alt="">
+        {% if loop.index0 < hints|length %}
+          {{ hint_block(loop.index0, hints[loop.index0], taken, submitted) }}
+        {% endif %}
+      </figure>
     {% endfor %}
   </div>
+  {% if hints|length > images|length %}
+    <div class="task-hints">
+      {% for index in range(images|length, hints|length) %}
+        {{ hint_block(index, hints[index], taken, submitted) }}
+      {% endfor %}
+    </div>
+  {% endif %}
   <textarea id="answer-text" class="answer-text" rows="4" placeholder="Ответ"
             {% if submitted %}disabled{% endif %}>{{ text }}</textarea>
   {% if submitted %}

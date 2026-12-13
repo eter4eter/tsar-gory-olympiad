@@ -57,6 +57,17 @@
     radio.addEventListener('change', () => post({ selected: radio.value }));
   });
 
+  document.querySelectorAll('[data-hint]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const response = await fetch(location.pathname.replace(/\/$/, '') + '/hint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ index: Number(button.dataset.hint) })
+      });
+      if (response.ok) location.reload();
+    });
+  });
+
   const finish = document.getElementById('finish');
   if (finish) {
     finish.addEventListener('click', async () => {
