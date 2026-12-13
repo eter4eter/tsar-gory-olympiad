@@ -186,6 +186,62 @@ def test_hero_layout_removed_from_css():
     assert ".task-hero" not in css
 
 
+async def test_single_choice_task_uses_two_column_layout(client, conn, seeded_c3):
+    teams = seeded_c3["teams"]
+    contest = seeded_c3["contest"]
+    task = list_tasks(conn, contest.id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={
+            "prompt": "Пятый лишний?",
+            "items": [{"id": "i1", "text": "Алкалоз"}, {"id": "i3", "text": "Ацидоз"}],
+        },
+        answer={"correct": "i3"},
+    )
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-layout task-layout-text"' in page.text
+    assert page.text.index('class="task-text"') < page.text.index('class="options"')
+
+
+async def test_single_choice_task_without_prompt_fills_width(client, conn, seeded_c3):
+    teams = seeded_c3["teams"]
+    task = list_tasks(conn, seeded_c3["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={"items": [{"id": "i1", "text": "Алкалоз"}, {"id": "i3", "text": "Ацидоз"}]},
+        answer={"correct": "i3"},
+    )
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-layout"' in page.text
+    assert "task-layout-text" not in page.text
+
+
+async def test_single_choice_answers_put_explanation_under_columns(client, conn, seeded_c3):
+    teams = seeded_c3["teams"]
+    contest = seeded_c3["contest"]
+    task = list_tasks(conn, contest.id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={
+            "prompt": "Пятый лишний?",
+            "items": [{"id": "i1", "text": "Алкалоз"}, {"id": "i3", "text": "Ацидоз"}],
+        },
+        answer={
+            "correct": "i3",
+            "explanation": "Ацидоз — единственный вариант с повышенной кислотностью.",
+        },
+    )
+    for team in teams:
+        await client.post(f"/team/{team.id}/answer", json={"selected": "i3"})
+        await client.post(f"/team/{team.id}/finish")
+    page = await client.get(f"/team/{teams[0].id}")
+    assert 'class="task-layout task-layout-text"' in page.text
+    assert page.text.rindex('class="option') < page.text.index('class="answer-explanation"')
+
+
 async def test_team_sees_reference_after_contest(client, conn, seeded_c2):
     teams = seeded_c2["teams"]
     for team in teams:
