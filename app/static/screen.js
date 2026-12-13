@@ -88,12 +88,34 @@
     });
   }
 
+  function renderQuizGrid(tasks) {
+    let category = null;
+    let row = null;
+    tasks.forEach((task) => {
+      if (task.category !== category) {
+        category = task.category;
+        row = document.createElement('div');
+        row.className = 'quiz-row';
+        const head = document.createElement('div');
+        head.className = 'quiz-category';
+        head.textContent = category;
+        row.append(head);
+        quizBox.append(row);
+      }
+      const cell = document.createElement('div');
+      cell.className = 'quiz-cell' + (task.status === 'closed' ? ' closed' : '');
+      cell.textContent = String(task.value);
+      row.append(cell);
+    });
+  }
+
   function renderQuiz(board, state) {
     if (!quizBox) return;
     const tasks = (board && board.tasks) || [];
     if (!tasks.length) {
       body.dataset.scene = '';
       body.dataset.quizStage = '';
+      body.dataset.quizMedia = 'no';
       quizBox.textContent = '';
       if (quizQuestion) quizQuestion.textContent = '';
       if (quizStatus) quizStatus.textContent = '';
@@ -102,21 +124,10 @@
     }
     body.dataset.scene = 'quiz';
     body.dataset.quizStage = board.current ? 'question' : 'board';
+    body.dataset.quizMedia =
+      board.current && (board.current.media || []).length ? 'yes' : 'no';
     quizBox.textContent = '';
-    let category = null;
-    tasks.forEach((task) => {
-      if (task.category !== category) {
-        category = task.category;
-        const head = document.createElement('div');
-        head.className = 'quiz-category';
-        head.textContent = category;
-        quizBox.append(head);
-      }
-      const cell = document.createElement('div');
-      cell.className = 'quiz-cell' + (task.status === 'closed' ? ' closed' : '');
-      cell.textContent = String(task.value);
-      quizBox.append(cell);
-    });
+    if (!board.current) renderQuizGrid(tasks);
     if (quizQuestion) {
       quizQuestion.textContent = '';
       if (board.current) {

@@ -2,7 +2,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from app.store.content import create_task, get_contest, get_task, list_tasks
+from app.store.content import create_task, get_contest, get_task, list_tasks, update_task
 from app.store.play import load_run, set_computed
 from app.web.routes_team import team_events
 from app.web.views import snapshot, totals
@@ -188,8 +188,53 @@ async def test_screen_marks_question_stage(client, conn, seeded_quiz):
     await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question.id})
     page = await client.get("/screen")
     assert 'data-quiz-stage="question"' in page.text
+    assert 'data-quiz-media="no"' in page.text
     assert "А · 30" in page.text
     assert "Вопрос 30" in page.text
+
+
+async def test_screen_marks_question_with_media(client, conn, seeded_quiz):
+    teams = seeded_quiz["teams"]
+    _, question_30 = list_tasks(conn, seeded_quiz["contest"].id)
+    task = get_task(conn, question_30.id)
+    update_task(
+        conn,
+        task.id,
+        payload={**task.payload, "media": ["/media/q.png"]},
+        answer=task.answer,
+    )
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question_30.id})
+    page = await client.get("/screen")
+    assert 'data-quiz-media="yes"' in page.text
+
+
+def test_screen_board_rows_have_side_categories():
+    css = (Path(__file__).resolve().parents[1] / "app/static/screen.css").read_text()
+    row = css.split('[data-scene="quiz"] .quiz-row {', 1)[1].split("}", 1)[0]
+    category = css.split('[data-scene="quiz"] .quiz-category {', 1)[1].split("}", 1)[0]
+    assert "grid-template-columns: 3.2rem repeat(5, minmax(9rem, 1fr));" in row
+    assert "writing-mode: vertical-rl;" in category
+    assert "rotate(180deg)" in category
+
+
+def test_screen_skips_question_grid_when_task_open():
+    js = (Path(__file__).resolve().parents[1] / "app/static/screen.js").read_text()
+    body = js.split("function renderQuiz(", 1)[1].split("function renderVideo(", 1)[0]
+    assert "if (!board.current) renderQuizGrid(tasks);" in body
+
+
+def test_screen_enlarges_question_media():
+    css = (Path(__file__).resolve().parents[1] / "app/static/screen.css").read_text()
+    media = css.split('[data-scene="quiz"][data-quiz-stage="question"] .question-media img,', 1)[1]
+    media = media.split("}", 1)[0]
+    assert "max-height: 62vh;" in media
+    assert "max-width: 88vw;" in media
+    shrink = css.split("[data-quiz-media=\"yes\"] .quiz-question-screen", 1)[1]
+    assert "font-size: 2.4rem;" in shrink.split("}", 1)[0]
+    assert (
+        '[data-scene="quiz"][data-quiz-stage="question"][data-quiz-media="yes"]'
+        in css
+    )
 
 
 async def test_screen_returns_to_board_after_answer(client, master_client, conn, seeded_quiz):

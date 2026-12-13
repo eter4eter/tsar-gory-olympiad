@@ -6,7 +6,8 @@
   <link rel="stylesheet" href="/static/screen.css">
 </head>
 <body class="screen" data-phase="{{ state.phase or 'idle' }}"
-      data-quiz-stage="{{ 'question' if state.board and state.board.current else 'board' }}">
+      data-quiz-stage="{{ 'question' if state.board and state.board.current else 'board' }}"
+      data-quiz-media="{% if state.board and state.board.current and state.board.current.media %}yes{% else %}no{% endif %}">
   <main class="stage">
     <div class="brand">{{ event.name if event else "Олимпиада" }}</div>
     <h1 class="scene-title" data-role="title">
