@@ -91,10 +91,12 @@ html, body { height: 100%; margin: 0; }
 /* сцены: что видно в каждой фазе */
 .slide, .timer, .board, .scene-message { display: none; }
 
-[data-phase="rules"] .scene-message,
-[data-phase="collect"] .scene-message,
-[data-phase="review"] .scene-message,
-[data-phase="idle"] .scene-message { display: block; }
+.screen .loader { display: none; }
+[data-phase="idle"] .loader,
+[data-phase="collect"] .loader,
+[data-phase="review"] .loader { display: flex; }
+
+[data-phase="rules"] .scene-message { display: block; }
 
 [data-phase="work"] .timer { display: block; }
 [data-phase="work"] .slide { display: block; }

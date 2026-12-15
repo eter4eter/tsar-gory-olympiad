@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>Экран · олимпиада</title>
   <link rel="stylesheet" href="/static/screen.css">
+  <link rel="stylesheet" href="/static/loader.css">
 </head>
 <body class="screen" data-phase="{{ state.phase or 'idle' }}"
       data-quiz-stage="{{ 'question' if state.board and state.board.current else 'board' }}"
@@ -15,6 +16,7 @@
     </h1>
     <img class="slide" data-role="slide" alt="" hidden>
     <div class="scene-message" data-role="message"></div>
+    {% include "_loader.html" %}
     <div class="timer" data-role="timer"></div>
     {% include "screen/quiz.html" %}
     {% include "screen/video.html" %}

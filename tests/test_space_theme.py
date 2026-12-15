@@ -34,3 +34,48 @@ def test_screen_css_uses_space_background_and_wide_frame():
     css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
     assert 'url("/static/img/space-bg.svg")' in css
     assert 'url("/static/img/frame_wide_16x9.svg")' in css
+
+
+async def test_team_wait_page_shows_loader(client, seeded_event):
+    team = seeded_event["teams"][0]
+    page = await client.get(f"/team/{team.id}")
+    assert 'data-role="loader"' in page.text
+    assert "/static/img/rocket_with_trail.svg" in page.text
+    assert "/static/img/loading_word.svg" in page.text
+    assert "Ждём начала олимпиады" in page.text
+
+
+async def test_closed_video_answers_show_loader(client, seeded_video):
+    team = seeded_video["teams"][0]
+    page = await client.get(f"/team/{team.id}")
+    assert 'data-role="loader"' in page.text
+    assert "Смотрим видео" in page.text
+
+
+async def test_screen_has_loader_markup(client, seeded_open):
+    page = await client.get("/screen")
+    assert 'data-role="loader"' in page.text
+    assert 'href="/static/loader.css"' in page.text
+
+
+def test_loader_css_rotates_rocket_counterclockwise():
+    css = (ROOT / "app/static/loader.css").read_text(encoding="utf-8")
+    assert "rotate(-360deg)" in css
+    assert "prefers-reduced-motion: reduce" in css
+
+
+def test_screen_css_shows_loader_in_waiting_phases():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    assert '[data-phase="idle"] .loader' in css
+    assert '[data-phase="collect"] .loader' in css
+    assert '[data-phase="review"] .loader' in css
+    assert '[data-phase="rules"] .scene-message' in css
+    assert '[data-phase="collect"] .scene-message' not in css
+    assert '[data-phase="review"] .scene-message' not in css
+
+
+async def test_loader_assets_are_served(client):
+    for name in ("rocket_with_trail.svg", "loading_word.svg"):
+        response = await client.get(f"/static/img/{name}")
+        assert response.status_code == 200
+        assert len(response.content) > 100

@@ -1,0 +1,5 @@
+<div class="loader" data-role="loader" role="status" aria-live="polite">
+  <img class="loader-rocket" src="/static/img/rocket_with_trail.svg" alt="">
+  <img class="loader-word" src="/static/img/loading_word.svg" alt="Загрузка">
+  {% if loader_text is defined and loader_text %}<p class="loader-message">{{ loader_text }}</p>{% endif %}
+</div>

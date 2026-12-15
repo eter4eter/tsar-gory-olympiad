@@ -1,0 +1,32 @@
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.loader-rocket {
+  width: clamp(8rem, 22vh, 13rem);
+  height: auto;
+  animation: loader-spin 2.4s linear infinite;
+}
+
+.loader-word {
+  width: clamp(11rem, 30vh, 18rem);
+  height: auto;
+}
+
+.loader-message {
+  margin: 0;
+  color: var(--muted, #b8b3c7);
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@keyframes loader-spin { to { transform: rotate(-360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-rocket { animation: none; }
+}
