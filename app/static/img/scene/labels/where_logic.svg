@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="104" viewBox="0 0 360 104">
+<defs>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffdc8a"/>
+      <stop offset="0.24" stop-color="#ffad43"/>
+      <stop offset="0.52" stop-color="#fff1b7"/>
+      <stop offset="0.78" stop-color="#ffbd55"/>
+      <stop offset="1" stop-color="#d77a27"/>
+    </linearGradient>
+    <filter id="goldGlow" x="-25%" y="-55%" width="150%" height="210%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0.92  0 0.62 0 0 0.42  0 0 0.12 0 0.03  0 0 0 0.78 0" result="warmGlow"/>
+      <feMerge><feMergeNode in="warmGlow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="flare" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffbe55" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fff4c9" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#ffbe55" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Outline only: transparent center and transparent canvas. -->
+  <path d="M 34,6 H 326 Q 338,6 344,17 L 355,40.0 Q 359,52.0 355,64.0 L 344,87 Q 338,98 326,98 H 34 Q 22,98 16,87 L 5,64.0 Q 1,52.0 5,40.0 L 16,17 Q 22,6 34,6 Z" fill="none" stroke="url(#goldLine)" stroke-width="2.6" stroke-linejoin="round" filter="url(#goldGlow)"/>
+  <path d="M 39,13 H 321 L 347,42.0 M 347,62.0 L 321,91 H 39 L 13,62.0 M 13,42.0 L 39,13"
+        fill="none" stroke="#ffe2a0" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M 140.4,6 H 219.6" stroke="url(#flare)" stroke-width="1.4" stroke-linecap="round" filter="url(#goldGlow)"/>
+  <path d="M 144.0,98 H 216.0" stroke="url(#flare)" stroke-width="1.4" stroke-linecap="round" filter="url(#goldGlow)"/>
+  <text x="180.0" y="62.9" text-anchor="middle" fill="#ffedc5"
+      font-family="Arial, 'DejaVu Sans', sans-serif" font-size="32" font-weight="500"
+      letter-spacing="0.1" paint-order="stroke" stroke="#8c501d" stroke-opacity="0.24" stroke-width="0.8">Где логика?</text>
+</svg>

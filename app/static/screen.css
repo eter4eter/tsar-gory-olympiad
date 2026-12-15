@@ -91,12 +91,77 @@ html, body { height: 100%; margin: 0; }
 /* сцены: что видно в каждой фазе */
 .slide, .timer, .board, .scene-message { display: none; }
 
-.start-poster { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 10; }
-[data-phase="idle"] .start-poster { display: block; }
+.main-scene {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(7, 5, 18, .25), rgba(7, 5, 18, .55)),
+    url("/static/img/space-bg.svg") center / cover no-repeat;
+}
 
-.screen .loader { display: none; }
-[data-phase="collect"] .loader,
-[data-phase="review"] .loader { display: flex; }
+[data-phase="idle"] .main-scene,
+[data-phase="collect"] .main-scene,
+[data-phase="review"] .main-scene { display: block; }
+
+.main-orbit {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 76vw;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.main-mountain {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 58vw;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.main-crown {
+  position: absolute;
+  left: 50%;
+  bottom: calc(58vw * 409 / 1003 - 1.5vh);
+  width: 12vw;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.orbit-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.orbit-label {
+  display: block;
+  width: auto;
+  height: 3vw;
+  margin-bottom: .6vw;
+}
+
+.orbit-image {
+  display: block;
+  width: 8vw;
+  height: auto;
+}
+
+.orbit-item[data-object="black_hole"] .orbit-image { width: 13vw; }
 
 [data-phase="rules"] .scene-message { display: block; }
 
@@ -266,6 +331,7 @@ html, body { height: 100%; margin: 0; }
 /* голос ведущего */
 .voice-text {
   position: fixed;
+  z-index: 11;
   bottom: 2rem;
   left: 50%;
   transform: translateX(-50%);
@@ -278,6 +344,7 @@ html, body { height: 100%; margin: 0; }
 
 .unlock {
   position: fixed;
+  z-index: 12;
   top: 1rem;
   right: 1rem;
   padding: .6rem 1rem;

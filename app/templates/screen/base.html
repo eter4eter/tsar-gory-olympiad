@@ -4,20 +4,42 @@
   <meta charset="utf-8">
   <title>Экран · олимпиада</title>
   <link rel="stylesheet" href="/static/screen.css">
-  <link rel="stylesheet" href="/static/loader.css">
 </head>
 <body class="screen" data-phase="{{ state.phase or 'idle' }}"
       data-quiz-stage="{{ 'question' if state.board and state.board.current else 'board' }}"
       data-quiz-media="{% if state.board and state.board.current and state.board.current.media %}yes{% else %}no{% endif %}">
   <main class="stage frame-wide">
-    <img class="start-poster" src="/static/img/olympiad-start.png" alt="{{ event.name if event else "Олимпиада" }}">
+    <section class="main-scene" data-role="main-scene" aria-label="Главный экран олимпиады">
+      <img class="main-orbit" src="/static/img/scene/orbit_reference.svg" alt="">
+      <div class="orbit-item" data-orbit-index="0" data-object="black_hole">
+        <img class="orbit-label" src="/static/img/scene/labels/svoyak.svg" alt="Свояк">
+        <img class="orbit-image" src="/static/img/scene/black_hole.svg" alt="">
+      </div>
+      <div class="orbit-item" data-orbit-index="1" data-object="lava">
+        <img class="orbit-label" src="/static/img/scene/labels/believe_the_corrected.svg" alt="Исправленному верить">
+        <img class="orbit-image" src="/static/img/scene/planet_01_lava.svg" alt="">
+      </div>
+      <div class="orbit-item" data-orbit-index="2" data-object="blue">
+        <img class="orbit-label" src="/static/img/scene/labels/where_logic.svg" alt="Где логика?">
+        <img class="orbit-image" src="/static/img/scene/planet_02_blue.svg" alt="">
+      </div>
+      <div class="orbit-item" data-orbit-index="3" data-object="ocean">
+        <img class="orbit-label" src="/static/img/scene/labels/video_question.svg" alt="Видео-вопрос">
+        <img class="orbit-image" src="/static/img/scene/planet_03_ocean.svg" alt="">
+      </div>
+      <div class="orbit-item" data-orbit-index="4" data-object="violet">
+        <img class="orbit-label" src="/static/img/scene/labels/odd_one_out.svg" alt="Пятый лишний">
+        <img class="orbit-image" src="/static/img/scene/planet_04_violet.svg" alt="">
+      </div>
+      <img class="main-mountain" src="/static/img/scene/mountain.svg" alt="">
+      <img class="main-crown" src="/static/img/scene/crown.svg" alt="">
+    </section>
     <div class="brand">{{ event.name if event else "Олимпиада" }}</div>
     <h1 class="scene-title" data-role="title">
       {{ state.contest.title if state.contest else "ЦАРЬ ГОРЫ" }}
     </h1>
     <img class="slide" data-role="slide" alt="" hidden>
     <div class="scene-message" data-role="message"></div>
-    {% include "_loader.html" %}
     <div class="timer" data-role="timer"></div>
     {% include "screen/quiz.html" %}
     {% include "screen/video.html" %}

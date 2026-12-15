@@ -60,43 +60,10 @@ async def test_team_between_contests_shows_loader(master_client, client, seeded_
     assert "/static/img/loading_word.svg" in page.text
 
 
-async def test_screen_has_loader_markup(client, seeded_open):
-    page = await client.get("/screen")
-    assert 'data-role="loader"' in page.text
-    assert 'href="/static/loader.css"' in page.text
-
-
 def test_loader_css_rotates_rocket_counterclockwise():
     css = (ROOT / "app/static/loader.css").read_text(encoding="utf-8")
     assert "rotate(-360deg)" in css
     assert "prefers-reduced-motion: reduce" in css
-
-
-def test_screen_css_shows_loader_only_between_contests():
-    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
-    assert '[data-phase="idle"] .loader' not in css
-    assert '[data-phase="collect"] .loader' in css
-    assert '[data-phase="review"] .loader' in css
-    assert '[data-phase="rules"] .scene-message' in css
-    assert '[data-phase="collect"] .scene-message' not in css
-    assert '[data-phase="review"] .scene-message' not in css
-
-
-async def test_screen_idle_shows_start_poster(client, seeded_open):
-    page = await client.get("/screen")
-    assert 'class="start-poster"' in page.text
-    assert "/static/img/olympiad-start.png" in page.text
-
-
-def test_screen_css_shows_start_poster_in_idle():
-    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
-    assert "[data-phase=\"idle\"] .start-poster { display: block; }" in css
-
-
-async def test_start_poster_asset_is_served(client):
-    response = await client.get("/static/img/olympiad-start.png")
-    assert response.status_code == 200
-    assert len(response.content) > 100_000
 
 
 async def test_loader_assets_are_served(client):
