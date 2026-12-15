@@ -111,3 +111,11 @@ def test_team_card_spans_the_viewport():
     assert "width: 100%;" in card
     assert "max-width: none;" in card
     assert "--frame-border: clamp(1rem, 2.5vw, 1.75rem);" in frame
+
+
+def test_task_note_is_golden_like_contest_title():
+    css = (ROOT / "app/static/app.css").read_text(encoding="utf-8")
+    note = css.split(".note {", 1)[1].split("}", 1)[0]
+    title = css.split(".contest-title {", 1)[1].split("}", 1)[0]
+    assert "color: var(--gold-soft);" in note
+    assert "color: var(--gold-soft);" in title

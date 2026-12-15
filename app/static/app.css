@@ -83,7 +83,7 @@ body.team {
   text-shadow: 0 0 24px rgba(244, 185, 66, .3);
 }
 
-.note { color: var(--muted); max-width: 48rem; line-height: 1.5; }
+.note { color: var(--gold-soft); max-width: 48rem; line-height: 1.5; }
 
 .task-layout {
   display: grid;
