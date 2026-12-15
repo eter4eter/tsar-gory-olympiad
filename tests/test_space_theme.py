@@ -22,3 +22,15 @@ async def test_space_and_frame_assets_are_served(client):
         response = await client.get(f"/static/img/{name}")
         assert response.status_code == 200
         assert len(response.content) > 100
+
+
+async def test_screen_uses_space_background_and_wide_frame(client, seeded_open):
+    page = await client.get("/screen")
+    assert page.status_code == 200
+    assert 'class="stage frame-wide"' in page.text
+
+
+def test_screen_css_uses_space_background_and_wide_frame():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    assert 'url("/static/img/space-bg.svg")' in css
+    assert 'url("/static/img/frame_wide_16x9.svg")' in css
