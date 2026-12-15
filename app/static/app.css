@@ -37,17 +37,23 @@ body.team {
 
 .team-name { font-weight: 600; letter-spacing: .04em; color: var(--ink); }
 
+.team-main {
+  width: 100%;
+  padding: .25rem clamp(.25rem, 1vw, .75rem) .5rem;
+}
+
 .team-card {
-  max-width: 64rem;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   min-height: 24rem;
 }
 
 .frame-card {
-  --frame-border: clamp(1.5rem, 5vw, 3.25rem);
+  --frame-border: clamp(1.25rem, 4.5vw, 3rem);
   border: var(--frame-border) solid transparent;
   border-image: url("/static/img/frame_card.svg") 100 fill / var(--frame-border) stretch;
-  padding: .5rem 1rem;
+  padding: .25rem .75rem;
 }
 
 .center {

@@ -93,3 +93,18 @@ def test_team_card_frame_uses_nine_slice_border():
     card = css.split(".frame-card {", 1)[1].split("}", 1)[0]
     assert "border-image:" in card
     assert "100% 100%" not in card
+
+
+async def test_team_page_uses_full_width_frame_container(client, seeded_open):
+    team = seeded_open["teams"][0]
+    page = await client.get(f"/team/{team.id}")
+    assert 'class="team-main"' in page.text
+
+
+def test_team_card_spans_the_viewport():
+    css = (ROOT / "app/static/app.css").read_text(encoding="utf-8")
+    main = css.split(".team-main {", 1)[1].split("}", 1)[0]
+    card = css.split(".team-card {", 1)[1].split("}", 1)[0]
+    assert "width: 100%;" in main
+    assert "width: 100%;" in card
+    assert "max-width: none;" in card
