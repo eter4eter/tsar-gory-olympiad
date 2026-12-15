@@ -353,3 +353,22 @@ async def test_answers_replaced_when_next_contest_starts(master_client, client, 
     next_task = await client.get(f"/team/{teams[0].id}")
     assert "Что это?" in next_task.text
     assert 'data-role="answers"' not in next_task.text
+
+
+async def test_multi_choice_description_shown_in_answers(client, conn, seeded_c1):
+    teams = seeded_c1["teams"]
+    run = seeded_c1["run"]
+    contest = seeded_c1["contest"]
+    attempt = attempt_for(conn, run.id, contest.id, teams[0].id)
+    update_task(
+        conn,
+        attempt["task_id"],
+        payload={
+            "statements": [{"id": "a", "text": "Утверждение"}],
+            "description": "Правила конкурса в ответах",
+        },
+        answer={"correct": ["a"]},
+    )
+    await _finish_all(client, conn, run, contest, teams)
+    page = await client.get(f"/team/{teams[0].id}")
+    assert "Правила конкурса в ответах" in page.text

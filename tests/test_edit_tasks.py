@@ -2,6 +2,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.store.content import get_task, list_tasks, update_task
+from app.store.play import attempt_for
 from app.web.routes_config import _validate_task
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
@@ -452,3 +453,58 @@ async def test_free_text_explanation_kept_when_absent_from_form(master_client, c
         follow_redirects=False,
     )
     assert get_task(conn, task.id).answer["explanation"] == "Сохранённое пояснение"
+
+
+async def test_multi_choice_description_saved_and_shown(
+    master_client, client, conn, seeded_event, seeded_c1
+):
+    contest = seeded_c1["contest"]
+    team = seeded_c1["teams"][0]
+    attempt = attempt_for(conn, seeded_c1["run"].id, contest.id, team.id)
+    task = get_task(conn, attempt["task_id"])
+    description = "Правила конкурса:\nвыберите три верных утверждения"
+    response = await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "statement_id": ["s1"],
+            "statement_text": ["Первое утверждение"],
+            "correct": ["0"],
+            "description": description,
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert get_task(conn, task.id).payload["description"] == description
+    master_page = await master_client.get(f"/master/contests/{contest.id}/tasks")
+    assert 'name="description"' in master_page.text
+    assert "Правила конкурса:" in master_page.text
+    team_page = await client.get(f"/team/{team.id}")
+    assert "Правила конкурса:" in team_page.text
+    assert "выберите три верных утверждения" in team_page.text
+
+
+async def test_multi_choice_description_kept_when_absent_from_form(
+    master_client, conn, seeded_c1
+):
+    task = list_tasks(conn, seeded_c1["contest"].id)[0]
+    update_task(
+        conn,
+        task.id,
+        payload={
+            "statements": [{"id": "s1", "text": "A"}],
+            "description": "Сохранённое описание",
+        },
+        answer={"correct": ["s1"]},
+    )
+    await master_client.post(
+        f"/master/tasks/{task.id}",
+        data={
+            "no": str(task.no),
+            "statement_id": ["s1"],
+            "statement_text": ["A"],
+            "correct": ["0"],
+        },
+        follow_redirects=False,
+    )
+    assert get_task(conn, task.id).payload["description"] == "Сохранённое описание"

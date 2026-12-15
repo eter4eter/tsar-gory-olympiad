@@ -151,6 +151,12 @@ def build_task(
                 payload[key] = value
             else:
                 payload.pop(key, None)
+        if "description" in form:
+            description = str(form.get("description") or "").strip()
+            if description:
+                payload["description"] = description
+            else:
+                payload.pop("description", None)
     elif kind == "free_text":
         prompt = str(form.get("prompt") or "").strip()
         if not prompt:
