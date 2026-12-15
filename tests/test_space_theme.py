@@ -79,3 +79,17 @@ async def test_loader_assets_are_served(client):
         response = await client.get(f"/static/img/{name}")
         assert response.status_code == 200
         assert len(response.content) > 100
+
+
+def test_frame_svgs_stretch_to_their_container():
+    for name in ("frame_card.svg", "frame_wide_16x9.svg"):
+        svg = (ROOT / "app/static/img" / name).read_text(encoding="utf-8")
+        root_tag = svg.split("<svg", 1)[1].split(">", 1)[0]
+        assert 'preserveAspectRatio="none"' in root_tag
+
+
+def test_team_card_frame_uses_nine_slice_border():
+    css = (ROOT / "app/static/app.css").read_text(encoding="utf-8")
+    card = css.split(".frame-card {", 1)[1].split("}", 1)[0]
+    assert "border-image:" in card
+    assert "100% 100%" not in card

@@ -44,8 +44,10 @@ body.team {
 }
 
 .frame-card {
-  background: url("/static/img/frame_card.svg") center / 100% 100% no-repeat;
-  padding: clamp(1.75rem, 5vw, 3.25rem);
+  --frame-border: clamp(1.5rem, 5vw, 3.25rem);
+  border: var(--frame-border) solid transparent;
+  border-image: url("/static/img/frame_card.svg") 100 fill / var(--frame-border) stretch;
+  padding: .5rem 1rem;
 }
 
 .center {
