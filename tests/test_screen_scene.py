@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,14 @@ async def test_screen_has_main_scene_markup(client, seeded_open):
     assert '/static/img/scene/mountain.svg' in page.text
     assert '/static/img/scene/crown.svg' in page.text
     assert '/static/img/scene/orbit_reference.svg' in page.text
+    blocks = re.findall(r'<div class="orbit-item"[^>]*>.*?</div>', page.text, re.DOTALL)
+    assert len(blocks) == len(ORBIT_ITEMS)
+    for block, (obj, _) in zip(blocks, ORBIT_ITEMS):
+        assert f'data-object="{obj}"' in block
+        label_pos = block.find('class="orbit-label"')
+        image_pos = block.find('class="orbit-image"')
+        assert label_pos != -1 and image_pos != -1
+        assert label_pos < image_pos
 
 
 async def test_main_scene_assets_are_served(client):
@@ -103,3 +112,58 @@ def test_screen_js_has_contest_intro():
     assert "dataset.mainScene" in js
     assert "Math.PI / 2" in js
     assert "initial" in js
+
+
+def test_orbit_label_css_is_sized_above_object():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    label = css.split(".orbit-label {", 1)[1].split("}", 1)[0]
+    assert "height: 3vw;" in label
+    assert "margin-bottom:" in label
+    image = css.split(".orbit-image {", 1)[1].split("}", 1)[0]
+    assert "width: 8vw;" in image
+
+
+def test_orbit_geometry_uses_rendered_ring_rect():
+    js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
+    geometry = js.split("function orbitGeometry() {", 1)[1].split(
+        "function renderOrbit", 1
+    )[0]
+    assert "orbitRing.getBoundingClientRect()" in geometry
+    assert "ringRect.width * ORBIT_RING_RX" in geometry
+    assert "ringRect.height * ORBIT_RING_RY" in geometry
+
+
+def test_orbit_loop_stops_and_pause_covers_media():
+    js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
+    assert "cancelAnimationFrame(orbitFrame)" in js
+    pause = js.split("function pauseSceneMedia() {", 1)[1].split(
+        "function startIntro", 1
+    )[0]
+    assert "videoEl.pause()" in pause
+    assert "quizMedia.querySelectorAll('video')" in pause
+    sync = js.split("function syncMainScene() {", 1)[1].split(
+        "window.addEventListener", 1
+    )[0]
+    assert "pauseSceneMedia();" in sync
+    assert "stopOrbit();" in sync
+
+
+def test_contest_intro_guards_live_transition():
+    js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
+    assert "function apply(state, initial = false)" in js
+    assert "const prevPhase = body.dataset.phase;" in js
+    assert "!initial &&" in js
+    assert "prevPhase !== 'work'" in js
+    assert "state.phase === 'work'" in js
+    assert "!reducedMotion" in js
+    assert "apply(JSON.parse(initial.textContent), true)" in js
+    intro = js.split("function startIntro(kind) {", 1)[1].split(
+        "function finishIntro", 1
+    )[0]
+    assert "if (reducedMotion) return;" in intro
+    assert "body.dataset.mainScene = 'intro';" in intro
+    finish = js.split("function finishIntro() {", 1)[1].split(
+        "function syncMainScene", 1
+    )[0]
+    assert "delete body.dataset.mainScene;" in finish
+    assert "videoEl.play()" in finish
