@@ -106,6 +106,8 @@ html, body { height: 100%; margin: 0; }
 [data-phase="collect"] .main-scene,
 [data-phase="review"] .main-scene { display: block; }
 
+[data-main-scene="intro"] .main-scene { display: block; }
+
 .main-orbit {
   position: absolute;
   left: 50%;

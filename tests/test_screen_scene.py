@@ -79,3 +79,27 @@ def test_orbit_items_have_transform_layer():
     css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
     item = css.split(".orbit-item {", 1)[1].split("}", 1)[0]
     assert "will-change: transform;" in item
+
+
+def test_screen_css_shows_intro_main_scene():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    assert '[data-main-scene="intro"] .main-scene { display: block; }' in css
+
+
+def test_screen_js_has_contest_intro():
+    js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
+    assert "INTRO_MS = 2500" in js
+    assert "INTRO_SETTLE_MS = 700" in js
+    assert "INTRO_SCALE = 2.6" in js
+    assert "INTRO_OBJECT_BY_KIND" in js
+    for kind, obj in (
+        ("quiz_board", "black_hole"),
+        ("multi_choice3", "lava"),
+        ("free_text", "blue"),
+        ("video_question", "ocean"),
+        ("single_choice", "violet"),
+    ):
+        assert f"{kind}: '{obj}'" in js
+    assert "dataset.mainScene" in js
+    assert "Math.PI / 2" in js
+    assert "initial" in js
