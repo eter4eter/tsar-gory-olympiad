@@ -60,3 +60,22 @@ async def test_screen_has_no_start_poster_or_loader(client, seeded_open):
     assert 'data-role="loader"' not in page.text
     assert 'href="/static/loader.css"' not in page.text
     assert not (ROOT / "app/static/img/olympiad-start.png").exists()
+
+
+def test_screen_js_animates_orbit_by_ellipse():
+    js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
+    assert "requestAnimationFrame" in js
+    assert "(Math.PI * 2) / 5" in js
+    assert "48000" in js
+    assert "0.468" in js
+    assert "0.392" in js
+    assert "0.7" in js and "1.3" in js
+    assert "Math.cos" in js and "Math.sin" in js
+    assert "prefers-reduced-motion" in js
+    assert "'idle', 'collect', 'review'" in js
+
+
+def test_orbit_items_have_transform_layer():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    item = css.split(".orbit-item {", 1)[1].split("}", 1)[0]
+    assert "will-change: transform;" in item

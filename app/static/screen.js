@@ -18,6 +18,93 @@
   const voiceText = document.querySelector('[data-role="voice-text"]');
   const unlockBtn = document.querySelector('[data-role="unlock"]');
   let currentVoice = '';
+  const mainScene = document.querySelector('[data-role="main-scene"]');
+  const orbitRing = document.querySelector('.main-orbit');
+  const orbitItems = Array.from(document.querySelectorAll('.orbit-item'));
+  const reducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MAIN_SCENE_PHASES = ['idle', 'collect', 'review'];
+  const ORBIT_STEP = (Math.PI * 2) / 5;
+  const ORBIT_PERIOD_MS = 48000;
+  const ORBIT_RING_RX = 0.468;
+  const ORBIT_RING_RY = 0.392;
+  const ORBIT_SCALE_MIN = 0.7;
+  const ORBIT_SCALE_MAX = 1.3;
+  let orbitFrame = 0;
+
+  function orbitGeometry() {
+    if (!mainScene || !orbitRing) return null;
+    const sceneRect = mainScene.getBoundingClientRect();
+    const ringRect = orbitRing.getBoundingClientRect();
+    return {
+      cx: ringRect.left - sceneRect.left + ringRect.width / 2,
+      cy: ringRect.top - sceneRect.top + ringRect.height / 2,
+      rx: ringRect.width * ORBIT_RING_RX,
+      ry: ringRect.height * ORBIT_RING_RY
+    };
+  }
+
+  function renderOrbit(now) {
+    if (!mainScene || !orbitRing || !orbitItems.length) return;
+    const geometry = orbitGeometry();
+    if (!geometry) return;
+    const base = reducedMotion
+      ? Math.PI / 2
+      : ((now % ORBIT_PERIOD_MS) / ORBIT_PERIOD_MS) * Math.PI * 2;
+    orbitItems.forEach((item, index) => {
+      const theta = base + index * ORBIT_STEP;
+      const x = geometry.cx + geometry.rx * Math.cos(theta);
+      const y = geometry.cy + geometry.ry * Math.sin(theta);
+      const depth = (Math.sin(theta) + 1) / 2;
+      const scale = ORBIT_SCALE_MIN + (ORBIT_SCALE_MAX - ORBIT_SCALE_MIN) * depth;
+      item.style.transform =
+        'translate(' + x + 'px,' + y + 'px) translate(-50%, -50%) scale(' + scale + ')';
+      item.style.zIndex = Math.sin(theta) > 0 ? '3' : '1';
+    });
+  }
+
+  function startOrbit() {
+    if (reducedMotion) {
+      renderOrbit(performance.now());
+      return;
+    }
+    if (orbitFrame) return;
+    const tick = (now) => {
+      orbitFrame = 0;
+      if (!MAIN_SCENE_PHASES.includes(body.dataset.phase)) return;
+      renderOrbit(now);
+      orbitFrame = requestAnimationFrame(tick);
+    };
+    orbitFrame = requestAnimationFrame(tick);
+  }
+
+  function stopOrbit() {
+    if (orbitFrame) cancelAnimationFrame(orbitFrame);
+    orbitFrame = 0;
+  }
+
+  function pauseSceneMedia() {
+    if (videoEl) videoEl.pause();
+    if (quizMedia) {
+      quizMedia.querySelectorAll('video').forEach((video) => video.pause());
+    }
+  }
+
+  function syncMainScene() {
+    if (MAIN_SCENE_PHASES.includes(body.dataset.phase)) {
+      pauseSceneMedia();
+      startOrbit();
+    } else {
+      stopOrbit();
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    if (reducedMotion || !orbitFrame) renderOrbit(performance.now());
+  });
+  if (orbitRing) {
+    orbitRing.addEventListener('load', () => renderOrbit(performance.now()));
+  }
 
   const MESSAGES = {
     idle: 'Скоро начало',
@@ -260,6 +347,7 @@
     renderQuiz(state.board, state);
     renderVideo(state.board);
     renderVoice(state.voice);
+    syncMainScene();
   }
 
   const initial = document.getElementById('initial-state');
