@@ -10,6 +10,7 @@
       data-quiz-stage="{{ 'question' if state.board and state.board.current else 'board' }}"
       data-quiz-media="{% if state.board and state.board.current and state.board.current.media %}yes{% else %}no{% endif %}">
   <main class="stage frame-wide">
+    <img class="start-poster" src="/static/img/olympiad-start.png" alt="{{ event.name if event else "Олимпиада" }}">
     <div class="brand">{{ event.name if event else "Олимпиада" }}</div>
     <h1 class="scene-title" data-role="title">
       {{ state.contest.title if state.contest else "ЦАРЬ ГОРЫ" }}

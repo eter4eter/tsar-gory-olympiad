@@ -36,20 +36,28 @@ def test_screen_css_uses_space_background_and_wide_frame():
     assert 'url("/static/img/frame_wide_16x9.svg")' in css
 
 
-async def test_team_wait_page_shows_loader(client, seeded_event):
+async def test_team_wait_page_shows_message_without_loader(client, seeded_event):
     team = seeded_event["teams"][0]
+    page = await client.get(f"/team/{team.id}")
+    assert "Ждём начала олимпиады" in page.text
+    assert 'data-role="loader"' not in page.text
+
+
+async def test_closed_video_answers_show_message_without_loader(client, seeded_video):
+    team = seeded_video["teams"][0]
+    page = await client.get(f"/team/{team.id}")
+    assert "Смотрим видео" in page.text
+    assert 'data-role="loader"' not in page.text
+
+
+async def test_team_between_contests_shows_loader(master_client, client, seeded_video):
+    team = seeded_video["teams"][0]
+    contest = seeded_video["contest"]
+    await master_client.post(f"/master/contest/{contest.id}/close", follow_redirects=False)
     page = await client.get(f"/team/{team.id}")
     assert 'data-role="loader"' in page.text
     assert "/static/img/rocket_with_trail.svg" in page.text
     assert "/static/img/loading_word.svg" in page.text
-    assert "Ждём начала олимпиады" in page.text
-
-
-async def test_closed_video_answers_show_loader(client, seeded_video):
-    team = seeded_video["teams"][0]
-    page = await client.get(f"/team/{team.id}")
-    assert 'data-role="loader"' in page.text
-    assert "Смотрим видео" in page.text
 
 
 async def test_screen_has_loader_markup(client, seeded_open):
@@ -64,14 +72,31 @@ def test_loader_css_rotates_rocket_counterclockwise():
     assert "prefers-reduced-motion: reduce" in css
 
 
-def test_screen_css_shows_loader_in_waiting_phases():
+def test_screen_css_shows_loader_only_between_contests():
     css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
-    assert '[data-phase="idle"] .loader' in css
+    assert '[data-phase="idle"] .loader' not in css
     assert '[data-phase="collect"] .loader' in css
     assert '[data-phase="review"] .loader' in css
     assert '[data-phase="rules"] .scene-message' in css
     assert '[data-phase="collect"] .scene-message' not in css
     assert '[data-phase="review"] .scene-message' not in css
+
+
+async def test_screen_idle_shows_start_poster(client, seeded_open):
+    page = await client.get("/screen")
+    assert 'class="start-poster"' in page.text
+    assert "/static/img/olympiad-start.png" in page.text
+
+
+def test_screen_css_shows_start_poster_in_idle():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    assert "[data-phase=\"idle\"] .start-poster { display: block; }" in css
+
+
+async def test_start_poster_asset_is_served(client):
+    response = await client.get("/static/img/olympiad-start.png")
+    assert response.status_code == 200
+    assert len(response.content) > 100_000
 
 
 async def test_loader_assets_are_served(client):

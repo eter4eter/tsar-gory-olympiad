@@ -91,8 +91,10 @@ html, body { height: 100%; margin: 0; }
 /* сцены: что видно в каждой фазе */
 .slide, .timer, .board, .scene-message { display: none; }
 
+.start-poster { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 10; }
+[data-phase="idle"] .start-poster { display: block; }
+
 .screen .loader { display: none; }
-[data-phase="idle"] .loader,
 [data-phase="collect"] .loader,
 [data-phase="review"] .loader { display: flex; }
 
