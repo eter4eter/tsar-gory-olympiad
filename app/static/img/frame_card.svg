@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" role="img" aria-label="Компактная горизонтальная золотая карточка">
+<title>Компактная горизонтальная золотая карточка</title>
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFF1B0"/>
+    <stop offset="0.22" stop-color="#F8C65D"/>
+    <stop offset="0.55" stop-color="#D99525"/>
+    <stop offset="0.78" stop-color="#FFE08A"/>
+    <stop offset="1" stop-color="#A96512"/>
+  </linearGradient>
+  <linearGradient id="goldSoft" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#B8791D"/>
+    <stop offset="0.5" stop-color="#FFE29A"/>
+    <stop offset="1" stop-color="#B8791D"/>
+  </linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="5" result="blur"/>
+    <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0.9  0 1 0 0 0.58  0 0 1 0 0.16  0 0 0 0.8 0" result="goldGlow"/>
+    <feMerge><feMergeNode in="goldGlow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="2.2" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+
+    <path d="M 58 26 H 842 L 874 58 V 462 L 842 494 H 58 L 26 462 V 58 Z" fill="none" stroke="#F4B942" stroke-width="13" opacity="0.22" filter="url(#glow)"/>
+    <path d="M 58 26 H 842 L 874 58 V 462 L 842 494 H 58 L 26 462 V 58 Z" fill="none" stroke="url(#gold)" stroke-width="4.2" stroke-linejoin="round"/>
+    <path d="M 82 82 H 818 M 82 438 H 818" fill="none" stroke="url(#goldSoft)" stroke-width="1.8" opacity="0.42"/>
+    
+    <g fill="none" stroke="url(#goldSoft)" stroke-width="3" opacity="0.9" filter="url(#softGlow)">
+      <path d="M 34 74 V 34 H 74"/>
+      <path d="M 826 34 H 866 V 74"/>
+      <path d="M 34 446 V 486 H 74"/>
+      <path d="M 826 486 H 866 V 446"/>
+    </g>
+    <g stroke="url(#gold)" stroke-width="3" opacity="0.8"><path d="M 400 26 h 100 M 400 494 h 100"/></g>
+    
+</svg>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-bs-theme="light">
+<html lang="ru" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,13 +7,15 @@
   <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="/static/app.css">
 </head>
-<body class="team bg-body-tertiary" data-version="{{ version or '' }}">
-  <header class="team-head bg-white border-bottom">
+<body class="team" data-version="{{ version or '' }}">
+  <header class="team-head">
     <span class="dot" style="background: {{ team.color }}"></span>
     <span class="team-name">{{ team.name }}</span>
   </header>
   <main class="container py-4">
-    {% block content %}{% endblock %}
+    <section class="team-card frame-card">
+      {% block content %}{% endblock %}
+    </section>
   </main>
   <script src="/static/team.js"></script>
 </body>
