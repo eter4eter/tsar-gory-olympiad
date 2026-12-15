@@ -105,6 +105,9 @@ def test_team_card_spans_the_viewport():
     css = (ROOT / "app/static/app.css").read_text(encoding="utf-8")
     main = css.split(".team-main {", 1)[1].split("}", 1)[0]
     card = css.split(".team-card {", 1)[1].split("}", 1)[0]
+    frame = css.split(".frame-card {", 1)[1].split("}", 1)[0]
     assert "width: 100%;" in main
+    assert "padding: 0;" in main
     assert "width: 100%;" in card
     assert "max-width: none;" in card
+    assert "--frame-border: clamp(1rem, 2.5vw, 1.75rem);" in frame

@@ -39,7 +39,7 @@ body.team {
 
 .team-main {
   width: 100%;
-  padding: .25rem clamp(.25rem, 1vw, .75rem) .5rem;
+  padding: 0;
 }
 
 .team-card {
@@ -50,10 +50,10 @@ body.team {
 }
 
 .frame-card {
-  --frame-border: clamp(1.25rem, 4.5vw, 3rem);
+  --frame-border: clamp(1rem, 2.5vw, 1.75rem);
   border: var(--frame-border) solid transparent;
   border-image: url("/static/img/frame_card.svg") 100 fill / var(--frame-border) stretch;
-  padding: .25rem .75rem;
+  padding: .25rem .5rem;
 }
 
 .center {
