@@ -33,6 +33,10 @@ async def test_results_assets_are_served(client):
         "/static/img/scene/mountain.svg",
         "/static/img/crystal_orbit_talking.svg",
         "/static/img/rockets/ship_team1_blue.svg",
+        "/static/img/results/frame_titlebar.svg",
+        "/static/img/results/frame_portrait.svg",
+        "/static/img/results/frame_card.svg",
+        "/static/img/results/frame_wide_16x9.svg",
     ]
     for path in paths:
         response = await client.get(path)
@@ -66,5 +70,7 @@ async def test_results_screen_renders_rating_orion_mountain_path_and_rockets(
 def test_results_css_uses_background_and_eight_rocket_points():
     css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
     assert 'url("/static/img/back.svg")' in css
+    for frame in ("frame_titlebar", "frame_portrait", "frame_card", "frame_wide_16x9"):
+        assert f'url("/static/img/results/{frame}.svg")' in css
     for rank in range(1, 9):
         assert f'.results-rocket[data-rank="{rank}"]' in css

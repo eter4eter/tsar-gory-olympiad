@@ -338,23 +338,29 @@ html, body { height: 100%; margin: 0; }
 .results-layout {
   position: absolute;
   inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 29%) minmax(0, 1fr);
+  grid-template-rows: 12% 45% minmax(0, 1fr);
+  gap: clamp(.4rem, 1.2vh, .9rem) clamp(.5rem, 1.2vw, 1.1rem);
+  padding: clamp(.55rem, 1.6vh, 1.1rem) clamp(.7rem, 1.5vw, 1.4rem);
 }
 
 .results-window {
-  position: absolute;
+  --results-frame: clamp(1.1rem, 2.9vh, 2rem);
+  position: relative;
   min-width: 0;
   min-height: 0;
   color: #ffe29a;
+  border: var(--results-frame) solid transparent;
+  border-image-repeat: stretch;
 }
 
 .results-title {
-  left: 3.4689%;
-  top: 7.1201%;
-  width: 27.6914%;
-  height: 8.8204%;
+  grid-area: 1 / 1;
+  border-image: url("/static/img/results/frame_titlebar.svg") 120 fill / var(--results-frame) stretch;
   display: grid;
   place-items: center;
-  padding: clamp(.4rem, 1.2vh, .9rem);
+  padding: 0 clamp(.3rem, .8vw, .7rem);
 }
 
 .results-title-text {
@@ -367,11 +373,9 @@ html, body { height: 100%; margin: 0; }
 }
 
 .results-rating {
-  left: 3.4689%;
-  top: 18.2784%;
-  width: 28.529%;
-  height: 48.9904%;
-  padding: clamp(.7rem, 1.8vh, 1.4rem) clamp(.6rem, 1.2vw, 1.1rem);
+  grid-area: 2 / 1;
+  border-image: url("/static/img/results/frame_portrait.svg") 100 fill / var(--results-frame) stretch;
+  padding: clamp(.3rem, .9vh, .7rem) clamp(.4rem, 1vw, .8rem);
   overflow: hidden;
 }
 
@@ -401,14 +405,12 @@ html, body { height: 100%; margin: 0; }
 .results-total { color: #ffe29a; font-variant-numeric: tabular-nums; }
 
 .results-orion {
-  left: 3.5885%;
-  top: 69.9256%;
-  width: 28.2297%;
-  height: 21.5728%;
+  grid-area: 3 / 1;
+  border-image: url("/static/img/results/frame_card.svg") 100 fill / var(--results-frame) stretch;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: .4rem;
+  padding: clamp(.25rem, .7vh, .5rem);
   overflow: hidden;
 }
 
@@ -420,14 +422,12 @@ html, body { height: 100%; margin: 0; }
 }
 
 .results-visual {
-  left: 33.134%;
-  top: 4.7821%;
-  width: 65.0718%;
-  height: 89.4793%;
+  grid-area: 1 / 2 / 4 / 3;
+  border-image: url("/static/img/results/frame_wide_16x9.svg") 100 fill / var(--results-frame) stretch;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(.7rem, 1.8vh, 1.3rem) clamp(.9rem, 1.8vw, 1.6rem) 0;
+  padding: clamp(.4rem, 1.2vh, .8rem) clamp(.5rem, 1.2vw, 1rem);
   overflow: hidden;
 }
 
