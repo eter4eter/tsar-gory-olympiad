@@ -18,6 +18,7 @@ def fresh_state() -> dict:
         "paused_remaining": None,
         "extensions": {},
         "slides_started_at": None,
+        "audio": None,
         "voice": None,
         "video": None,
         "quiz": None,

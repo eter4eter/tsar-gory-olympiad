@@ -17,6 +17,11 @@ def media_kind(path: str) -> str | None:
     return None
 
 
+def audio_kind(path: str) -> str | None:
+    suffix = PurePosixPath(str(path)).suffix.lower()
+    return "audio" if suffix in AUDIO_SUFFIXES else None
+
+
 def media_items(paths) -> list[dict]:
     items = []
     for path in paths or []:

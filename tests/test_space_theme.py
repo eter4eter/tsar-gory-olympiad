@@ -109,6 +109,24 @@ def test_team_card_spans_the_viewport():
     assert "--frame-border: clamp(1rem, 2.5vw, 1.75rem);" in frame
 
 
+def test_front_surfaces_use_golden_text_except_master():
+    app_css = (ROOT / "app/static/app.css").read_text(encoding="utf-8")
+    team = app_css.split("body.team {", 1)[1].split("}", 1)[0]
+    assert "--ink: #ffe29a;" in team
+    assert "--muted: #f4c766;" in team
+    assert "color: var(--gold-soft);" in team
+    screen_css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    screen = screen_css.split(".screen {", 1)[1].split("}", 1)[0]
+    assert "color: #ffe29a;" in screen
+    for old in ("color: #f4f1e8;", "color: #b8b3c7;", "color: #d8b56f;", "color: #f4e9c9;"):
+        assert old not in screen_css
+    quiz_css = (ROOT / "app/static/quiz.css").read_text(encoding="utf-8")
+    assert "color: #6b6780;" not in quiz_css
+    assert "color: #b8b3c7;" not in quiz_css
+    loader_css = (ROOT / "app/static/loader.css").read_text(encoding="utf-8")
+    assert "color: var(--gold-soft, #ffe29a);" in loader_css
+
+
 def test_task_note_is_golden_like_contest_title():
     css = (ROOT / "app/static/app.css").read_text(encoding="utf-8")
     note = css.split(".note {", 1)[1].split("}", 1)[0]

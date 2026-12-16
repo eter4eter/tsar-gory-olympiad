@@ -1,0 +1,24 @@
+.contest-audio-popup {
+  position: fixed;
+  left: clamp(1rem, 2.5vw, 2.5rem);
+  bottom: clamp(1rem, 2.5vh, 2.5rem);
+  z-index: 60;
+  width: clamp(7rem, 15vw, 13rem);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.contest-audio-popup[hidden] { display: none; }
+
+.contest-audio-popup img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}

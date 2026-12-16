@@ -100,31 +100,20 @@ async def test_team_quiz_board_keeps_single_question_category_in_one_row(
 
 
 QUIZ_IMAGES = {
-    "01_galaxy_purple.svg",
-    "02_asteroid.svg",
-    "03_ringed_planet_orange.svg",
-    "04_purple_nebula.svg",
-    "05_blue_moon.svg",
-    "06_cratered_moon.svg",
-    "07_earth.svg",
-    "08_small_moon.svg",
-    "09_lava_planet.svg",
-    "10_saturn_middle.svg",
-    "11_comet.svg",
-    "12_blue_dome.svg",
-    "13_asteroid_2.svg",
-    "14_rocket.svg",
-    "15_ring_portal.svg",
-    "16_galaxy_2.svg",
-    "17_constellation_1.svg",
-    "18_star.svg",
-    "19_nebula_2.svg",
-    "20_constellation_2.svg",
-    "21_blue_planet.svg",
-    "22_ringed_planet_purple.svg",
-    "23_blue_planet_2.svg",
-    "24_asteroid_3.svg",
-    "25_galaxy_3.svg",
+    "asteroid_porous.svg",
+    "asteroid_rugged.svg",
+    "black_hole_accretion.svg",
+    "comet_blue_purple.svg",
+    "constellation_capricorn.svg",
+    "constellation_virgo.svg",
+    "galaxy_spiral.svg",
+    "moon_icy_craters.svg",
+    "nebula_violet.svg",
+    "planet_deep_blue.svg",
+    "planet_gas_giant_rings.svg",
+    "planet_lava_cracked.svg",
+    "planet_purple_ring.svg",
+    "planet_violet_gold_ring.svg",
 }
 
 
@@ -447,6 +436,40 @@ def test_screen_enlarges_question_media():
         '[data-scene="quiz"][data-quiz-stage="question"][data-quiz-media="yes"]'
         in css
     )
+
+
+async def test_team_quiz_shows_who_answers_like_screen(
+    client, master_client, conn, seeded_quiz
+):
+    teams = seeded_quiz["teams"]
+    _, question_30 = list_tasks(conn, seeded_quiz["contest"].id)
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question_30.id})
+    chooser_page = await client.get(f"/team/{teams[0].id}")
+    other_page = await client.get(f"/team/{teams[1].id}")
+    assert "Отвечает: Команда 1" in chooser_page.text
+    assert "Отвечает: Команда 1" in other_page.text
+    await master_client.post(
+        "/master/quiz/judge",
+        data={"team_id": teams[0].id, "correct": "0"},
+        follow_redirects=False,
+    )
+    await client.post(f"/team/{teams[1].id}/buzz")
+    buzz_page = await client.get(f"/team/{teams[2].id}")
+    assert "Отвечает: Команда 2" in buzz_page.text
+
+
+def test_screen_quiz_question_has_timer():
+    root = Path(__file__).resolve().parents[1]
+    css = (root / "app/static/screen.css").read_text(encoding="utf-8")
+    rule = css.split(
+        '[data-scene="quiz"][data-quiz-stage="question"][data-quiz-timer="yes"] .timer {',
+        1,
+    )[1].split("}", 1)[0]
+    assert "display: block;" in rule
+    js = (root / "app/static/screen.js").read_text(encoding="utf-8")
+    assert "think_deadline" in js
+    assert "steal_deadline" in js
+    assert "dataset.quizTimer" in js
 
 
 def test_screen_quiz_header_clears_frame():

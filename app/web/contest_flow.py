@@ -2,14 +2,41 @@ from __future__ import annotations
 
 import time
 
+from app.domain.timer import deadline
 from app.store.play import audit, close_contest, is_frozen, list_attempts, save_run
 from app.web.grading import compute_scores
-from app.web.quiz_flow import convert_quiz_scores
+from app.web.quiz_flow import convert_quiz_scores, start_quiz_for
+from app.web.video_flow import start_video_for
 
 
 def all_submitted(conn, run, contest_id: str) -> bool:
     attempts = list_attempts(conn, run.id, contest_id)
     return bool(attempts) and all(attempt["submitted"] for attempt in attempts)
+
+
+def start_contest_runtime(conn, run, contest, now: float):
+    if run.state.get("phase") != "work":
+        return run
+    if contest.kind == "quiz_board":
+        start_quiz_for(conn, run, contest, now)
+    if contest.kind == "video_question":
+        start_video_for(conn, run, contest, now)
+    save_run(conn, run)
+    return run
+
+
+def finish_audio_intro(conn, run, contest, now: float):
+    if run.state.get("phase") != "audio":
+        return run
+    run.state["phase"] = "work"
+    run.state["audio"] = None
+    run.state["work_deadline"] = (
+        deadline(now, contest.work_seconds)
+        if contest.kind != "video_question" and contest.work_seconds
+        else None
+    )
+    run.state["slides_started_at"] = now
+    return start_contest_runtime(conn, run, contest, now)
 
 
 def close_and_score(conn, run, contest, now: float | None = None, actor: str = "master", auto: bool = False):

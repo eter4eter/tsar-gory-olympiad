@@ -24,7 +24,7 @@
   const orbitItems = Array.from(document.querySelectorAll('.orbit-item'));
   const reducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MAIN_SCENE_PHASES = ['idle', 'collect', 'review'];
+  const MAIN_SCENE_PHASES = ['idle', 'collect', 'review', 'audio'];
   const ORBIT_STEP = (Math.PI * 2) / 5;
   const ORBIT_PERIOD_MS = 48000;
   const ORBIT_RING_RX = 0.468;
@@ -311,12 +311,26 @@
   let deadline = null;
 
   function renderTimer() {
-    if (!timer || deadline === null) return;
+    if (!timer) return;
+    if (deadline === null) {
+      timer.textContent = '';
+      return;
+    }
     const left = Math.max(0, Math.round(deadline - Date.now() / 1000));
     timer.textContent =
       String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
   }
   setInterval(renderTimer, 250);
+
+  function quizDeadline(state) {
+    const quiz = state.board && state.board.quiz;
+    if (!state.board || !state.board.current || !quiz) return null;
+    if (quiz.phase === 'think' && quiz.think_deadline) return quiz.think_deadline;
+    if ((quiz.phase === 'steal' || quiz.phase === 'answering') && quiz.steal_deadline) {
+      return quiz.steal_deadline;
+    }
+    return null;
+  }
 
   let quizMediaKey = null;
 
@@ -523,10 +537,21 @@
       slidesInfo = null;
       if (slide) slide.hidden = true;
     }
-    if (typeof state.server_now === 'number') {
-      deadline = state.work_remaining > 0 ? state.server_now + state.work_remaining : null;
-      renderTimer();
+    const quizEnd = quizDeadline(state);
+    if (quizEnd !== null) {
+      body.dataset.quizTimer = 'yes';
+      if (typeof state.server_now === 'number') {
+        deadline = quizEnd - state.server_now + Date.now() / 1000;
+      } else {
+        deadline = quizEnd;
+      }
+    } else {
+      body.dataset.quizTimer = 'no';
+      if (typeof state.server_now === 'number') {
+        deadline = state.work_remaining > 0 ? state.server_now + state.work_remaining : null;
+      }
     }
+    renderTimer();
     if (state.teams) renderBoard(state.teams);
     if (state.board && state.board.winner && title) {
       const winner = (state.teams || []).find((team) => team.id === state.board.winner);
@@ -535,6 +560,12 @@
     renderQuiz(state.board, state);
     renderVideo(state.board);
     renderVoice(state.voice);
+    if (window.ContestAudio) {
+      window.ContestAudio.render(
+        state.contest ? state.contest.audio : null,
+        state.contest ? state.contest.id : null
+      );
+    }
     if (state.phase === 'work' && state.contest) {
       if (prevPhase !== 'work' || initial) {
         if (CONTEST_SCENE_KINDS.includes(state.contest.kind)) {

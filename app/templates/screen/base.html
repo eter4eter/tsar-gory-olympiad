@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="/static/screen.css">
   <link rel="stylesheet" href="/static/scene.css">
   <link rel="stylesheet" href="/static/quiz.css">
+  <link rel="stylesheet" href="/static/audio.css">
 </head>
 <body class="screen" data-phase="{{ state.phase or 'idle' }}"
       data-quiz-stage="{{ 'question' if state.board and state.board.current else 'board' }}"
@@ -28,6 +29,8 @@
     {% include "screen/quiz.html" %}
     {% include "screen/video.html" %}
     {% include "screen/voice.html" %}
+    {% set contest_audio = state.contest.audio if state.contest else none %}
+    {% include "_contest_audio.html" %}
     <table class="board" data-role="board">
       <tbody>
         {% for team in state.teams %}
@@ -37,6 +40,7 @@
     </table>
   </main>
   <script id="initial-state" type="application/json">{{ state | tojson }}</script>
+  <script src="/static/contest-audio.js"></script>
   <script src="/static/screen.js"></script>
 </body>
 </html>

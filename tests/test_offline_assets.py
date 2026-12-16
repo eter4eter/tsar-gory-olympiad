@@ -18,6 +18,7 @@ def test_no_external_assets():
         ROOT / "app/static/scene.css",
         ROOT / "app/static/quiz.css",
         ROOT / "app/static/loader.css",
+        ROOT / "app/static/audio.css",
     ]
     offenders = [
         str(path)

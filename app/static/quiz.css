@@ -87,7 +87,7 @@ body[data-scene="quiz"] {
 .quiz-cell:hover:not(.closed):not(:disabled) { filter: brightness(1.12); }
 
 .quiz-cell.closed {
-  color: #6b6780;
+  color: #f4c766;
   background: transparent;
   cursor: default;
 }
@@ -97,7 +97,7 @@ body[data-scene="quiz"] {
   filter: grayscale(1);
 }
 
-.quiz-cell.closed .quiz-cell-value { color: #b8b3c7; }
+.quiz-cell.closed .quiz-cell-value { color: #f4c766; }
 .quiz-cell:disabled { cursor: default; opacity: .55; }
 
 body.team.quiz-page {
@@ -126,6 +126,14 @@ body.team.quiz-page .quiz {
   flex-direction: column;
   gap: .35rem;
   min-height: 0;
+}
+
+body.team.quiz-page .quiz-status {
+  flex: none;
+  font-size: clamp(.95rem, 2vh, 1.3rem);
+  color: #f4c766;
+  letter-spacing: .08em;
+  text-align: left;
 }
 
 body.team.quiz-page .quiz-question {

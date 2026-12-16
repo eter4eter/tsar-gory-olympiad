@@ -8,6 +8,9 @@
     {% set head_description = quiz_task.payload.description if quiz_task else '' %}
     {% set head_timer = false %}
     {% include "_task_head.html" %}
+    {% if quiz_status and quiz_task %}
+      <div class="quiz-status">{{ quiz_status }}</div>
+    {% endif %}
     {% if quiz_task and quiz.phase in ('think', 'answering') %}
       <div class="quiz-question">
         <div class="quiz-question-head">

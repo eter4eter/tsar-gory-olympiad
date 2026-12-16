@@ -61,6 +61,13 @@
           </label>
         {% endif %}
 
+        <div class="col-12 mt-3" data-media-field>
+          <label>Аудио конкурса (проигрывается при выборе конкурса)
+            <input class="form-control" name="audio" value="{{ view.audio }}" data-media-target>
+          </label>
+          <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
+        </div>
+
         <fieldset class="col-12 mt-3" data-media-field>
           <legend class="fs-6">Слайдшоу</legend>
           <div class="row g-2">

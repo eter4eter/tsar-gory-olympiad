@@ -10,6 +10,7 @@
 }
 
 [data-phase="idle"] .main-scene,
+[data-phase="audio"] .main-scene { display: block; }
 [data-phase="collect"] .main-scene,
 [data-phase="review"] .main-scene { display: block; }
 

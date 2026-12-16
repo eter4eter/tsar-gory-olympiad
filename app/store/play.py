@@ -80,19 +80,22 @@ def open_contest(
             " VALUES(?, ?, ?, ?)",
             (run.id, contest.id, team_id, task_id),
         )
+    audio_src = str((contest.payload or {}).get("audio") or "").strip()
+    audio = {"src": audio_src, "started_at": now} if audio_src else None
     work_deadline = (
         None
-        if contest.kind == "video_question"
+        if audio or contest.kind == "video_question"
         else (deadline(now, contest.work_seconds) if contest.work_seconds else None)
     )
     run.state.update(
         {
             "contest_id": contest.id,
-            "phase": "work",
+            "phase": "audio" if audio else "work",
+            "audio": audio,
             "work_deadline": work_deadline,
             "paused_remaining": None,
             "extensions": {},
-            "slides_started_at": now,
+            "slides_started_at": None if audio else now,
             "quiz": None,
             "video": None,
             "voice": None,
@@ -114,6 +117,7 @@ def close_contest(conn: sqlite3.Connection, run: Run, now: float) -> Run:
         conn.commit()
     run.state["phase"] = "collect"
     run.state["paused_remaining"] = None
+    run.state["audio"] = None
     save_run(conn, run)
     return run
 

@@ -38,12 +38,11 @@ from app.store.teams import (
     update_team,
 )
 from app.web.broadcast import broadcast, broadcast_idle
-from app.web.contest_flow import close_and_score
+from app.web.contest_flow import close_and_score, start_contest_runtime
 from app.web.deps import Conn
 from app.web.quiz_flow import (
     apply_outcome,
     load_quiz,
-    start_quiz_for,
     store_quiz,
 )
 from app.web.templating import templates
@@ -52,7 +51,6 @@ from app.web.video_flow import (
     load_video,
     open_answers,
     reveal,
-    start_video_for,
 )
 from app.web.views import review_version, snapshot, totals
 
@@ -116,16 +114,12 @@ async def open_route(request: Request, contest_id: str, conn: Conn):
         )
     run = find_run(conn, contest.event_id) or start_run(conn, contest.event_id)
     teams = [team.id for team in list_teams(conn, contest.event_id)]
+    now = time.time()
     try:
-        open_contest(conn, run, contest, teams, now=time.time())
+        open_contest(conn, run, contest, teams, now=now)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from None
-    if contest.kind == "quiz_board":
-        start_quiz_for(conn, run, contest, now=time.time())
-        save_run(conn, run)
-    if contest.kind == "video_question":
-        start_video_for(conn, run, contest, now=time.time())
-        save_run(conn, run)
+    start_contest_runtime(conn, run, contest, now)
     audit(conn, run.id, "master", "contest_open", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
     return _back()

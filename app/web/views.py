@@ -159,6 +159,7 @@ def snapshot(
                 "kind": contest.kind,
                 "title": contest.title,
                 "description": _contest_description(conn, contest, state),
+                "audio": state.get("audio") if state.get("phase") == "audio" else None,
                 "round_no": contest.round_no,
                 "work_seconds": contest.work_seconds,
             }

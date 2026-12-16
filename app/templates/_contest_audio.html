@@ -1,0 +1,5 @@
+<audio data-role="contest-audio" hidden
+       {% if contest_audio and contest %}data-src="{{ contest_audio.get('src') }}" data-contest="{{ contest.id }}" data-started="{{ contest_audio.get('started_at') or '' }}"{% endif %}></audio>
+<div class="contest-audio-popup" data-role="contest-audio-popup" hidden>
+  <img src="/static/img/orion_animation_smooth.webp" alt="">
+</div>

@@ -16,7 +16,7 @@ from app.store.play import (
     submit,
     team_deadline,
 )
-from app.store.teams import team_by_code, team_by_machine_ip
+from app.store.teams import list_teams, team_by_code, team_by_machine_ip
 from app.web.broadcast import broadcast, broadcast_master
 from app.web.config_forms import task_items
 from app.web.contest_flow import all_submitted, close_and_score
@@ -54,6 +54,13 @@ def _page(request: Request, conn, team):
         )
     if run.state.get("paused_remaining") is not None:
         return templates.TemplateResponse(request, "team/wait.html", context | {"message": "Пауза"})
+    if run.state.get("phase") == "audio":
+        contest = get_contest(conn, run.state["contest_id"])
+        return templates.TemplateResponse(
+            request,
+            "team/audio.html",
+            context | {"contest": contest, "contest_audio": run.state.get("audio") or {}},
+        )
     if run.state.get("phase") not in ("work",):
         closed = get_contest(conn, run.state["contest_id"]) if run.state.get("contest_id") else None
         if closed is not None and closed.kind in ANSWER_KINDS:
@@ -106,6 +113,19 @@ def _page(request: Request, conn, team):
         for question in questions:
             groups.setdefault(question["category"], []).append(question)
         current = get_task(conn, quiz.current) if quiz and quiz.current else None
+        names = {item.id: item.name for item in list_teams(conn, contest.event_id)}
+        quiz_status = ""
+        if quiz:
+            if quiz.phase == "select":
+                quiz_status = "Выбирает: " + names.get(quiz.chooser, "")
+            elif quiz.phase == "think":
+                quiz_status = "Отвечает: " + names.get(quiz.chooser, "")
+            elif quiz.phase == "steal":
+                quiz_status = "Перехват"
+            elif quiz.phase == "answering":
+                quiz_status = "Отвечает: " + names.get(quiz.buzz, "")
+            elif quiz.phase == "finished":
+                quiz_status = "Вопросы закончились"
         context |= {
             "quiz": quiz,
             "questions": questions,
@@ -114,6 +134,7 @@ def _page(request: Request, conn, team):
             "is_chooser": bool(quiz and quiz.chooser == team.id),
             "quiz_task": current,
             "quiz_media": media_items((current.payload or {}).get("media")) if current else [],
+            "quiz_status": quiz_status,
         }
         return templates.TemplateResponse(request, "team/quiz.html", context)
     if contest.kind == "video_question":

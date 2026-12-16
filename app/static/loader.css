@@ -19,7 +19,7 @@
 
 .loader-message {
   margin: 0;
-  color: var(--muted, #b8b3c7);
+  color: var(--gold-soft, #ffe29a);
   font-size: 1rem;
   line-height: 1.4;
   text-align: center;

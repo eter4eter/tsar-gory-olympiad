@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import itertools
 
-from app.domain.media import media_kind
+from app.domain.media import audio_kind, media_kind
 from app.domain.rank import DEFAULT_PLACE_POINTS
 from app.domain.scoring import DEFAULT_MATRIX, MANUAL_RUBRICS
 
@@ -54,6 +54,14 @@ def parse_rubric(kind: str, form, existing: dict) -> dict:
 
 def parse_payload(form, existing: dict) -> dict:
     payload = dict(existing or {})
+    if "audio" in form:
+        audio = str(form.get("audio") or "").strip()
+        if audio:
+            if audio_kind(audio) is None:
+                raise ValueError("аудио — файл mp3, wav, ogg, m4a или aac")
+            payload["audio"] = audio
+        else:
+            payload.pop("audio", None)
     if "slides_images" in form:
         images = _lines(form.get("slides_images"))
         seconds = _int(str(form.get("slides_seconds") or "0").strip())
@@ -280,4 +288,5 @@ def contest_view(contest) -> dict:
         "slides": slides,
         "images_text": "\n".join(slides.get("images") or []),
         "voice": payload.get("voice") or [],
+        "audio": payload.get("audio") or "",
     }
