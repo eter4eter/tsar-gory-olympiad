@@ -107,6 +107,7 @@ html, body { height: 100%; margin: 0; }
 [data-phase="review"] .main-scene { display: block; }
 
 [data-main-scene="intro"] .main-scene { display: block; }
+[data-main-scene="contest"] .main-scene { display: block; }
 
 .main-orbit {
   position: absolute;
@@ -169,6 +170,18 @@ html, body { height: 100%; margin: 0; }
 
 [data-phase="work"] .timer { display: block; }
 [data-phase="work"] .slide { display: block; }
+
+[data-phase="work"][data-main-scene="contest"] .timer {
+  display: block;
+  position: fixed;
+  z-index: 12;
+  top: clamp(1.5rem, 4vh, 3rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(3rem, 9vh, 6rem);
+}
+
+[data-main-scene="contest"] .slide { display: none; }
 
 [data-phase="results"] .board,
 [data-phase="round_results"] .board,

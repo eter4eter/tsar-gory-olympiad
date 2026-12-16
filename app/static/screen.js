@@ -30,8 +30,10 @@
   const ORBIT_RING_RY = 0.392;
   const ORBIT_SCALE_MIN = 0.7;
   const ORBIT_SCALE_MAX = 1.3;
+  const CONTEST_SCENE_KINDS = ['multi_choice3', 'free_text', 'single_choice'];
   const INTRO_MS = 2500;
   const INTRO_SETTLE_MS = 700;
+  const INTRO_SHRINK_MS = 700;
   const INTRO_SCALE = 2.6;
   const INTRO_OBJECT_BY_KIND = {
     quiz_board: 'black_hole',
@@ -41,8 +43,29 @@
     single_choice: 'violet',
   };
   let orbitFrame = 0;
+  let orbitOffsetMs = 0;
   let intro = null;
   let introTimer = null;
+
+  function normalizeAngle(angle) {
+    const full = Math.PI * 2;
+    return ((angle % full) + full) % full;
+  }
+
+  function shortestAngleDelta(from, to) {
+    return ((to - from + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  }
+
+  function orbitBase(now) {
+    if (reducedMotion) return Math.PI / 2;
+    const elapsed =
+      (((now - orbitOffsetMs) % ORBIT_PERIOD_MS) + ORBIT_PERIOD_MS) % ORBIT_PERIOD_MS;
+    return (elapsed / ORBIT_PERIOD_MS) * Math.PI * 2;
+  }
+
+  function setOrbitPhase(now, base) {
+    orbitOffsetMs = now - (base / (Math.PI * 2)) * ORBIT_PERIOD_MS;
+  }
 
   function orbitGeometry() {
     if (!mainScene || !orbitRing) return null;
@@ -60,37 +83,45 @@
     if (!mainScene || !orbitRing || !orbitItems.length) return;
     const geometry = orbitGeometry();
     if (!geometry) return;
-    const base = reducedMotion
-      ? Math.PI / 2
-      : ((now % ORBIT_PERIOD_MS) / ORBIT_PERIOD_MS) * Math.PI * 2;
-    const introElapsed = intro ? Math.max(0, now - intro.started) : 0;
+    let base;
+    let introElapsed = 0;
+    if (intro) {
+      introElapsed = Math.max(0, now - intro.started);
+      if (intro.mode === 'out' || intro.held) {
+        base = intro.toBase;
+      } else if (introElapsed < INTRO_SETTLE_MS) {
+        const progress = introElapsed / INTRO_SETTLE_MS;
+        const eased = 1 - Math.pow(1 - progress, 3);
+        base = intro.fromBase + intro.delta * eased;
+      } else {
+        base = intro.toBase;
+      }
+    } else {
+      base = orbitBase(now);
+    }
     orbitItems.forEach((item, index) => {
-      let theta = base + index * ORBIT_STEP;
-      let scale = null;
+      const theta = base + index * ORBIT_STEP;
+      let scale =
+        ORBIT_SCALE_MIN +
+        (ORBIT_SCALE_MAX - ORBIT_SCALE_MIN) * ((Math.sin(theta) + 1) / 2);
       let front = Math.sin(theta) > 0;
       if (intro && item === intro.item) {
-        if (introElapsed < INTRO_SETTLE_MS) {
-          const progress = introElapsed / INTRO_SETTLE_MS;
+        if (intro.mode === 'out') {
+          const progress = Math.min(1, introElapsed / INTRO_SHRINK_MS);
           const eased = 1 - Math.pow(1 - progress, 3);
-          const delta =
-            ((Math.PI / 2 - intro.fromAngle + Math.PI * 3) % (Math.PI * 2)) -
-            Math.PI;
-          theta = intro.fromAngle + delta * eased;
-          front = Math.sin(theta) > 0;
-        } else {
-          theta = Math.PI / 2;
+          scale = INTRO_SCALE + (ORBIT_SCALE_MAX - INTRO_SCALE) * eased;
+          front = true;
+        } else if (intro.held) {
+          scale = INTRO_SCALE;
+          front = true;
+        } else if (introElapsed >= INTRO_SETTLE_MS) {
           const progress = Math.min(
             1,
             (introElapsed - INTRO_SETTLE_MS) / (INTRO_MS - INTRO_SETTLE_MS)
           );
-          scale =
-            ORBIT_SCALE_MAX + (INTRO_SCALE - ORBIT_SCALE_MAX) * progress * progress;
+          scale = ORBIT_SCALE_MAX + (INTRO_SCALE - ORBIT_SCALE_MAX) * progress * progress;
           front = true;
         }
-      }
-      if (scale === null) {
-        const depth = (Math.sin(theta) + 1) / 2;
-        scale = ORBIT_SCALE_MIN + (ORBIT_SCALE_MAX - ORBIT_SCALE_MIN) * depth;
       }
       const x = geometry.cx + geometry.rx * Math.cos(theta);
       const y = geometry.cy + geometry.ry * Math.sin(theta);
@@ -98,10 +129,6 @@
         'translate(' + x + 'px,' + y + 'px) translate(-50%, -50%) scale(' + scale + ')';
       item.style.zIndex = front ? '3' : '1';
     });
-  }
-
-  function mainSceneActive() {
-    return MAIN_SCENE_PHASES.includes(body.dataset.phase) || intro !== null;
   }
 
   function startOrbit() {
@@ -131,31 +158,46 @@
     }
   }
 
-  function startIntro(kind) {
-    if (reducedMotion) return;
+  function startIntro(kind, animate = true) {
+    const persistent = CONTEST_SCENE_KINDS.includes(kind);
+    if (reducedMotion && !persistent) return;
     const objectName = INTRO_OBJECT_BY_KIND[kind];
     if (!objectName) return;
     const index = orbitItems.findIndex((item) => item.dataset.object === objectName);
     if (index < 0) return;
     if (introTimer) clearTimeout(introTimer);
     const now = performance.now();
-    const base = ((now % ORBIT_PERIOD_MS) / ORBIT_PERIOD_MS) * Math.PI * 2;
+    const toBase = normalizeAngle(Math.PI / 2 - index * ORBIT_STEP);
+    const fromBase = reducedMotion ? toBase : orbitBase(now);
     intro = {
       item: orbitItems[index],
-      fromAngle: (base + index * ORBIT_STEP) % (Math.PI * 2),
-      started: now
+      fromBase,
+      toBase,
+      delta: shortestAngleDelta(fromBase, toBase),
+      started: now,
+      persistent,
+      held: persistent && (!animate || reducedMotion),
+      mode: 'in'
     };
-    body.dataset.mainScene = 'intro';
     pauseSceneMedia();
+    if (intro.held) {
+      body.dataset.mainScene = 'contest';
+      renderOrbit(now);
+      stopOrbit();
+      return;
+    }
+    body.dataset.mainScene = 'intro';
     startOrbit();
-    introTimer = setTimeout(finishIntro, INTRO_MS);
+    introTimer = setTimeout(persistent ? holdContestScene : finishIntro, INTRO_MS);
   }
 
   function finishIntro() {
+    const now = performance.now();
+    if (intro) setOrbitPhase(now, intro.toBase);
     intro = null;
     introTimer = null;
     delete body.dataset.mainScene;
-    if (MAIN_SCENE_PHASES.includes(body.dataset.phase)) {
+    if (mainSceneActive()) {
       startOrbit();
     } else {
       stopOrbit();
@@ -169,6 +211,55 @@
     ) {
       videoEl.play().catch(() => {});
     }
+  }
+
+  function holdContestScene() {
+    if (!intro) return;
+    introTimer = null;
+    intro.held = true;
+    body.dataset.mainScene = 'contest';
+    stopOrbit();
+    renderOrbit(performance.now());
+  }
+
+  function startShrink() {
+    if (!intro || !intro.item || intro.mode === 'out') return;
+    if (introTimer) clearTimeout(introTimer);
+    introTimer = null;
+    const now = performance.now();
+    intro = {
+      item: intro.item,
+      fromBase: intro.toBase,
+      toBase: intro.toBase,
+      delta: 0,
+      started: now,
+      persistent: false,
+      held: false,
+      mode: 'out'
+    };
+    body.dataset.mainScene = 'contest';
+    startOrbit();
+    introTimer = setTimeout(finishShrink, INTRO_SHRINK_MS);
+  }
+
+  function finishShrink() {
+    const now = performance.now();
+    if (intro) setOrbitPhase(now, intro.toBase);
+    intro = null;
+    introTimer = null;
+    delete body.dataset.mainScene;
+    if (mainSceneActive()) {
+      startOrbit();
+    } else {
+      stopOrbit();
+    }
+  }
+
+  function mainSceneActive() {
+    return (
+      MAIN_SCENE_PHASES.includes(body.dataset.phase) ||
+      (intro !== null && !intro.held)
+    );
   }
 
   function syncMainScene() {
@@ -439,15 +530,16 @@
     renderQuiz(state.board, state);
     renderVideo(state.board);
     renderVoice(state.voice);
-    if (
-      !initial &&
-      prevPhase &&
-      prevPhase !== 'work' &&
-      state.phase === 'work' &&
-      state.contest &&
-      !reducedMotion
-    ) {
-      startIntro(state.contest.kind);
+    if (state.phase === 'work' && state.contest) {
+      if (prevPhase !== 'work' || initial) {
+        if (CONTEST_SCENE_KINDS.includes(state.contest.kind)) {
+          startIntro(state.contest.kind, !initial);
+        } else if (!initial && !reducedMotion) {
+          startIntro(state.contest.kind);
+        }
+      }
+    } else if (prevPhase === 'work' && intro && intro.persistent) {
+      startShrink();
     }
     syncMainScene();
   }

@@ -93,6 +93,16 @@ def test_orbit_items_have_transform_layer():
 def test_screen_css_shows_intro_main_scene():
     css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
     assert '[data-main-scene="intro"] .main-scene { display: block; }' in css
+    assert '[data-main-scene="contest"] .main-scene { display: block; }' in css
+
+
+def test_screen_css_shows_timer_over_contest_main_scene():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    block = css.split('[data-phase="work"][data-main-scene="contest"] .timer {', 1)[1]
+    rule = block.split("}", 1)[0]
+    assert "display: block;" in rule
+    assert "position: fixed;" in rule
+    assert "z-index: 12;" in rule
 
 
 def test_screen_js_has_contest_intro():
@@ -152,18 +162,53 @@ def test_contest_intro_guards_live_transition():
     js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
     assert "function apply(state, initial = false)" in js
     assert "const prevPhase = body.dataset.phase;" in js
-    assert "!initial &&" in js
     assert "prevPhase !== 'work'" in js
     assert "state.phase === 'work'" in js
-    assert "!reducedMotion" in js
+    assert "!initial && !reducedMotion" in js
     assert "apply(JSON.parse(initial.textContent), true)" in js
-    intro = js.split("function startIntro(kind) {", 1)[1].split(
+    intro = js.split("function startIntro(kind, animate = true) {", 1)[1].split(
         "function finishIntro", 1
     )[0]
-    assert "if (reducedMotion) return;" in intro
+    assert "if (reducedMotion && !persistent) return;" in intro
     assert "body.dataset.mainScene = 'intro';" in intro
     finish = js.split("function finishIntro() {", 1)[1].split(
-        "function syncMainScene", 1
+        "function holdContestScene", 1
     )[0]
     assert "delete body.dataset.mainScene;" in finish
     assert "videoEl.play()" in finish
+
+
+def test_contest_scene_holds_planet_until_end_and_resumes_orbit():
+    js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
+    assert "const CONTEST_SCENE_KINDS = ['multi_choice3', 'free_text', 'single_choice'];" in js
+    assert "const INTRO_SHRINK_MS = 700;" in js
+    assert "let orbitOffsetMs = 0;" in js
+    assert "function setOrbitPhase(now, base) {" in js
+    assert "function holdContestScene() {" in js
+    assert "function startShrink() {" in js
+    assert "function finishShrink() {" in js
+    hold = js.split("function holdContestScene() {", 1)[1].split(
+        "function startShrink", 1
+    )[0]
+    assert "intro.held = true;" in hold
+    assert "body.dataset.mainScene = 'contest';" in hold
+    assert "stopOrbit();" in hold
+    shrink = js.split("function startShrink() {", 1)[1].split(
+        "function finishShrink", 1
+    )[0]
+    assert "mode: 'out'" in shrink
+    assert "body.dataset.mainScene = 'contest';" in shrink
+    assert "setTimeout(finishShrink, INTRO_SHRINK_MS)" in shrink
+    finish = js.split("function finishShrink() {", 1)[1].split(
+        "function mainSceneActive", 1
+    )[0]
+    assert "setOrbitPhase(now, intro.toBase);" in finish
+    assert "delete body.dataset.mainScene;" in finish
+    assert "startOrbit();" in finish
+    apply = js.split("function apply(state, initial = false)", 1)[1].split(
+        "const initial = document.getElementById", 1
+    )[0]
+    assert "CONTEST_SCENE_KINDS.includes(state.contest.kind)" in apply
+    assert "startIntro(state.contest.kind, !initial);" in apply
+    assert "prevPhase === 'work' && intro && intro.persistent" in apply
+    assert "startShrink();" in apply
