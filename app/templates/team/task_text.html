@@ -7,8 +7,9 @@
   {% endif %}
 {% endmacro %}
 {% block content %}
-  <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
-  <h1 class="contest-title">{{ contest.title }}</h1>
+  {% set head_description = task.payload.description if task else '' %}
+  {% set head_timer = true %}
+  {% include "_task_head.html" %}
   {% if task and task.payload.prompt %}<p class="note">{{ task.payload.prompt }}</p>{% endif %}
   {% set images = task.payload.images if task else [] %}
   <div class="task-images">

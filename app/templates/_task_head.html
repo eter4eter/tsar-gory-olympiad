@@ -1,0 +1,11 @@
+<header class="task-head">
+  <div class="task-head-text">
+    <h1 class="contest-title">{{ contest.title }}</h1>
+    {% if head_description %}
+      <div class="task-description"><p class="note">{{ head_description }}</p></div>
+    {% endif %}
+  </div>
+  {% if head_timer %}
+    <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
+  {% endif %}
+</header>

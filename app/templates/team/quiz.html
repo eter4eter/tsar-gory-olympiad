@@ -5,7 +5,9 @@
   <div class="quiz" data-phase="{{ quiz.phase or 'select' }}" data-chooser="{{ quiz.chooser or '' }}"
        data-team="{{ team.id }}" data-watch="/team/{{ team.id }}/events"
        {% if quiz.phase == 'answering' and quiz.buzz == team.id %}data-flash="steal"{% endif %}>
-    <h1 class="contest-title">{{ contest.title }}</h1>
+    {% set head_description = quiz_task.payload.description if quiz_task else '' %}
+    {% set head_timer = false %}
+    {% include "_task_head.html" %}
     {% if quiz_task and quiz.phase in ('think', 'answering') %}
       <div class="quiz-question">
         <div class="quiz-question-head">

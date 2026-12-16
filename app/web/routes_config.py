@@ -216,6 +216,8 @@ async def contests_delete(contest_id: str, conn: Conn):
 
 
 def _validate_task(kind: str, payload: dict, answer: dict) -> None:
+    if "description" in payload and not isinstance(payload["description"], str):
+        raise HTTPException(status_code=400, detail="описание задания — строка")
     if kind == "multi_choice3":
         if not isinstance(payload.get("statements", []), list) or not isinstance(
             answer.get("correct", []), list
@@ -223,8 +225,6 @@ def _validate_task(kind: str, payload: dict, answer: dict) -> None:
             raise HTTPException(status_code=400, detail="нужны список утверждений и список верных")
         if "explanation" in answer and not isinstance(answer["explanation"], str):
             raise HTTPException(status_code=400, detail="пояснение — строка")
-        if "description" in payload and not isinstance(payload["description"], str):
-            raise HTTPException(status_code=400, detail="описание задания — строка")
     elif kind == "single_choice":
         if not isinstance(answer.get("correct", ""), str):
             raise HTTPException(status_code=400, detail="верный вариант — строка")

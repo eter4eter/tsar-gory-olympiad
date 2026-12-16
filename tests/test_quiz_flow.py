@@ -419,10 +419,16 @@ def test_screen_skips_question_grid_when_task_open():
 
 def test_screen_enlarges_question_media():
     css = (Path(__file__).resolve().parents[1] / "app/static/screen.css").read_text()
+    container = css.split(
+        '[data-scene="quiz"][data-quiz-stage="question"] .question-media {', 1
+    )[1].split("}", 1)[0]
+    assert "flex: 1 1 0;" in container
+    assert "min-height: 0;" in container
     media = css.split('[data-scene="quiz"][data-quiz-stage="question"] .question-media img,', 1)[1]
     media = media.split("}", 1)[0]
-    assert "max-height: 62vh;" in media
-    assert "max-width: 88vw;" in media
+    assert "max-height: 100%;" in media
+    assert "max-width: 100%;" in media
+    assert "object-fit: contain;" in media
     shrink = css.split("[data-quiz-media=\"yes\"] .quiz-question-screen", 1)[1]
     assert "font-size: 2.4rem;" in shrink.split("}", 1)[0]
     assert (

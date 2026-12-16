@@ -16,6 +16,7 @@ async def test_screen_has_main_scene_markup(client, seeded_open):
     page = await client.get("/screen")
     assert 'class="main-scene"' in page.text
     assert 'data-role="main-scene"' in page.text
+    assert '/static/scene.css' in page.text
     for index, (obj, label) in enumerate(ORBIT_ITEMS):
         assert f'data-orbit-index="{index}"' in page.text
         assert f'data-object="{obj}"' in page.text
@@ -56,7 +57,7 @@ async def test_main_scene_assets_are_served(client):
 
 
 def test_screen_css_shows_main_scene_in_main_phases():
-    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    css = (ROOT / "app/static/scene.css").read_text(encoding="utf-8")
     assert ".main-scene {" in css
     assert "z-index: 10;" in css.split(".main-scene {", 1)[1].split("}", 1)[0]
     for phase in ("idle", "collect", "review"):
@@ -85,13 +86,13 @@ def test_screen_js_animates_orbit_by_ellipse():
 
 
 def test_orbit_items_have_transform_layer():
-    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    css = (ROOT / "app/static/scene.css").read_text(encoding="utf-8")
     item = css.split(".orbit-item {", 1)[1].split("}", 1)[0]
     assert "will-change: transform;" in item
 
 
 def test_screen_css_shows_intro_main_scene():
-    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    css = (ROOT / "app/static/scene.css").read_text(encoding="utf-8")
     assert '[data-main-scene="intro"] .main-scene { display: block; }' in css
     assert '[data-main-scene="contest"] .main-scene { display: block; }' in css
 
@@ -125,12 +126,32 @@ def test_screen_js_has_contest_intro():
 
 
 def test_orbit_label_css_is_sized_above_object():
-    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    css = (ROOT / "app/static/scene.css").read_text(encoding="utf-8")
     label = css.split(".orbit-label {", 1)[1].split("}", 1)[0]
     assert "height: 3vw;" in label
     assert "margin-bottom:" in label
     image = css.split(".orbit-image {", 1)[1].split("}", 1)[0]
     assert "width: 8vw;" in image
+
+
+def test_orbit_label_gets_filled_background_on_approach():
+    css = (ROOT / "app/static/scene.css").read_text(encoding="utf-8")
+    rule = css.split(".orbit-item.is-near .orbit-label {", 1)[1].split("}", 1)[0]
+    assert "background:" in rule
+    assert "clip-path:" in rule
+    for path in ("app/static/screen.js", "app/static/team-scene.js"):
+        js = (ROOT / path).read_text(encoding="utf-8")
+        assert "classList.toggle('is-near', front)" in js
+
+
+def test_mountain_is_behind_orbit_and_touches_screen_bottom():
+    css = (ROOT / "app/static/scene.css").read_text(encoding="utf-8")
+    mountain = css.split(".main-mountain {", 1)[1].split("}", 1)[0]
+    orbit = css.split(".main-orbit {", 1)[1].split("}", 1)[0]
+    assert "z-index: 1;" in mountain
+    assert "z-index: 2;" in orbit
+    assert "bottom: -" in mountain
+    assert "z-index: 3;" in css.split(".orbit-item {", 1)[1].split("}", 1)[0]
 
 
 def test_orbit_geometry_uses_rendered_ring_rect():

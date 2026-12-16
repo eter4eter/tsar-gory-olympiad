@@ -75,13 +75,33 @@ body.team {
 }
 .timer.over { color: #ff6b6b; }
 
+.task-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+}
+
+.task-head-text { flex: 1 1 auto; min-width: 0; }
+
+.task-head .timer {
+  flex: none;
+  margin-left: auto;
+  text-align: right;
+}
+
+.task-head .task-description { margin: .25rem 0 0; }
+
 .contest-title {
   font-size: 2rem;
   margin: 1rem 0;
   color: var(--gold-soft);
-  text-align: center;
+  text-align: left;
   text-shadow: 0 0 24px rgba(244, 185, 66, .3);
 }
+
+.task-head .contest-title { margin: .25rem 0; }
 
 .note { color: var(--gold-soft); max-width: 48rem; line-height: 1.5; }
 

@@ -1,6 +1,7 @@
 (function () {
   const body = document.body;
   const title = document.querySelector('[data-role="title"]');
+  const description = document.querySelector('[data-role="description"]');
   const message = document.querySelector('[data-role="message"]');
   const timer = document.querySelector('[data-role="timer"]');
   const slide = document.querySelector('[data-role="slide"]');
@@ -125,9 +126,10 @@
       }
       const x = geometry.cx + geometry.rx * Math.cos(theta);
       const y = geometry.cy + geometry.ry * Math.sin(theta);
+      item.classList.toggle('is-near', front);
       item.style.transform =
         'translate(' + x + 'px,' + y + 'px) translate(-50%, -50%) scale(' + scale + ')';
-      item.style.zIndex = front ? '3' : '1';
+      item.style.zIndex = front ? '4' : '3';
     });
   }
 
@@ -505,6 +507,9 @@
     const prevPhase = body.dataset.phase;
     body.dataset.phase = state.phase || 'idle';
     if (title && state.contest) title.textContent = state.contest.title;
+    if (description) {
+      description.textContent = state.contest ? state.contest.description || '' : '';
+    }
     if (message) message.textContent = MESSAGES[state.phase] || '';
     if (slide && state.slides && state.slides.images && state.slides.images.length) {
       slidesInfo = {

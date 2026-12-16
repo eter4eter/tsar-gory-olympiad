@@ -1,12 +1,11 @@
 {% extends "team/base.html" %}
 {% block content %}
-  <h1 class="contest-title">{{ contest.title }}</h1>
+  {% set head_description = task.payload.description if task else '' %}
+  {% set head_timer = false %}
+  {% include "_task_head.html" %}
   <div class="answers" data-role="answers">
     {% if task %}
       {% if contest.kind == 'multi_choice3' %}
-        {% if task.payload.description %}
-          <div class="task-description"><p class="note">{{ task.payload.description }}</p></div>
-        {% endif %}
         <div class="task-layout{% if task.payload.portrait %} task-layout-photo{% endif %}{% if task.payload.note %} task-layout-text{% endif %}">
           {% if task.payload.portrait %}
             <figure class="task-photo">

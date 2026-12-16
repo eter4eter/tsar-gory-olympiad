@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/app.css">
   <link rel="stylesheet" href="/static/loader.css">
   <link rel="stylesheet" href="/static/quiz.css">
+  <link rel="stylesheet" href="/static/scene.css">
 </head>
 <body class="team{% block body_class %}{% endblock %}" data-version="{{ version or '' }}">
   <header class="team-head">
@@ -20,5 +21,6 @@
     </section>
   </main>
   <script src="/static/team.js"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

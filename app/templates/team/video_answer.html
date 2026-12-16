@@ -1,10 +1,11 @@
 {% extends "team/base.html" %}
 {% block content %}
-  <h1 class="contest-title">Видео-вопрос</h1>
+  {% set head_description = task.payload.description if task else '' %}
+  {% set head_timer = answers_open %}
+  {% include "_task_head.html" %}
   {% if not answers_open %}
     <div class="center">Смотрим видео — ответы откроются одновременно</div>
   {% else %}
-    <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
     {% if task %}
       <div class="quiz-question">
         <div class="quiz-question-head">{{ task.payload.question }}</div>

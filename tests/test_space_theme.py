@@ -48,14 +48,20 @@ async def test_closed_video_answers_show_message_without_loader(client, seeded_v
     assert 'data-role="loader"' not in page.text
 
 
-async def test_team_between_contests_shows_loader(master_client, client, seeded_video):
+async def test_team_between_contests_shows_main_scene(master_client, client, seeded_video):
     team = seeded_video["teams"][0]
     contest = seeded_video["contest"]
     await master_client.post(f"/master/contest/{contest.id}/close", follow_redirects=False)
     page = await client.get(f"/team/{team.id}")
-    assert 'data-role="loader"' in page.text
-    assert "/static/img/rocket_with_trail.svg" in page.text
-    assert "/static/img/loading_word.svg" in page.text
+    assert 'data-role="main-scene"' in page.text
+    assert 'class="main-orbit"' in page.text
+    assert 'data-object="black_hole"' in page.text
+    assert 'data-object="lava"' in page.text
+    assert "mountain.svg" in page.text
+    assert "crown.svg" in page.text
+    assert 'data-role="loader"' not in page.text
+    assert '/static/scene.css' in page.text
+    assert '/static/team-scene.js' in page.text
 
 
 def test_loader_css_rotates_rocket_counterclockwise():

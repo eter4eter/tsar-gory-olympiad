@@ -1,11 +1,9 @@
 {% extends "team/base.html" %}
 {% block content %}
   {% set statements = task.payload.statements if task else [] %}
-  <div class="timer" data-deadline="{{ deadline }}" data-server-now="{{ server_now }}">--:--</div>
-  <h1 class="contest-title">{{ contest.title }}</h1>
-  {% if task and task.payload.description %}
-    <div class="task-description"><p class="note">{{ task.payload.description }}</p></div>
-  {% endif %}
+  {% set head_description = task.payload.description if task else '' %}
+  {% set head_timer = true %}
+  {% include "_task_head.html" %}
   <div class="task-layout{% if task and task.payload.portrait %} task-layout-photo{% endif %}{% if task and task.payload.note %} task-layout-text{% endif %}">
     {% if task and task.payload.portrait %}
       <figure class="task-photo">

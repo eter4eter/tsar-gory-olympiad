@@ -1,4 +1,4 @@
 {% extends "team/base.html" %}
-{% block content %}
-  <div class="center">{% set loader_text = message %}{% include "_loader.html" %}</div>
-{% endblock %}
+{% block body_class %} team-scene-page{% endblock %}
+{% block content %}{% include "_main_scene.html" %}{% endblock %}
+{% block scripts %}<script src="/static/team-scene.js"></script>{% endblock %}

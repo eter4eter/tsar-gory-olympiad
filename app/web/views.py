@@ -111,6 +111,20 @@ def _quiz_board(conn, contest, state: dict, role: str) -> dict:
     return board
 
 
+def _contest_description(conn, contest, state: dict) -> str:
+    if contest is None:
+        return ""
+    tasks = list_tasks(conn, contest.id)
+    if contest.kind == "quiz_board":
+        current_id = (state.get("quiz") or {}).get("current") if state.get("phase") == "work" else None
+        tasks = [task for task in tasks if task.id == current_id]
+    for task in tasks:
+        description = (task.payload or {}).get("description")
+        if description:
+            return description
+    return ""
+
+
 def _board(conn, run: Run, contest, role: str) -> dict:
     board = {"quiz": None, "video": None, "current": None, "tasks": []}
     if contest is None:
@@ -144,6 +158,7 @@ def snapshot(
                 "id": contest.id,
                 "kind": contest.kind,
                 "title": contest.title,
+                "description": _contest_description(conn, contest, state),
                 "round_no": contest.round_no,
                 "work_seconds": contest.work_seconds,
             }

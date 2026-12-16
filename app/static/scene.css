@@ -1,0 +1,81 @@
+.main-scene {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(7, 5, 18, .25), rgba(7, 5, 18, .55)),
+    url("/static/img/space-bg.svg") center / cover no-repeat;
+}
+
+[data-phase="idle"] .main-scene,
+[data-phase="collect"] .main-scene,
+[data-phase="review"] .main-scene { display: block; }
+
+[data-main-scene="intro"] .main-scene { display: block; }
+[data-main-scene="contest"] .main-scene { display: block; }
+body.team-scene-page .main-scene { display: block; }
+
+.main-orbit {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 76vw;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.main-mountain {
+  position: absolute;
+  left: 50%;
+  bottom: -1.4vw;
+  width: 58vw;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.main-crown {
+  position: absolute;
+  left: 50%;
+  bottom: calc(58vw * 409 / 1003 - 1.5vh - 1.4vw);
+  width: 12vw;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.orbit-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 3;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.orbit-label {
+  display: block;
+  width: auto;
+  height: 3vw;
+  margin-bottom: .6vw;
+  transition: background-color .25s ease;
+}
+
+.orbit-item.is-near .orbit-label {
+  background: rgba(12, 9, 20, .9);
+  clip-path: polygon(4% 4%, 96% 4%, 99% 40%, 99% 60%, 96% 96%, 4% 96%, 1% 60%, 1% 40%);
+}
+
+.orbit-image {
+  display: block;
+  width: 8vw;
+  height: auto;
+}
+
+.orbit-item[data-object="black_hole"] .orbit-image { width: 13vw; }
