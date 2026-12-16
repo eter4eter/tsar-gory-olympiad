@@ -76,3 +76,13 @@ def test_results_css_uses_background_and_eight_rocket_points():
         assert f'url("/static/img/results/{frame}.svg")' in css
     for rank in range(1, 9):
         assert f'.results-rocket[data-rank="{rank}"]' in css
+
+
+def test_results_background_stretches_and_mountain_reaches_frame_bottom():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    assert "background-size: 100% 100%;" in css
+    visual = css.split(".results-visual {", 1)[1].split("}", 1)[0]
+    assert "overflow: visible;" in visual
+    assert visual.split("padding:", 1)[1].split(";", 1)[0].strip().endswith(" 0")
+    backdrop = (ROOT / "app/static/img/results/back.svg").read_text(encoding="utf-8")
+    assert 'preserveAspectRatio="none"' in backdrop[:400]

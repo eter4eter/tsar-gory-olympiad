@@ -335,7 +335,12 @@ html, body { height: 100%; margin: 0; }
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: #070512 url("/static/img/results/back.svg") 0 0 / 100% 100% no-repeat;
+  overflow: hidden;
+  background-color: #070512;
+  background-image: url("/static/img/results/back.svg");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 [data-phase="results"] .stage,
@@ -430,12 +435,22 @@ html, body { height: 100%; margin: 0; }
 
 .results-visual {
   grid-area: 1 / 2 / 4 / 3;
-  border-image: url("/static/img/results/frame_wide_16x9.svg") 100 fill / var(--results-frame) stretch;
+  border-image: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(.4rem, 1.2vh, .8rem) clamp(.5rem, 1.2vw, 1rem);
-  overflow: hidden;
+  padding: clamp(.4rem, 1.2vh, .8rem) clamp(.5rem, 1.2vw, 1rem) 0;
+  overflow: visible;
+}
+
+.results-visual::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--results-frame) * -1);
+  z-index: 2;
+  border: var(--results-frame) solid transparent;
+  border-image: url("/static/img/results/frame_wide_16x9.svg") 100 fill / var(--results-frame) stretch;
+  pointer-events: none;
 }
 
 .results-flight {
@@ -461,7 +476,7 @@ html, body { height: 100%; margin: 0; }
   position: relative;
   width: calc(var(--flight-height) * .5639);
   height: var(--flight-height);
-  transform: translateY(calc(var(--flight-height) * .055));
+  transform: translateY(calc(var(--flight-height) * .082));
 }
 
 .results-path-image,
@@ -519,6 +534,6 @@ html, body { height: 100%; margin: 0; }
   width: auto;
   height: var(--flight-height);
   aspect-ratio: 1003 / 409;
-  transform: translateY(calc(var(--flight-height) * .055)) scaleX(var(--mountain-scale));
+  transform: translateY(calc(var(--flight-height) * .081)) scaleX(var(--mountain-scale));
   transform-origin: right bottom;
 }
