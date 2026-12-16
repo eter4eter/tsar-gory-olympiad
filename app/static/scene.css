@@ -19,6 +19,16 @@
 [data-main-scene="contest"] .main-scene { display: block; }
 body.team-scene-page .main-scene { display: block; }
 
+.main-title {
+  position: absolute;
+  top: clamp(1rem, 3.5vh, 2.5rem);
+  left: 50%;
+  width: clamp(18rem, 40vw, 42rem);
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
 .main-orbit {
   position: absolute;
   left: 50%;

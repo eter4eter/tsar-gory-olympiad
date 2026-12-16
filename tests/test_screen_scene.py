@@ -24,6 +24,8 @@ async def test_screen_has_main_scene_markup(client, seeded_open):
     assert '/static/img/scene/mountain.svg' in page.text
     assert '/static/img/scene/crown.svg' in page.text
     assert '/static/img/scene/orbit_reference.svg' in page.text
+    assert '/static/img/scene/olimpiada_text_clean_vector.svg' in page.text
+    assert page.text.find('class="main-title"') < page.text.find('class="main-orbit"')
     blocks = re.findall(r'<div class="orbit-item"[^>]*>.*?</div>', page.text, re.DOTALL)
     assert len(blocks) == len(ORBIT_ITEMS)
     for block, (obj, _) in zip(blocks, ORBIT_ITEMS):
@@ -39,6 +41,7 @@ async def test_main_scene_assets_are_served(client):
         "scene/mountain.svg",
         "scene/crown.svg",
         "scene/orbit_reference.svg",
+        "scene/olimpiada_text_clean_vector.svg",
         "scene/black_hole.svg",
         "scene/planet_01_lava.svg",
         "scene/planet_02_blue.svg",
@@ -142,6 +145,17 @@ def test_orbit_label_gets_filled_background_on_approach():
     for path in ("app/static/screen.js", "app/static/team-scene.js"):
         js = (ROOT / path).read_text(encoding="utf-8")
         assert "classList.toggle('is-near', front)" in js
+
+
+def test_main_title_is_centered_at_top_behind_orbit():
+    css = (ROOT / "app/static/scene.css").read_text(encoding="utf-8")
+    title = css.split(".main-title {", 1)[1].split("}", 1)[0]
+    orbit = css.split(".main-orbit {", 1)[1].split("}", 1)[0]
+    assert "top:" in title
+    assert "left: 50%;" in title
+    assert "translateX(-50%)" in title
+    assert "z-index: 1;" in title
+    assert "z-index: 2;" in orbit
 
 
 def test_mountain_is_behind_orbit_and_touches_screen_bottom():
