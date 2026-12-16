@@ -13,8 +13,6 @@ def test_team_css_uses_space_background_and_card_frame():
     css = (ROOT / "app/static/app.css").read_text(encoding="utf-8")
     assert 'url("/static/img/space-bg.svg")' in css
     assert 'url("/static/img/frame_card.svg")' in css
-    quiz_grid = css.split(".quiz-grid {", 1)[1].split("}", 1)[0]
-    assert "overflow-x: auto;" in quiz_grid
 
 
 async def test_space_and_frame_assets_are_served(client):

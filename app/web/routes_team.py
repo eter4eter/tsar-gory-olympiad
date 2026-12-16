@@ -102,11 +102,15 @@ def _page(request: Request, conn, team):
             }
             for item in list_tasks(conn, contest.id)
         ]
+        groups = {}
+        for question in questions:
+            groups.setdefault(question["category"], []).append(question)
         current = get_task(conn, quiz.current) if quiz and quiz.current else None
         context |= {
             "quiz": quiz,
             "questions": questions,
-            "quiz_rows": len({item["category"] for item in questions}),
+            "quiz_groups": list(groups.items()),
+            "quiz_rows": len(groups),
             "is_chooser": bool(quiz and quiz.chooser == team.id),
             "quiz_task": current,
             "quiz_media": media_items((current.payload or {}).get("media")) if current else [],

@@ -37,7 +37,7 @@ async def test_buzz_outside_steal_ignored(client, seeded_quiz):
 
 
 def test_quiz_cell_centers_text():
-    css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
+    css = (Path(__file__).resolve().parents[1] / "app/static/quiz.css").read_text()
     rule = css.split(".quiz-cell {", 1)[1].split("}", 1)[0]
     assert "text-align: center;" in rule
 
@@ -49,14 +49,35 @@ async def test_team_quiz_board_has_side_categories(client, seeded_quiz):
     assert row.index('class="quiz-category"') < row.index('class="quiz-cell"')
 
 
-def test_quiz_categories_are_vertical_side_column():
-    css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
+def test_quiz_categories_are_horizontal_frames():
+    css = (Path(__file__).resolve().parents[1] / "app/static/quiz.css").read_text()
     row = css.split(".quiz-row {", 1)[1].split("}", 1)[0]
     category = css.split(".quiz-category {", 1)[1].split("}", 1)[0]
-    assert "grid-template-columns: 2.5rem repeat(5, minmax(6rem, 1fr));" in row
-    assert "writing-mode: vertical-rl;" in category
-    assert "rotate(180deg)" in category
+    assert "var(--quiz-category-width) repeat(5, minmax(0, 1fr))" in row
+    assert 'url("/static/img/quiz/frame_titlebar.svg")' in category
+    assert "writing-mode: vertical-rl" not in category
+    assert "rotate(180deg)" not in category
     assert "overflow: hidden;" in category
+
+
+async def test_team_quiz_board_keeps_category_order(client, conn, seeded_quiz):
+    contest = seeded_quiz["contest"]
+    create_task(
+        conn,
+        contest.id,
+        3,
+        payload={"category": "Я", "value": 40, "question": "Вопрос 40", "answer_text": "Ответ"},
+        answer={},
+    )
+    page = await client.get(f"/team/{seeded_quiz['teams'][0].id}")
+    rows = page.text.split('class="quiz-row"')[1:]
+    assert ">А</div>" in rows[0]
+    assert ">Я</div>" in rows[1]
+    board = snapshot(conn, load_run(conn, seeded_quiz["run"].id), "screen")["board"]
+    assert [category for category in dict.fromkeys(t["category"] for t in board["tasks"])] == [
+        "А",
+        "Я",
+    ]
 
 
 async def test_team_quiz_board_keeps_single_question_category_in_one_row(
@@ -120,26 +141,33 @@ async def test_quiz_images_are_served(client):
 
 
 def test_quiz_board_categories_are_framed_and_values_overlay_images():
-    for path, category_selector, value_selector in (
-        (
-            "app/static/app.css",
-            ".quiz-category {",
-            ".quiz-cell-value {",
-        ),
-        (
-            "app/static/screen.css",
-            '[data-scene="quiz"] .quiz-category {',
-            '[data-scene="quiz"] .quiz-cell-value {',
-        ),
-    ):
-        css = (Path(__file__).resolve().parents[1] / path).read_text()
-        category = css.split(category_selector, 1)[1].split("}", 1)[0]
-        assert "border:" in category
-        assert "border-radius:" in category
-        value = css.split(value_selector, 1)[1].split("}", 1)[0]
-        assert "position: absolute;" in value
-        assert "right:" in value
-        assert "bottom:" in value
+    css = (Path(__file__).resolve().parents[1] / "app/static/quiz.css").read_text()
+    category = css.split(".quiz-category {", 1)[1].split("}", 1)[0]
+    assert 'url("/static/img/quiz/frame_titlebar.svg")' in category
+    assert "border: none;" in category
+    value = css.split(".quiz-cell-value {", 1)[1].split("}", 1)[0]
+    assert "position: absolute;" in value
+    assert "right:" in value
+    assert "bottom:" in value
+
+
+def test_team_and_screen_share_same_quiz_board_and_background():
+    root = Path(__file__).resolve().parents[1]
+    for base in ("app/templates/team/base.html", "app/templates/screen/base.html"):
+        assert '/static/quiz.css' in (root / base).read_text(encoding="utf-8")
+    css = (root / "app/static/quiz.css").read_text(encoding="utf-8")
+    assert 'url("/static/img/quiz/stojak_back.svg")' in css
+    assert "writing-mode: vertical-rl" not in css
+    assert "overflow-x: auto" not in css
+    assert (root / "app/static/img/quiz/stojak_back.svg").stat().st_size > 100
+    assert (root / "app/static/img/quiz/frame_titlebar.svg").stat().st_size > 100
+
+
+async def test_quiz_board_assets_are_served(client):
+    for name in ("stojak_back.svg", "frame_titlebar.svg"):
+        response = await client.get(f"/static/img/quiz/{name}")
+        assert response.status_code == 200, name
+        assert len(response.content) > 100
 
 
 def test_screen_quiz_cells_render_images_and_values():
@@ -153,26 +181,28 @@ def test_screen_quiz_cells_render_images_and_values():
 
 
 def test_quiz_cells_are_unframed_and_rows_fit_screen():
-    for path, cell_selector, row_selector in (
-        (
-            "app/static/app.css",
-            ".quiz-cell {",
-            ".quiz-row {",
-        ),
-        (
-            "app/static/screen.css",
-            '[data-scene="quiz"] .quiz-cell {',
-            '[data-scene="quiz"] .quiz-row {',
-        ),
-    ):
-        css = (Path(__file__).resolve().parents[1] / path).read_text()
-        cell = css.split(cell_selector, 1)[1].split("}", 1)[0]
-        assert "background: transparent;" in cell
-        assert "border: none;" in cell
-        assert "box-shadow: none;" in cell
-        row = css.split(row_selector, 1)[1].split("}", 1)[0]
-        assert "height: min(" in row
-        assert "--quiz-rows" in row
+    css = (Path(__file__).resolve().parents[1] / "app/static/quiz.css").read_text()
+    board = css.split(".quiz-board {", 1)[1].split("}", 1)[0]
+    cell = css.split(".quiz-cell {", 1)[1].split("}", 1)[0]
+    image = css.split(".quiz-cell-image {", 1)[1].split("}", 1)[0]
+    row = css.split(".quiz-row {", 1)[1].split("}", 1)[0]
+    assert "flex: 1 1 0;" in board
+    assert "min-height: 0;" in board
+    assert "background: transparent;" in cell
+    assert "border: none;" in cell
+    assert "box-shadow: none;" in cell
+    assert "object-fit: contain;" in image
+    assert "flex: 1 1" in row
+    assert "--quiz-rows" in row
+    assert "min-height: 0;" in row
+
+
+async def test_team_quiz_page_has_shared_board_markup(client, seeded_quiz):
+    page = await client.get(f"/team/{seeded_quiz['teams'][0].id}")
+    assert 'class="quiz-board"' in page.text
+    assert 'class="quiz-grid"' not in page.text
+    screen = await client.get("/screen")
+    assert 'class="quiz-board"' in screen.text
 
 
 async def test_team_quiz_grid_sets_row_count(client, seeded_quiz):
@@ -197,7 +227,7 @@ async def test_team_hides_quiz_grid_while_question_open(
     for team in teams[:2]:
         page = await client.get(f"/team/{team.id}")
         assert 'class="quiz-question"' in page.text
-        assert 'class="quiz-grid"' not in page.text
+        assert 'class="quiz-board"' not in page.text
 
     await master_client.post(
         "/master/quiz/judge",
@@ -206,12 +236,12 @@ async def test_team_hides_quiz_grid_while_question_open(
     )
     steal = await client.get(f"/team/{teams[1].id}")
     assert 'id="buzz"' in steal.text
-    assert 'class="quiz-grid"' not in steal.text
+    assert 'class="quiz-board"' not in steal.text
 
     await client.post(f"/team/{teams[1].id}/buzz")
     answer = await client.get(f"/team/{teams[1].id}")
     assert 'class="quiz-question"' in answer.text
-    assert 'class="quiz-grid"' not in answer.text
+    assert 'class="quiz-board"' not in answer.text
 
     await master_client.post(
         "/master/quiz/judge",
@@ -219,7 +249,7 @@ async def test_team_hides_quiz_grid_while_question_open(
         follow_redirects=False,
     )
     board = await client.get(f"/team/{teams[1].id}")
-    assert 'class="quiz-grid"' in board.text
+    assert 'class="quiz-board"' in board.text
 
 
 async def test_steal_flash_only_for_buzzing_team(client, master_client, conn, seeded_quiz):
@@ -363,13 +393,13 @@ async def test_screen_marks_question_with_media(client, conn, seeded_quiz):
     assert 'data-quiz-media="yes"' in page.text
 
 
-def test_screen_board_rows_have_side_categories():
-    css = (Path(__file__).resolve().parents[1] / "app/static/screen.css").read_text()
-    row = css.split('[data-scene="quiz"] .quiz-row {', 1)[1].split("}", 1)[0]
-    category = css.split('[data-scene="quiz"] .quiz-category {', 1)[1].split("}", 1)[0]
-    assert "grid-template-columns: 3.2rem repeat(5, minmax(9rem, 1fr));" in row
-    assert "writing-mode: vertical-rl;" in category
-    assert "rotate(180deg)" in category
+def test_screen_board_rows_use_shared_categories():
+    css = (Path(__file__).resolve().parents[1] / "app/static/quiz.css").read_text()
+    row = css.split(".quiz-row {", 1)[1].split("}", 1)[0]
+    category = css.split(".quiz-category {", 1)[1].split("}", 1)[0]
+    assert "var(--quiz-category-width) repeat(5, minmax(0, 1fr))" in row
+    assert 'url("/static/img/quiz/frame_titlebar.svg")' in category
+    assert "writing-mode: vertical-rl" not in category
 
 
 def test_screen_skips_question_grid_when_task_open():

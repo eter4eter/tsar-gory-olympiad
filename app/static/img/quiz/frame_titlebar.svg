@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="360" viewBox="0 0 1600 360" role="img" aria-label="Горизонтальная золотая плашка-заголовок">
+<title>Горизонтальная золотая плашка-заголовок</title>
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFF1B0"/>
+    <stop offset="0.22" stop-color="#F8C65D"/>
+    <stop offset="0.55" stop-color="#D99525"/>
+    <stop offset="0.78" stop-color="#FFE08A"/>
+    <stop offset="1" stop-color="#A96512"/>
+  </linearGradient>
+  <linearGradient id="goldSoft" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#B8791D"/>
+    <stop offset="0.5" stop-color="#FFE29A"/>
+    <stop offset="1" stop-color="#B8791D"/>
+  </linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="5" result="blur"/>
+    <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0.9  0 1 0 0 0.58  0 0 1 0 0.16  0 0 0 0.8 0" result="goldGlow"/>
+    <feMerge><feMergeNode in="goldGlow"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="2.2" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+
+    <path d="M 52 42 H 510 l 26 22 H 1090 l 26 -22 H 1548 L 1578 72 V 288 L 1548 318 H 1110 l -24 -20 H 514 l -24 20 H 52 L 22 288 V 72 Z" fill="none" stroke="#F4B942" stroke-width="14" opacity="0.22" filter="url(#glow)"/>
+    <path d="M 52 42 H 510 l 26 22 H 1090 l 26 -22 H 1548 L 1578 72 V 288 L 1548 318 H 1110 l -24 -20 H 514 l -24 20 H 52 L 22 288 V 72 Z" fill="none" stroke="url(#gold)" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M 92 88 H 1508 M 92 272 H 1508" stroke="url(#goldSoft)" stroke-width="1.8" opacity="0.4"/>
+    <g fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.9"><path d="M 68 108 V 82 H 94 M 1506 108 V 82 H 1480 M 68 252 V 278 H 94 M 1506 252 V 278 H 1480"/></g>
+    <g stroke="url(#goldSoft)" stroke-width="3" opacity="0.8"><path d="M 700 42 h 200 M 700 318 h 200"/></g>
+    <g fill="#FFE7A0" filter="url(#softGlow)"><circle cx="800" cy="42" r="3"/><circle cx="800" cy="318" r="3"/></g>
+    
+</svg>

@@ -7,8 +7,9 @@
   <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="/static/app.css">
   <link rel="stylesheet" href="/static/loader.css">
+  <link rel="stylesheet" href="/static/quiz.css">
 </head>
-<body class="team" data-version="{{ version or '' }}">
+<body class="team{% block body_class %}{% endblock %}" data-version="{{ version or '' }}">
   <header class="team-head">
     <span class="dot" style="background: {{ team.color }}"></span>
     <span class="team-name">{{ team.name }}</span>

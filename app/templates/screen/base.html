@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>Экран · олимпиада</title>
   <link rel="stylesheet" href="/static/screen.css">
+  <link rel="stylesheet" href="/static/quiz.css">
 </head>
 <body class="screen" data-phase="{{ state.phase or 'idle' }}"
       data-quiz-stage="{{ 'question' if state.board and state.board.current else 'board' }}"
