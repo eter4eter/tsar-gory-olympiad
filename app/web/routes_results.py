@@ -115,9 +115,12 @@ async def scene(request: Request, conn: Conn):
         raise HTTPException(status_code=400, detail="неизвестная сцена")
     run.state["phase"] = phase
     if phase in SCENE_AUDIO:
-        run.state["sound"] = audio_state(
-            get_audio_setting(conn, SCENE_AUDIO[phase]), phase, time.time()
-        )
+        srcs = get_audio_setting(conn, SCENE_AUDIO[phase])
+        if phase == "results" and run.state.get("contest_id"):
+            contest = get_contest(conn, run.state["contest_id"])
+            if contest is not None:
+                srcs = (contest.payload or {}).get("results_audio") or srcs
+        run.state["sound"] = audio_state(srcs, phase, time.time())
     save_run(conn, run)
     audit(conn, run.id, "master", "scene", {"phase": phase})
     broadcast(request.app, conn, run)

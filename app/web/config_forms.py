@@ -71,7 +71,13 @@ def _save_audio_field(form, payload: dict, field: str) -> None:
 
 def parse_payload(form, existing: dict) -> dict:
     payload = dict(existing or {})
-    for field in ("audio", "outro_audio", "quiz_correct_audio", "quiz_partial_audio"):
+    for field in (
+        "audio",
+        "outro_audio",
+        "results_audio",
+        "quiz_correct_audio",
+        "quiz_partial_audio",
+    ):
         _save_audio_field(form, payload, field)
     wrong_fields = [name for name in form if name.startswith("quiz_wrong_audio_")]
     if wrong_fields:
@@ -325,6 +331,7 @@ def contest_view(contest) -> dict:
         "voice": payload.get("voice") or [],
         "audio": "\n".join(audio_sources(payload.get("audio"))),
         "outro_audio": "\n".join(audio_sources(payload.get("outro_audio"))),
+        "results_audio": "\n".join(audio_sources(payload.get("results_audio"))),
         "quiz_correct_audio": "\n".join(audio_sources(payload.get("quiz_correct_audio"))),
         "quiz_partial_audio": "\n".join(audio_sources(payload.get("quiz_partial_audio"))),
         "quiz_wrong_audio": wrong,

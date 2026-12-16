@@ -71,6 +71,25 @@ async def test_results_buttons_play_audio_together_with_results(
     assert 'data-srcs="/media/round.mp3"' in page.text
 
 
+async def test_contest_results_audio_overrides_settings_for_results_scene(
+    master_client, conn, seeded_open
+):
+    await _save_settings(master_client, results_audio="/media/global.mp3")
+    contest = _add_payload(
+        conn,
+        seeded_open["c1"],
+        results_audio=["/media/c1a.mp3", "/media/c1b.ogg"],
+    )
+    response = await master_client.post(
+        "/master/scene", data={"phase": "results"}, follow_redirects=False
+    )
+    assert response.status_code == 303
+    run = find_run(conn, seeded_open["event"].id)
+    assert run.state["contest_id"] == contest.id
+    assert run.state["sound"]["stage"] == "results"
+    assert run.state["sound"]["srcs"] == ["/media/c1a.mp3", "/media/c1b.ogg"]
+
+
 async def test_final_button_plays_audio_together_with_final_results(
     master_client, client, conn, seeded_open
 ):
@@ -412,6 +431,7 @@ async def test_contests_page_saves_closing_and_quiz_audio_fields(
 ):
     page = await master_client.get("/master/contests")
     assert 'name="outro_audio"' in page.text
+    assert 'name="results_audio"' in page.text
     assert 'name="quiz_correct_audio"' in page.text
     assert 'name="quiz_partial_audio"' in page.text
     teams = list_teams(conn, seeded_full["event"].id)
@@ -426,6 +446,7 @@ async def test_contests_page_saves_closing_and_quiz_audio_fields(
             "round_no": str(quiz.round_no),
             "order_no": str(quiz.order_no),
             "outro_audio": "/media/end.mp3\n/media/end2.mp3",
+            "results_audio": "/media/results1.mp3\n/media/results2.ogg",
             "quiz_correct_audio": "/media/ok.mp3",
             "quiz_partial_audio": "/media/part.mp3\n/media/part2.mp3",
             f"quiz_wrong_audio_{teams[0].id}": "/media/team1a.mp3\n/media/team1b.mp3",
@@ -436,6 +457,7 @@ async def test_contests_page_saves_closing_and_quiz_audio_fields(
     assert response.status_code == 303
     saved = get_contest(conn, quiz.id)
     assert saved.payload["outro_audio"] == ["/media/end.mp3", "/media/end2.mp3"]
+    assert saved.payload["results_audio"] == ["/media/results1.mp3", "/media/results2.ogg"]
     assert saved.payload["quiz_correct_audio"] == ["/media/ok.mp3"]
     assert saved.payload["quiz_partial_audio"] == ["/media/part.mp3", "/media/part2.mp3"]
     assert saved.payload["quiz_wrong_audio"] == {
@@ -450,6 +472,7 @@ async def test_contests_page_saves_closing_and_quiz_audio_fields(
             "round_no": str(quiz.round_no),
             "order_no": str(quiz.order_no),
             "outro_audio": "",
+            "results_audio": "",
             "quiz_correct_audio": "",
             "quiz_partial_audio": "",
             f"quiz_wrong_audio_{teams[0].id}": "",
@@ -461,6 +484,7 @@ async def test_contests_page_saves_closing_and_quiz_audio_fields(
     saved = get_contest(conn, quiz.id)
     for key in (
         "outro_audio",
+        "results_audio",
         "quiz_correct_audio",
         "quiz_partial_audio",
         "quiz_wrong_audio",

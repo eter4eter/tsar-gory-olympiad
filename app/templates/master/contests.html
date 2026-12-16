@@ -77,6 +77,14 @@
           <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
         </div>
 
+        <div class="col-12 mt-3" data-media-field>
+          <label>Аудио итогов конкурса, по пути на строку (играют при показе таблицы итогов; пусто — из настроек)
+            <textarea class="form-control font-monospace" name="results_audio" rows="2"
+                      data-media-target data-media-append="1">{{ view.results_audio }}</textarea>
+          </label>
+          <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
+        </div>
+
         {% if contest.kind == 'quiz_board' %}
           <fieldset class="col-12 mt-3">
             <legend class="fs-6">Аудио кнопок «Свояка»</legend>
