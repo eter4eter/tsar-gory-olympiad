@@ -27,22 +27,24 @@
         {% if is_chooser %}Выбирайте вопрос{% else %}Вопрос выбирает соперник{% endif %}
       </p>
     {% endif %}
-    <div class="quiz-grid">
-      {% for category, items in questions|groupby("category") %}
-        <div class="quiz-row">
-          <div class="quiz-category">{{ category }}</div>
-          {% for item in items %}
-            {% if item.status == 'open' %}
-              <button class="quiz-cell" data-task="{{ item.id }}"
-                      {% if not is_chooser or quiz.phase != 'select' %}disabled{% endif %}>
-                {{ item.value }}
-              </button>
-            {% else %}
-              <span class="quiz-cell closed">{{ item.value }}</span>
-            {% endif %}
-          {% endfor %}
-        </div>
-      {% endfor %}
-    </div>
+    {% if not quiz_task %}
+      <div class="quiz-grid">
+        {% for category, items in questions|groupby("category") %}
+          <div class="quiz-row">
+            <div class="quiz-category">{{ category }}</div>
+            {% for item in items %}
+              {% if item.status == 'open' %}
+                <button class="quiz-cell" data-task="{{ item.id }}"
+                        {% if not is_chooser or quiz.phase != 'select' %}disabled{% endif %}>
+                  {{ item.value }}
+                </button>
+              {% else %}
+                <span class="quiz-cell closed">{{ item.value }}</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
 {% endblock %}

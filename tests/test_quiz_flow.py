@@ -78,6 +78,41 @@ async def test_team_quiz_board_keeps_single_question_category_in_one_row(
     assert "40" in rows[1]
 
 
+async def test_team_hides_quiz_grid_while_question_open(
+    client, master_client, conn, seeded_quiz
+):
+    teams = seeded_quiz["teams"]
+    _, question_30 = list_tasks(conn, seeded_quiz["contest"].id)
+    await client.post(f"/team/{teams[0].id}/quiz/select", json={"task_id": question_30.id})
+
+    for team in teams[:2]:
+        page = await client.get(f"/team/{team.id}")
+        assert 'class="quiz-question"' in page.text
+        assert 'class="quiz-grid"' not in page.text
+
+    await master_client.post(
+        "/master/quiz/judge",
+        data={"team_id": teams[0].id, "correct": "0"},
+        follow_redirects=False,
+    )
+    steal = await client.get(f"/team/{teams[1].id}")
+    assert 'id="buzz"' in steal.text
+    assert 'class="quiz-grid"' not in steal.text
+
+    await client.post(f"/team/{teams[1].id}/buzz")
+    answer = await client.get(f"/team/{teams[1].id}")
+    assert 'class="quiz-question"' in answer.text
+    assert 'class="quiz-grid"' not in answer.text
+
+    await master_client.post(
+        "/master/quiz/judge",
+        data={"team_id": teams[1].id, "correct": "1"},
+        follow_redirects=False,
+    )
+    board = await client.get(f"/team/{teams[1].id}")
+    assert 'class="quiz-grid"' in board.text
+
+
 async def test_steal_flash_only_for_buzzing_team(client, master_client, conn, seeded_quiz):
     teams = seeded_quiz["teams"]
     _, question_30 = list_tasks(conn, seeded_quiz["contest"].id)
