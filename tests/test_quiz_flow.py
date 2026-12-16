@@ -100,20 +100,31 @@ async def test_team_quiz_board_keeps_single_question_category_in_one_row(
 
 
 QUIZ_IMAGES = {
-    "asteroid_porous.svg",
-    "asteroid_rugged.svg",
-    "black_hole_accretion.svg",
-    "comet_blue_purple.svg",
-    "constellation_capricorn.svg",
-    "constellation_virgo.svg",
-    "galaxy_spiral.svg",
-    "moon_icy_craters.svg",
-    "nebula_violet.svg",
-    "planet_deep_blue.svg",
-    "planet_gas_giant_rings.svg",
-    "planet_lava_cracked.svg",
-    "planet_purple_ring.svg",
-    "planet_violet_gold_ring.svg",
+    "01_galaxy_purple.svg",
+    "02_asteroid.svg",
+    "03_ringed_planet_orange.svg",
+    "04_purple_nebula.svg",
+    "05_blue_moon.svg",
+    "06_cratered_moon.svg",
+    "07_earth.svg",
+    "08_small_moon.svg",
+    "09_lava_planet.svg",
+    "10_saturn_middle.svg",
+    "11_comet.svg",
+    "12_blue_dome.svg",
+    "13_asteroid_2.svg",
+    "14_rocket.svg",
+    "15_ring_portal.svg",
+    "16_galaxy_2.svg",
+    "17_constellation_1.svg",
+    "18_star.svg",
+    "19_nebula_2.svg",
+    "20_constellation_2.svg",
+    "21_blue_planet.svg",
+    "22_ringed_planet_purple.svg",
+    "23_blue_planet_2.svg",
+    "24_asteroid_3.svg",
+    "25_galaxy_3.svg",
 }
 
 
@@ -149,6 +160,7 @@ def test_quiz_board_categories_are_framed_and_values_overlay_images():
     assert "position: absolute;" in value
     assert "right:" in value
     assert "bottom:" in value
+    assert "font-size: clamp(1.05rem, 2.6vh, 2.1rem);" in value
 
 
 def test_team_and_screen_share_same_quiz_board_and_background():
@@ -435,6 +447,20 @@ def test_screen_enlarges_question_media():
         '[data-scene="quiz"][data-quiz-stage="question"][data-quiz-media="yes"]'
         in css
     )
+
+
+def test_screen_quiz_header_clears_frame():
+    root = Path(__file__).resolve().parents[1]
+    quiz_css = (root / "app/static/quiz.css").read_text(encoding="utf-8")
+    board = quiz_css.split(
+        'body[data-scene="quiz"][data-quiz-stage="board"] .stage {', 1
+    )[1].split("}", 1)[0]
+    assert "padding: clamp(4rem, 9vh, 5.5rem)" in board
+    screen_css = (root / "app/static/screen.css").read_text(encoding="utf-8")
+    question = screen_css.split(
+        '[data-scene="quiz"][data-quiz-stage="question"] .stage {', 1
+    )[1].split("}", 1)[0]
+    assert "padding: clamp(4rem, 9vh, 5.5rem)" in question
 
 
 async def test_screen_returns_to_board_after_answer(client, master_client, conn, seeded_quiz):

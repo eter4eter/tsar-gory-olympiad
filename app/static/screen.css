@@ -180,7 +180,7 @@ html, body { height: 100%; margin: 0; }
 [data-scene="quiz"][data-quiz-stage="question"] .stage {
   justify-content: flex-start;
   gap: .5rem;
-  padding: clamp(2.5rem, 5vh, 4rem) clamp(2rem, 4vw, 4rem) clamp(1.5rem, 3vh, 2rem);
+  padding: clamp(4rem, 9vh, 5.5rem) clamp(2rem, 4vw, 4rem) clamp(1.5rem, 3vh, 2rem);
   overflow: hidden;
 }
 

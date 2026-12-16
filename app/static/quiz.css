@@ -77,7 +77,7 @@ body[data-scene="quiz"] {
   position: absolute;
   right: .5rem;
   bottom: .35rem;
-  font-size: clamp(.95rem, 2.2vh, 1.8rem);
+  font-size: clamp(1.05rem, 2.6vh, 2.1rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #f4c766;
@@ -177,7 +177,7 @@ body.team.quiz-board-page .note {
 body[data-scene="quiz"][data-quiz-stage="board"] .stage {
   justify-content: flex-start;
   gap: .35rem;
-  padding: clamp(2rem, 4.5vh, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(4rem, 9vh, 5.5rem) clamp(1.5rem, 3vw, 2.5rem);
   overflow: hidden;
 }
 
