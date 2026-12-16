@@ -330,8 +330,18 @@ body.team {
 .quiz-cell.closed .quiz-cell-value { color: var(--muted); }
 .quiz-cell:disabled { cursor: default; opacity: .55; }
 
-@keyframes quiz-steal-flash { from { background: #1f7a3f; } to { background: transparent; } }
-.quiz[data-flash="steal"] { animation: quiz-steal-flash 2s ease-out; border-radius: .75rem; }
+@keyframes quiz-steal-flash {
+  from { background: #39ff14; opacity: 1; }
+  to { background: #39ff14; opacity: 0; }
+}
+.quiz[data-flash="steal"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  animation: quiz-steal-flash 2s ease-out;
+}
 
 .quiz-question {
   padding: 1.2rem 1.5rem;

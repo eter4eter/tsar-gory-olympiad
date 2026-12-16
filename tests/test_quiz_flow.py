@@ -238,6 +238,17 @@ async def test_steal_flash_only_for_buzzing_team(client, master_client, conn, se
     assert 'data-flash="steal"' not in other.text
 
 
+def test_quiz_steal_flash_is_fullscreen_acid_green():
+    css = (Path(__file__).resolve().parents[1] / "app/static/app.css").read_text()
+    flash = css.split('.quiz[data-flash="steal"]::before {', 1)[1].split("}", 1)[0]
+    assert "position: fixed;" in flash
+    assert "inset: 0;" in flash
+    assert "pointer-events: none;" in flash
+    keyframes = css.split("@keyframes quiz-steal-flash {", 1)[1].split("}", 1)[0]
+    assert "#39ff14" in keyframes
+    assert "opacity: 1;" in keyframes
+
+
 async def test_team_page_carries_run_version(client, conn, seeded_quiz):
     run = load_run(conn, seeded_quiz["run"].id)
     team = seeded_quiz["teams"][0]
