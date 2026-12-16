@@ -1,8 +1,31 @@
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 
 STEAL_SECONDS = 30
+
+QUIZ_IMAGES = (
+    "asteroid_porous.svg",
+    "asteroid_rugged.svg",
+    "black_hole_accretion.svg",
+    "comet_blue_purple.svg",
+    "constellation_capricorn.svg",
+    "constellation_virgo.svg",
+    "galaxy_spiral.svg",
+    "moon_icy_craters.svg",
+    "nebula_violet.svg",
+    "planet_deep_blue.svg",
+    "planet_gas_giant_rings.svg",
+    "planet_lava_cracked.svg",
+    "planet_purple_ring.svg",
+    "planet_violet_gold_ring.svg",
+)
+
+
+def quiz_image(task_id: str) -> str:
+    digest = hashlib.sha1(task_id.encode()).digest()
+    return QUIZ_IMAGES[digest[0] % len(QUIZ_IMAGES)]
 
 
 @dataclass

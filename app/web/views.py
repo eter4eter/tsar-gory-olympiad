@@ -6,6 +6,7 @@ import sqlite3
 import time
 
 from app.domain.media import media_items
+from app.domain.quiz import quiz_image
 from app.domain.run import Run
 from app.domain.scoring import hint_count
 from app.domain.standings import standings
@@ -91,6 +92,7 @@ def _quiz_board(conn, contest, state: dict, role: str) -> dict:
             "category": task.payload.get("category") or "",
             "value": task.payload.get("value") or 0,
             "status": quiz.get("questions", {}).get(task.id, "open"),
+            "image": quiz_image(task.id),
         }
         for task in tasks
     ]

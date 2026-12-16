@@ -5,7 +5,7 @@ from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
 from app.domain.media import media_items
-from app.domain.quiz import buzz, select_question, tick
+from app.domain.quiz import buzz, quiz_image, select_question, tick
 from app.domain.timer import remaining
 from app.store.content import get_contest, get_task, list_tasks
 from app.store.play import (
@@ -97,6 +97,7 @@ def _page(request: Request, conn, team):
                 "category": item.payload.get("category") or "",
                 "value": item.payload.get("value") or 0,
                 "status": (quiz.questions if quiz else {}).get(item.id, "open"),
+                "image": quiz_image(item.id),
             }
             for item in list_tasks(conn, contest.id)
         ]

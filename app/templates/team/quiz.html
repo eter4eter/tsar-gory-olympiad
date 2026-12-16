@@ -36,10 +36,14 @@
               {% if item.status == 'open' %}
                 <button class="quiz-cell" data-task="{{ item.id }}"
                         {% if not is_chooser or quiz.phase != 'select' %}disabled{% endif %}>
-                  {{ item.value }}
+                  <img class="quiz-cell-image" src="/static/img/quiz/{{ item.image }}" alt="">
+                  <span class="quiz-cell-value">{{ item.value }}</span>
                 </button>
               {% else %}
-                <span class="quiz-cell closed">{{ item.value }}</span>
+                <span class="quiz-cell closed">
+                  <img class="quiz-cell-image" src="/static/img/quiz/{{ item.image }}" alt="">
+                  <span class="quiz-cell-value">{{ item.value }}</span>
+                </span>
               {% endif %}
             {% endfor %}
           </div>

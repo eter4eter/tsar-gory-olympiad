@@ -272,7 +272,14 @@
       }
       const cell = document.createElement('div');
       cell.className = 'quiz-cell' + (task.status === 'closed' ? ' closed' : '');
-      cell.textContent = String(task.value);
+      const image = document.createElement('img');
+      image.className = 'quiz-cell-image';
+      image.src = '/static/img/quiz/' + task.image;
+      image.alt = '';
+      const value = document.createElement('span');
+      value.className = 'quiz-cell-value';
+      value.textContent = String(task.value);
+      cell.append(image, value);
       row.append(cell);
     });
   }

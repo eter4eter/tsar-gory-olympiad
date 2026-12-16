@@ -74,8 +74,88 @@ async def test_team_quiz_board_keeps_single_question_category_in_one_row(
     rows = page.text.split('class="quiz-row"')[1:]
     assert len(rows) == 2
     assert ">Б</div>" in rows[1]
-    assert rows[1].count('class="quiz-cell') == 1
+    assert rows[1].count('class="quiz-cell"') == 1
     assert "40" in rows[1]
+
+
+QUIZ_IMAGES = {
+    "asteroid_porous.svg",
+    "asteroid_rugged.svg",
+    "black_hole_accretion.svg",
+    "comet_blue_purple.svg",
+    "constellation_capricorn.svg",
+    "constellation_virgo.svg",
+    "galaxy_spiral.svg",
+    "moon_icy_craters.svg",
+    "nebula_violet.svg",
+    "planet_deep_blue.svg",
+    "planet_gas_giant_rings.svg",
+    "planet_lava_cracked.svg",
+    "planet_purple_ring.svg",
+    "planet_violet_gold_ring.svg",
+}
+
+
+async def test_quiz_board_cells_show_images_and_values(client, seeded_quiz):
+    page = await client.get(f"/team/{seeded_quiz['teams'][0].id}")
+    assert 'class="quiz-cell-image"' in page.text
+    assert 'src="/static/img/quiz/' in page.text
+    assert 'class="quiz-cell-value"' in page.text
+    assert ">30</span>" in page.text
+
+
+def test_quiz_image_mapping_is_stable_and_from_asset_set():
+    from app.domain.quiz import quiz_image
+
+    assert quiz_image("task-1") == quiz_image("task-1")
+    assert quiz_image("task-1") in QUIZ_IMAGES
+    assert len({quiz_image(f"task-{i}") for i in range(50)}) > 1
+
+
+async def test_quiz_images_are_served(client):
+    for name in QUIZ_IMAGES:
+        response = await client.get(f"/static/img/quiz/{name}")
+        assert response.status_code == 200, name
+        assert len(response.content) > 100
+
+
+def test_quiz_board_categories_are_framed_and_values_overlay_images():
+    for path, category_selector, value_selector in (
+        (
+            "app/static/app.css",
+            ".quiz-category {",
+            ".quiz-cell-value {",
+        ),
+        (
+            "app/static/screen.css",
+            '[data-scene="quiz"] .quiz-category {',
+            '[data-scene="quiz"] .quiz-cell-value {',
+        ),
+    ):
+        css = (Path(__file__).resolve().parents[1] / path).read_text()
+        category = css.split(category_selector, 1)[1].split("}", 1)[0]
+        assert "border:" in category
+        assert "border-radius:" in category
+        value = css.split(value_selector, 1)[1].split("}", 1)[0]
+        assert "position: absolute;" in value
+        assert "right:" in value
+        assert "bottom:" in value
+
+
+def test_screen_quiz_cells_render_images_and_values():
+    js = (Path(__file__).resolve().parents[1] / "app/static/screen.js").read_text()
+    grid = js.split("function renderQuizGrid(", 1)[1].split("function renderQuiz(", 1)[0]
+    assert "task.image" in grid
+    assert "quiz-cell-image" in grid
+    assert "quiz-cell-value" in grid
+    assert "task.value" in grid
+
+
+async def test_screen_board_tasks_include_quiz_image(conn, seeded_quiz):
+    board = snapshot(conn, load_run(conn, seeded_quiz["run"].id), "screen")["board"]
+    assert board["tasks"]
+    for task in board["tasks"]:
+        assert task["image"] in QUIZ_IMAGES
 
 
 async def test_team_hides_quiz_grid_while_question_open(
