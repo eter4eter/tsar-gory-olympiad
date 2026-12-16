@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 240 100" role="img" aria-label="Команда 3 — космический корабль">
+<title>Команда 3 — космический корабль</title>
+<defs>
+ <linearGradient id="hull" x1="0" y1="0" x2="0.95" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.42" stop-color="#f7edff"/><stop offset="1" stop-color="#8b9bb7"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4c4ff"/><stop offset="0.5" stop-color="#d14cff"/><stop offset="1" stop-color="#6e2bb5"/></linearGradient>
+ <linearGradient id="flame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d14cff" stop-opacity="0"/><stop offset="0.45" stop-color="#d14cff"/><stop offset="1" stop-color="#f4c4ff"/></linearGradient>
+ <filter id="glow" x="-80%" y="-120%" width="260%" height="340%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- exhaust -->
+<g filter="url(#glow)">
+ <path d="M5 50 L48 38 L64 44 L64 56 L48 62 Z" fill="url(#flame)"/>
+ <path d="M8 50 L47 46 L61 50 L47 54 Z" fill="#ffffff" opacity=".9"/>
+ <path d="M35 43 L58 47 L58 53 L35 57 Z" fill="#d14cff" opacity=".8"/>
+</g>
+<!-- rear engine -->
+<path d="M48 43 L71 43 L79 48 L79 52 L71 57 L48 57 L43 53 L43 47 Z" fill="#202b4b" stroke="#080e22" stroke-width="4" stroke-linejoin="bevel"/>
+<path d="M50 46 L70 46 L75 50 L70 54 L50 54 Z" fill="url(#accent)" stroke="#6e2bb5" stroke-width="1.5"/>
+<!-- wings -->
+<polygon points="72,42 92,24 128,32 116,43" fill="url(#accent)" stroke="#0a1024" stroke-width="5" stroke-linejoin="bevel"/>
+<polyline points="72,42 92,24 128,32" fill="none" stroke="#f4c4ff" stroke-width="2.1" stroke-linejoin="bevel" opacity=".95"/>
+<polygon points="72,58 92,76 128,68 116,57" fill="url(#accent)" stroke="#0a1024" stroke-width="5" stroke-linejoin="bevel"/>
+<polyline points="72,58 92,76 128,68" fill="none" stroke="#f4c4ff" stroke-width="2.1" stroke-linejoin="bevel" opacity=".95"/>
+<polygon points="45,50 70,40 95,34 125,30 159,35 178,43 224,50 178,57 159,65 125,70 95,66 70,60" fill="url(#hull)" stroke="#070d20" stroke-width="6" stroke-linejoin="bevel"/>
+<polygon points="145,39 178,45 197,50 178,55 145,61 132,50" fill="url(#accent)" stroke="#111831" stroke-width="3.5" stroke-linejoin="bevel"/>
+<polygon points="145,41 173,45 184,49 171,50 145,49 138,46" fill="#d9f8ff" opacity=".95"/>
+<polygon points="81,46 113,46 105,49 78,49" fill="#d14cff" stroke="#10172e" stroke-width="1.5"/>
+<polygon points="78,52 113,52 105,55 81,55" fill="#d14cff" stroke="#10172e" stroke-width="1.5"/>
+<!-- panel lines and nose glint -->
+<path d="M186 45 L210 49 L186 51" fill="none" stroke="#f4c4ff" stroke-width="2"/>
+<path d="M103 39 L110 34 L135 34" fill="none" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+<rect x="119" y="48" width="15" height="4" fill="#6e2bb5" opacity=".9"/>
+<rect x="93" y="56" width="10" height="3" fill="#d14cff"/>
+</svg>

@@ -15,6 +15,17 @@ from app.store.content import get_contest, get_task, list_tasks
 from app.store.play import attempt_for, team_deadline
 from app.store.teams import list_teams
 
+TEAM_ROCKETS = (
+    "/static/img/rockets/ship_team1_blue.svg",
+    "/static/img/rockets/ship_team2_cyan.svg",
+    "/static/img/rockets/ship_team3_magenta.svg",
+    "/static/img/rockets/ship_team4_violet.svg",
+    "/static/img/rockets/ship_team5_teal.svg",
+    "/static/img/rockets/ship_team6_yellow.svg",
+    "/static/img/rockets/ship_team7_orange.svg",
+    "/static/img/rockets/ship_team8_pink.svg",
+)
+
 
 def totals(conn: sqlite3.Connection, run: Run) -> dict[str, int]:
     sums = {team.id: 0 for team in list_teams(conn, run.event_id)}
@@ -175,8 +186,9 @@ def snapshot(
                 "name": team.name,
                 "color": team.color,
                 "total": team_totals.get(team.id, 0),
+                "rocket": TEAM_ROCKETS[index % len(TEAM_ROCKETS)],
             }
-            for team in list_teams(conn, run.event_id)
+            for index, team in enumerate(list_teams(conn, run.event_id))
         ],
         "work_remaining": remaining(state.get("work_deadline"), moment),
         "slides": slides,
@@ -195,8 +207,9 @@ def snapshot(
             if state.get("contest_id")
             else None
         )
-    if payload["phase"] == "final":
+    if payload["phase"] in ("results", "round_results", "final"):
         names = {team["id"]: team["name"] for team in payload["teams"]}
+        rockets = {team["id"]: team["rocket"] for team in payload["teams"]}
         ordered = standings([team["id"] for team in payload["teams"]], team_totals)
         payload["board"]["standings"] = [
             {
@@ -204,10 +217,12 @@ def snapshot(
                 "name": names.get(standing.team_id),
                 "place": standing.place,
                 "total": standing.total,
+                "rocket": rockets.get(standing.team_id),
             }
             for standing in ordered
         ]
-        payload["board"]["winner"] = ordered[0].team_id if ordered else None
+        if payload["phase"] == "final":
+            payload["board"]["winner"] = ordered[0].team_id if ordered else None
 
     if role == "team" and team_id:
         payload["teams"] = []

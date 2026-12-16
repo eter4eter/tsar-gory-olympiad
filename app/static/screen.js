@@ -6,6 +6,8 @@
   const timer = document.querySelector('[data-role="timer"]');
   const slide = document.querySelector('[data-role="slide"]');
   const boardBody = document.querySelector('[data-role="board"] tbody');
+  const resultsRating = document.querySelector('[data-role="results-rating"]');
+  const resultsRockets = document.querySelector('[data-role="results-rockets"]');
   const quizBox = document.querySelector('[data-role="quiz"]');
   const quizQuestion = document.querySelector('[data-role="quiz-question"]');
   const quizMedia = document.querySelector('[data-role="quiz-media"]');
@@ -325,6 +327,46 @@
       });
   }
 
+  function renderResults(state) {
+    const standings = (state.board && state.board.standings) || [];
+    if (!standings.length) return;
+    if (resultsRating) {
+      resultsRating.textContent = '';
+      standings.forEach((row) => {
+        const item = document.createElement('li');
+        item.className = 'results-row';
+        const place = document.createElement('span');
+        place.className = 'results-place';
+        place.textContent = String(row.place);
+        const name = document.createElement('span');
+        name.className = 'results-name';
+        name.textContent = row.name || '';
+        const total = document.createElement('span');
+        total.className = 'results-total';
+        total.textContent = String(row.total);
+        item.append(place, name, total);
+        resultsRating.append(item);
+      });
+    }
+    if (resultsRockets) {
+      resultsRockets.textContent = '';
+      standings.slice(0, 8).forEach((row, index) => {
+        const rocket = document.createElement('div');
+        rocket.className = 'results-rocket';
+        rocket.dataset.rank = String(index + 1);
+        const label = document.createElement('span');
+        label.className = 'results-rocket-name';
+        label.textContent = row.name || '';
+        const image = document.createElement('img');
+        image.className = 'results-rocket-image';
+        image.src = row.rocket || '';
+        image.alt = '';
+        rocket.append(label, image);
+        resultsRockets.append(rocket);
+      });
+    }
+  }
+
   let deadline = null;
 
   function renderTimer() {
@@ -576,6 +618,7 @@
     }
     renderTimer();
     if (state.teams) renderBoard(state.teams);
+    renderResults(state);
     if (state.board && state.board.winner && title) {
       const winner = (state.teams || []).find((team) => team.id === state.board.winner);
       if (winner) title.textContent = winner.name + ' — победитель';

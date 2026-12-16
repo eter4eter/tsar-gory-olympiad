@@ -317,3 +317,168 @@ html, body { height: 100%; margin: 0; }
 }
 
 .unlock:disabled { opacity: .5; cursor: default; }
+
+/* экран результатов */
+.results-screen { display: none; }
+.results-screen,
+.results-screen * { box-sizing: border-box; }
+
+[data-phase="results"] .results-screen,
+[data-phase="round_results"] .results-screen,
+[data-phase="final"] .results-screen {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: url("/static/img/back.svg") center / cover no-repeat;
+}
+
+.results-layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 27fr) minmax(0, 73fr);
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 28vh);
+  gap: clamp(.6rem, 1.4vh, 1.1rem) clamp(.8rem, 1.6vw, 1.5rem);
+  padding: clamp(1rem, 2.4vh, 1.8rem) clamp(1rem, 2.2vw, 2.2rem);
+}
+
+.results-window {
+  --frame-border: clamp(.45rem, .8vw, .8rem);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  color: #ffe29a;
+  background: rgba(8, 6, 20, .55);
+  border: var(--frame-border) solid transparent;
+  border-image: url("/static/img/frame_card.svg") 100 fill / var(--frame-border) stretch;
+}
+
+.results-title {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  padding: clamp(.4rem, 1.2vh, .9rem);
+}
+
+.results-title-text {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.4vh, 2.8rem);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #ffe29a;
+  text-shadow: 0 0 22px rgba(244, 185, 66, .35);
+}
+
+.results-rating {
+  grid-column: 1;
+  grid-row: 2;
+  padding: clamp(.5rem, 1.2vh, 1rem);
+  overflow: hidden;
+}
+
+.results-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.15rem, .6vh, .45rem);
+  overflow-y: auto;
+  font-size: clamp(1rem, 2.1vh, 1.65rem);
+}
+
+.results-row {
+  display: grid;
+  grid-template-columns: clamp(1.8rem, 2.6vw, 2.8rem) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .5rem;
+  padding: .25rem .45rem;
+  border-bottom: 1px solid rgba(244, 185, 66, .18);
+}
+
+.results-place { color: #f4c766; font-variant-numeric: tabular-nums; }
+.results-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.results-total { color: #ffe29a; font-variant-numeric: tabular-nums; }
+
+.results-orion {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .4rem;
+  overflow: hidden;
+}
+
+.results-orion-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.results-visual {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(.7rem, 1.8vh, 1.3rem) clamp(.9rem, 1.8vw, 1.6rem);
+  overflow: visible;
+}
+
+.results-flight {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(.5rem, 1vw, 1.1rem);
+  padding-left: clamp(11rem, 15vw, 16rem);
+  box-sizing: border-box;
+}
+
+.results-path { position: relative; width: 100%; }
+.results-path-image { display: block; width: 100%; height: auto; }
+.results-rockets { position: absolute; inset: 0; pointer-events: none; }
+
+.results-rocket {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  transform: translate(-100%, -50%);
+  white-space: nowrap;
+}
+
+.results-rocket-name {
+  font-size: clamp(.85rem, 1.7vh, 1.3rem);
+  color: #ffe29a;
+  text-shadow: 0 0 12px rgba(244, 185, 66, .3);
+}
+
+.results-rocket-image { display: block; width: clamp(3.8rem, 6.5vw, 7rem); height: auto; }
+
+.results-rocket[data-rank="1"] { --x: 92.62%; --y: 3.36%; }
+.results-rocket[data-rank="2"] { --x: 79.03%; --y: 21.61%; }
+.results-rocket[data-rank="3"] { --x: 60.39%; --y: 34.89%; }
+.results-rocket[data-rank="4"] { --x: 48.35%; --y: 47.59%; }
+.results-rocket[data-rank="5"] { --x: 35.53%; --y: 60%; }
+.results-rocket[data-rank="6"] { --x: 23.5%; --y: 71.82%; }
+.results-rocket[data-rank="7"] { --x: 12.82%; --y: 83.21%; }
+.results-rocket[data-rank="8"] { --x: 1.17%; --y: 94.31%; }
+
+.results-mountain {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  align-self: end;
+  object-fit: contain;
+}

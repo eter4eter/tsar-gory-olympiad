@@ -1,0 +1,38 @@
+{% set rows = state.board.get('standings', []) if state.board else [] %}
+<section class="results-screen" data-role="results">
+  <div class="results-layout">
+    <div class="results-window results-title frame-card">
+      <h2 class="results-title-text">Результаты</h2>
+    </div>
+    <div class="results-window results-rating frame-card">
+      <ol class="results-list" data-role="results-rating">
+        {% for row in rows %}
+          <li class="results-row">
+            <span class="results-place">{{ row.place }}</span>
+            <span class="results-name">{{ row.name }}</span>
+            <span class="results-total">{{ row.total }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="results-window results-orion frame-card">
+      <img class="results-orion-image" src="/static/img/orion_yellow.svg" alt="Орион">
+    </div>
+    <div class="results-window results-visual frame-card">
+      <div class="results-flight">
+        <div class="results-path">
+          <img class="results-path-image" src="/static/img/golden_flight_path.svg" alt="">
+          <div class="results-rockets" data-role="results-rockets">
+            {% for row in rows[:8] %}
+              <div class="results-rocket" data-rank="{{ loop.index }}">
+                <span class="results-rocket-name">{{ row.name }}</span>
+                <img class="results-rocket-image" src="{{ row.rocket }}" alt="">
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <img class="results-mountain" src="/static/img/scene/mountain.svg" alt="">
+      </div>
+    </div>
+  </div>
+</section>
