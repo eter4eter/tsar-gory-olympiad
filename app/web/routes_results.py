@@ -3,10 +3,12 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 
+from app.domain.audio import audio_state
 from app.domain.export import results_csv, results_rows
 from app.store.content import get_contest
 from app.store.events import list_events
 from app.store.play import audit, find_run, freeze, save_run, set_computed, unfreeze
+from app.store.settings import get_audio_setting
 from app.web.broadcast import broadcast
 from app.web.deps import Conn
 from app.web.grading import compute_scores
@@ -83,6 +85,9 @@ async def final(request: Request, conn: Conn):
     if run is None:
         raise HTTPException(status_code=404, detail="партия не начата")
     run.state["phase"] = "final"
+    run.state["sound"] = audio_state(
+        get_audio_setting(conn, "final_audio"), "final", time.time()
+    )
     save_run(conn, run)
     audit(conn, run.id, "master", "olympiad_final", {})
     broadcast(request.app, conn, run)
@@ -90,6 +95,10 @@ async def final(request: Request, conn: Conn):
 
 
 SCENES = ("rules", "results", "round_results")
+SCENE_AUDIO = {
+    "results": "results_audio",
+    "round_results": "round_results_audio",
+}
 
 
 @router.post("/master/scene")
@@ -105,6 +114,10 @@ async def scene(request: Request, conn: Conn):
     if phase not in SCENES:
         raise HTTPException(status_code=400, detail="неизвестная сцена")
     run.state["phase"] = phase
+    if phase in SCENE_AUDIO:
+        run.state["sound"] = audio_state(
+            get_audio_setting(conn, SCENE_AUDIO[phase]), phase, time.time()
+        )
     save_run(conn, run)
     audit(conn, run.id, "master", "scene", {"phase": phase})
     broadcast(request.app, conn, run)

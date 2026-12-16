@@ -18,6 +18,87 @@ def _add_payload(conn, contest, **payload):
     return get_contest(conn, contest.id)
 
 
+async def test_settings_page_saves_result_audio(master_client, conn):
+    page = await master_client.get("/master/settings")
+    for name in ("results_audio", "round_results_audio", "final_audio"):
+        assert f'name="{name}"' in page.text
+    await _save_settings(
+        master_client,
+        results_audio="/media/results.mp3",
+        round_results_audio="/media/round1.mp3\n/media/round2.ogg",
+        final_audio="/media/final.wav",
+    )
+    page = await master_client.get("/master/settings")
+    assert "/media/results.mp3" in page.text
+    assert "/media/round1.mp3" in page.text
+    assert "/media/final.wav" in page.text
+
+
+async def test_results_buttons_play_audio_together_with_results(
+    master_client, client, conn, seeded_open
+):
+    await _save_settings(
+        master_client,
+        results_audio="/media/res1.mp3\n/media/res2.ogg",
+        round_results_audio="/media/round.mp3",
+    )
+    response = await master_client.post(
+        "/master/scene", data={"phase": "results"}, follow_redirects=False
+    )
+    assert response.status_code == 303
+    run = find_run(conn, seeded_open["event"].id)
+    assert run.state["phase"] == "results"
+    assert run.state["sound"]["stage"] == "results"
+    assert run.state["sound"]["srcs"] == ["/media/res1.mp3", "/media/res2.ogg"]
+    snap = snapshot(conn, run, "screen")
+    assert snap["phase"] == "results"
+    assert snap["sound"]["srcs"] == ["/media/res1.mp3", "/media/res2.ogg"]
+    page = await client.get("/screen")
+    assert 'data-role="results"' in page.text
+    assert 'data-role="sound-audio"' in page.text
+    assert 'data-srcs="/media/res1.mp3|/media/res2.ogg"' in page.text
+
+    response = await master_client.post(
+        "/master/scene", data={"phase": "round_results"}, follow_redirects=False
+    )
+    assert response.status_code == 303
+    run = load_run(conn, run.id)
+    assert run.state["phase"] == "round_results"
+    assert run.state["sound"]["stage"] == "round_results"
+    assert run.state["sound"]["srcs"] == ["/media/round.mp3"]
+    page = await client.get("/screen")
+    assert 'data-role="results"' in page.text
+    assert 'data-srcs="/media/round.mp3"' in page.text
+
+
+async def test_final_button_plays_audio_together_with_final_results(
+    master_client, client, conn, seeded_open
+):
+    await _save_settings(master_client, final_audio="/media/final.mp3")
+    response = await master_client.post("/master/final", follow_redirects=False)
+    assert response.status_code == 303
+    run = find_run(conn, seeded_open["event"].id)
+    assert run.state["phase"] == "final"
+    assert run.state["sound"]["stage"] == "final"
+    assert run.state["sound"]["srcs"] == ["/media/final.mp3"]
+    page = await client.get("/screen")
+    assert 'data-role="results"' in page.text
+    assert 'data-srcs="/media/final.mp3"' in page.text
+
+
+async def test_results_without_audio_still_shows_results(
+    master_client, conn, seeded_open
+):
+    await _save_settings(master_client, results_audio="")
+    response = await master_client.post(
+        "/master/scene", data={"phase": "results"}, follow_redirects=False
+    )
+    assert response.status_code == 303
+    run = find_run(conn, seeded_open["event"].id)
+    assert run.state["phase"] == "results"
+    assert run.state.get("sound") is None
+
+
 async def test_settings_page_saves_start_pause_resume_audio(master_client, conn):
     page = await master_client.get("/master/settings")
     assert page.status_code == 200

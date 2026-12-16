@@ -5,7 +5,14 @@ import sqlite3
 
 from app.domain.media import audio_sources
 
-AUDIO_KEYS = ("start_audio", "pause_audio", "resume_audio")
+AUDIO_KEYS = (
+    "start_audio",
+    "pause_audio",
+    "resume_audio",
+    "results_audio",
+    "round_results_audio",
+    "final_audio",
+)
 
 
 def get_json(conn: sqlite3.Connection, key: str, default=None):
