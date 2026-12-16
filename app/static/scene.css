@@ -12,7 +12,8 @@
 [data-phase="idle"] .main-scene,
 [data-phase="audio"] .main-scene { display: block; }
 [data-phase="collect"] .main-scene,
-[data-phase="review"] .main-scene { display: block; }
+[data-phase="review"] .main-scene,
+[data-phase="outro"] .main-scene { display: block; }
 
 [data-main-scene="intro"] .main-scene { display: block; }
 [data-main-scene="contest"] .main-scene { display: block; }

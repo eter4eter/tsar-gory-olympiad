@@ -5,6 +5,7 @@ import time
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
+from app.domain.audio import audio_state, quiz_button_audio
 from app.domain.media import media_items
 from app.domain.quiz import judge, judge_partial, tick
 from app.domain.scoring import MANUAL_RUBRICS, hint_count
@@ -29,6 +30,7 @@ from app.store.play import (
     set_override,
     start_run,
 )
+from app.store.settings import get_audio_setting
 from app.store.teams import (
     create_team,
     delete_team,
@@ -43,6 +45,7 @@ from app.web.deps import Conn
 from app.web.quiz_flow import (
     apply_outcome,
     load_quiz,
+    store_pending_quiz,
     store_quiz,
 )
 from app.web.templating import templates
@@ -97,6 +100,30 @@ async def console(request: Request, conn: Conn):
     return templates.TemplateResponse(request, "master/console.html", context)
 
 
+@router.post("/master/olympiad/start")
+async def olympiad_start(request: Request, conn: Conn):
+    event = _event(conn)
+    run = find_run(conn, event.id)
+    if run is not None and run.state.get("phase") not in (None, "idle"):
+        raise HTTPException(status_code=409, detail="олимпиада уже начата")
+    if run is None:
+        run = start_run(conn, event.id)
+    active = run.state.get("audio")
+    if active and active.get("stage") == "start":
+        return _back()
+    srcs = get_audio_setting(conn, "start_audio")
+    now = time.time()
+    if srcs:
+        run.state["phase"] = "idle"
+        run.state["contest_id"] = None
+        run.state["audio"] = audio_state(srcs, "start", now)
+        run.state["sound"] = None
+        save_run(conn, run)
+    audit(conn, run.id, "master", "olympiad_start", {"audio": bool(srcs)})
+    broadcast(request.app, conn, run)
+    return _back()
+
+
 @router.post("/master/run/reset")
 async def run_reset(request: Request, conn: Conn):
     run = _active_run(conn)
@@ -136,8 +163,14 @@ async def close_route(request: Request, contest_id: str, conn: Conn):
 @router.post("/master/contest/{contest_id}/pause")
 async def pause_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
-    run = pause(conn, _run(conn, contest.event_id), now=time.time())
-    audit(conn, run.id, "master", "contest_pause", {"contest_id": contest.id})
+    now = time.time()
+    run = pause(conn, _run(conn, contest.event_id), now=now)
+    if run.state.get("paused_remaining") is not None:
+        run.state["sound"] = audio_state(
+            get_audio_setting(conn, "pause_audio"), "pause", now
+        )
+        save_run(conn, run)
+        audit(conn, run.id, "master", "contest_pause", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -145,8 +178,16 @@ async def pause_route(request: Request, contest_id: str, conn: Conn):
 @router.post("/master/contest/{contest_id}/resume")
 async def resume_route(request: Request, contest_id: str, conn: Conn):
     contest = _contest(conn, contest_id)
-    run = resume(conn, _run(conn, contest.event_id), now=time.time())
-    audit(conn, run.id, "master", "contest_resume", {"contest_id": contest.id})
+    run = _run(conn, contest.event_id)
+    was_paused = run.state.get("paused_remaining") is not None
+    now = time.time()
+    run = resume(conn, run, now=now)
+    if was_paused:
+        run.state["sound"] = audio_state(
+            get_audio_setting(conn, "resume_audio"), "resume", now
+        )
+        save_run(conn, run)
+        audit(conn, run.id, "master", "contest_resume", {"contest_id": contest.id})
     broadcast(request.app, conn, run)
     return _back()
 
@@ -337,9 +378,16 @@ def _active_quiz(conn, run):
     return contest, quiz
 
 
+def _quiz_audio_active(run) -> bool:
+    audio = run.state.get("audio")
+    return bool(audio and audio.get("stage") == "quiz")
+
+
 @router.post("/master/quiz/judge")
 async def quiz_judge(request: Request, conn: Conn):
     run = _active_run(conn)
+    if _quiz_audio_active(run):
+        raise HTTPException(status_code=409, detail="звучит аудио")
     contest, quiz = _active_quiz(conn, run)
     form = await request.form()
     team_id = str(form.get("team_id") or "")
@@ -347,7 +395,10 @@ async def quiz_judge(request: Request, conn: Conn):
     now = time.time()
     task = get_task(conn, quiz.current) if quiz.current else None
     value = int((task.payload or {}).get("value") or 0) if task else 0
+    judged = False
+    audio_srcs = []
     if quiz.phase in ("think", "answering"):
+        judged = True
         if mode == "partial":
             try:
                 points = int(str(form.get("manual") or ""))
@@ -358,6 +409,7 @@ async def quiz_judge(request: Request, conn: Conn):
                     status_code=400, detail=f"балл от 0 до {value}"
                 )
             quiz, outcome = judge_partial(quiz, team_id, points, now)
+            audio_srcs = quiz_button_audio(contest.payload or {}, "partial")
             audit(
                 conn,
                 run.id,
@@ -367,6 +419,8 @@ async def quiz_judge(request: Request, conn: Conn):
             )
         else:
             quiz, outcome = judge(quiz, team_id, mode == "1", value, now)
+            if mode == "1":
+                audio_srcs = quiz_button_audio(contest.payload or {}, "correct")
             audit(
                 conn,
                 run.id,
@@ -376,7 +430,22 @@ async def quiz_judge(request: Request, conn: Conn):
             )
         apply_outcome(conn, run, contest, outcome, now)
     quiz = tick(quiz, now)
-    store_quiz(run, quiz)
+    if judged and mode == "0":
+        run.state["audio"] = None
+        run.state["quiz_wrong_pending"] = quiz.phase == "steal"
+        store_quiz(run, quiz)
+    elif judged and audio_srcs:
+        audio = audio_state(audio_srcs, "quiz", now, contest.id)
+        if audio:
+            run.state["audio"] = audio
+            run.state["quiz_wrong_pending"] = False
+            store_pending_quiz(run, quiz)
+        else:
+            store_quiz(run, quiz)
+    else:
+        if judged:
+            run.state["quiz_wrong_pending"] = False
+        store_quiz(run, quiz)
     save_run(conn, run)
     broadcast(request.app, conn, run)
     return RedirectResponse(f"/master/contest/{contest.id}/review", status_code=303)
@@ -385,8 +454,13 @@ async def quiz_judge(request: Request, conn: Conn):
 @router.post("/master/quiz/tick")
 async def quiz_tick(request: Request, conn: Conn):
     run = _active_run(conn)
+    if _quiz_audio_active(run):
+        raise HTTPException(status_code=409, detail="звучит аудио")
     _, quiz = _active_quiz(conn, run)
-    store_quiz(run, tick(quiz, time.time()))
+    quiz = tick(quiz, time.time())
+    if quiz.phase != "steal":
+        run.state["quiz_wrong_pending"] = False
+    store_quiz(run, quiz)
     save_run(conn, run)
     broadcast(request.app, conn, run)
     return _back()

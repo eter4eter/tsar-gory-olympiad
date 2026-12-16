@@ -153,6 +153,9 @@ def snapshot(
         "server_now": moment,
         "version": str(run.updated_at),
         "phase": state.get("phase"),
+        "audio": state.get("audio"),
+        "sound": state.get("sound"),
+        "paused": state.get("paused_remaining") is not None,
         "contest": (
             {
                 "id": contest.id,

@@ -1,0 +1,24 @@
+{% extends "master/base.html" %}
+{% block content %}
+  <h2 class="h4">Настройки звуков</h2>
+  <form method="post" action="/master/settings" class="card shadow-sm p-3" style="max-width: 48rem;">
+    {% for name, label, hint in [
+      ('start_audio', 'Аудио перед началом олимпиады', 'Проигрываются последовательно при нажатии «Начать олимпиаду»'),
+      ('pause_audio', 'Аудио паузы', 'Проигрываются при нажатии «Пауза»'),
+      ('resume_audio', 'Аудио продолжения', 'Проигрываются при нажатии «Продолжить»'),
+    ] %}
+      <div class="mb-3" data-media-field>
+        <label class="form-label w-100">{{ label }}
+          <span class="d-block small text-secondary">{{ hint }} — по пути на строку</span>
+          <textarea class="form-control font-monospace" name="{{ name }}" rows="2"
+                    data-media-target data-media-append="1">{{ settings.get(name, '') }}</textarea>
+        </label>
+        <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
+      </div>
+    {% endfor %}
+    <div>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+      <a class="btn btn-outline-secondary ms-2" href="/master">← назад к пульту</a>
+    </div>
+  </form>
+{% endblock %}

@@ -19,7 +19,16 @@ from app.store.content import (
 )
 from app.store.events import create_event, list_events, update_event
 from app.store.play import find_run, list_audit
-from app.web.config_forms import build_task, contest_view, parse_payload, parse_rubric, task_items
+from app.store.settings import AUDIO_KEYS, get_audio_settings, save_audio_settings
+from app.store.teams import list_teams
+from app.web.config_forms import (
+    build_task,
+    contest_view,
+    parse_audio_lines,
+    parse_payload,
+    parse_rubric,
+    task_items,
+)
 from app.web.deps import Conn
 from app.web.media import save_upload
 from app.web.templating import templates
@@ -106,7 +115,12 @@ async def contests_page(request: Request, conn: Conn):
     return templates.TemplateResponse(
         request,
         "master/contests.html",
-        {"request": request, "event": event, "views": [contest_view(c) for c in contests]},
+        {
+            "request": request,
+            "event": event,
+            "views": [contest_view(c) for c in contests],
+            "teams": list_teams(conn, event.id),
+        },
     )
 
 
@@ -151,6 +165,29 @@ async def contests_update(contest_id: str, request: Request, conn: Conn):
         raise HTTPException(status_code=400, detail=str(error)) from None
     update_contest(conn, contest_id, **fields)
     return RedirectResponse("/master/contests", status_code=303)
+
+
+@router.get("/master/settings")
+async def settings_page(request: Request, conn: Conn):
+    current = get_audio_settings(conn)
+    texts = {key: "\n".join(srcs) for key, srcs in current.items()}
+    return templates.TemplateResponse(
+        request, "master/settings.html", {"request": request, "settings": texts}
+    )
+
+
+@router.post("/master/settings")
+async def settings_save(request: Request, conn: Conn):
+    form = await request.form()
+    values = {}
+    try:
+        for key in AUDIO_KEYS:
+            if key in form:
+                values[key] = parse_audio_lines(form.get(key))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
+    save_audio_settings(conn, values)
+    return RedirectResponse("/master/settings", status_code=303)
 
 
 @router.get("/master/audit")

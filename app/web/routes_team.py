@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import RedirectResponse, StreamingResponse
 
+from app.domain.audio import audio_state, quiz_button_audio
 from app.domain.media import media_items
 from app.domain.quiz import buzz, quiz_image, select_question, tick
 from app.domain.timer import remaining
@@ -22,7 +23,7 @@ from app.web.config_forms import task_items
 from app.web.contest_flow import all_submitted, close_and_score
 from app.web.deps import Conn
 from app.web.grading import score_attempt
-from app.web.quiz_flow import load_quiz, store_quiz
+from app.web.quiz_flow import load_quiz, store_pending_quiz, store_quiz
 from app.web.templating import templates
 
 router = APIRouter()
@@ -47,13 +48,20 @@ def _context(request: Request, team) -> dict:
 def _page(request: Request, conn, team):
     context = _context(request, team)
     run = find_run(conn, team.event_id)
-    context |= {"version": str(run.updated_at) if run is not None else ""}
+    context |= {
+        "version": str(run.updated_at) if run is not None else "",
+        "contest_audio": run.state.get("audio") if run is not None else None,
+        "sound_audio": run.state.get("sound") if run is not None else None,
+        "server_now": time.time(),
+    }
     if run is None or run.state.get("phase") in (None, "idle"):
         return templates.TemplateResponse(
             request, "team/wait.html", context | {"message": "Ждём начала олимпиады"}
         )
     if run.state.get("paused_remaining") is not None:
-        return templates.TemplateResponse(request, "team/wait.html", context | {"message": "Пауза"})
+        return templates.TemplateResponse(
+            request, "team/pause.html", context | {"loader_text": "Пауза"}
+        )
     if run.state.get("phase") == "audio":
         contest = get_contest(conn, run.state["contest_id"])
         return templates.TemplateResponse(
@@ -61,6 +69,8 @@ def _page(request: Request, conn, team):
             "team/audio.html",
             context | {"contest": contest, "contest_audio": run.state.get("audio") or {}},
         )
+    if run.state.get("phase") == "outro":
+        return templates.TemplateResponse(request, "team/done.html", context)
     if run.state.get("phase") not in ("work",):
         closed = get_contest(conn, run.state["contest_id"]) if run.state.get("contest_id") else None
         if closed is not None and closed.kind in ANSWER_KINDS:
@@ -296,6 +306,11 @@ def _quiz(conn, team):
     return run, contest, quiz
 
 
+def _quiz_audio_active(run) -> bool:
+    audio = run.state.get("audio")
+    return bool(audio and audio.get("stage") == "quiz")
+
+
 @router.post("/team/{code}/quiz/select")
 async def quiz_select(
     code: str,
@@ -305,6 +320,8 @@ async def quiz_select(
 ):
     team = _team(conn, code)
     run, _, quiz = _quiz(conn, team)
+    if _quiz_audio_active(run):
+        raise HTTPException(status_code=409, detail="звучит аудио")
     now = time.time()
     quiz = tick(quiz, now)
     task = get_task(conn, str(payload.get("task_id") or ""))
@@ -313,6 +330,8 @@ async def quiz_select(
     if quiz.phase != "select" or quiz.chooser != team.id:
         raise HTTPException(status_code=409, detail="сейчас выбирает другая команда")
     quiz = select_question(quiz, task.id, team.id, int(task.payload.get("value") or 0), now)
+    run.state["quiz_wrong_pending"] = False
+    run.state["pending_quiz"] = None
     store_quiz(run, quiz)
     save_run(conn, run)
     broadcast(request.app, conn, run)
@@ -322,7 +341,9 @@ async def quiz_select(
 @router.post("/team/{code}/buzz")
 async def quiz_buzz(code: str, request: Request, conn: Conn):
     team = _team(conn, code)
-    run, _, quiz = _quiz(conn, team)
+    run, contest, quiz = _quiz(conn, team)
+    if _quiz_audio_active(run):
+        raise HTTPException(status_code=409, detail="звучит аудио")
     now = time.time()
     quiz = tick(quiz, now)
     if quiz.phase != "steal":
@@ -330,6 +351,16 @@ async def quiz_buzz(code: str, request: Request, conn: Conn):
     quiz = buzz(quiz, team.id, now)
     if quiz.buzz != team.id:
         raise HTTPException(status_code=409, detail="перехват уже занят")
+    if run.state.get("quiz_wrong_pending"):
+        run.state["quiz_wrong_pending"] = False
+        srcs = quiz_button_audio(contest.payload or {}, "wrong", team.id)
+        audio = audio_state(srcs, "quiz", now, contest.id)
+        if audio:
+            run.state["audio"] = audio
+            store_pending_quiz(run, quiz)
+            save_run(conn, run)
+            broadcast(request.app, conn, run)
+            return {"ok": True}
     store_quiz(run, quiz)
     save_run(conn, run)
     broadcast(request.app, conn, run)

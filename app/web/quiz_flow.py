@@ -36,6 +36,10 @@ def store_quiz(run: Run, quiz: QuizState) -> None:
     run.state["quiz"] = asdict(quiz)
 
 
+def store_pending_quiz(run: Run, quiz: QuizState) -> None:
+    run.state["pending_quiz"] = asdict(quiz)
+
+
 def add_points(
     conn: sqlite3.Connection, run: Run, contest, team_id: str, delta: int, now: float
 ) -> None:

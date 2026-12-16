@@ -1,5 +1,15 @@
+{% set audio_contest = (contest_audio.get('contest_id') if contest_audio else '') or (contest.id if contest is defined and contest else '') %}
 <audio data-role="contest-audio" hidden
-       {% if contest_audio and contest %}data-srcs="{{ (contest_audio.get('srcs') or []) | join('|') }}" data-contest="{{ contest.id }}" data-started="{{ contest_audio.get('started_at') or '' }}"{% endif %}></audio>
+       {% if contest_audio %}data-srcs="{{ (contest_audio.get('srcs') or []) | join('|') }}"
+       data-key="{{ contest_audio.get('key') or '' }}"
+       data-stage="{{ contest_audio.get('stage') or 'intro' }}"
+       data-contest="{{ audio_contest }}"
+       data-started="{{ contest_audio.get('started_at') or '' }}"{% endif %}></audio>
 <div class="contest-audio-popup" data-role="contest-audio-popup" hidden>
   <img src="/static/img/orion_animation_smooth.webp" alt="">
 </div>
+<audio data-role="sound-audio" hidden
+       {% if sound_audio %}data-srcs="{{ (sound_audio.get('srcs') or []) | join('|') }}"
+       data-key="{{ sound_audio.get('key') or '' }}"
+       data-started="{{ sound_audio.get('started_at') or '' }}"
+       data-server-now="{{ server_now if server_now is defined else '' }}"{% endif %}></audio>

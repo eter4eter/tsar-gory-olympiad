@@ -24,7 +24,7 @@
   const orbitItems = Array.from(document.querySelectorAll('.orbit-item'));
   const reducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MAIN_SCENE_PHASES = ['idle', 'collect', 'review', 'audio'];
+  const MAIN_SCENE_PHASES = ['idle', 'collect', 'review', 'audio', 'outro'];
   const ORBIT_STEP = (Math.PI * 2) / 5;
   const ORBIT_PERIOD_MS = 48000;
   const ORBIT_RING_RX = 0.468;
@@ -298,6 +298,8 @@
   const MESSAGES = {
     idle: 'Скоро начало',
     rules: 'Правила конкурса',
+    audio: 'Правила конкурса',
+    outro: 'Жюри оценивает',
     collect: 'Жюри оценивает',
     review: 'Жюри оценивает',
     results: 'Итоги конкурса',
@@ -533,6 +535,12 @@
   setInterval(renderSlide, 1000);
 
   function apply(state, initial = false) {
+    const paused = Boolean(state.paused);
+    if (!initial && (body.dataset.paused === 'yes') !== paused) {
+      location.reload();
+      return;
+    }
+    body.dataset.paused = paused ? 'yes' : 'no';
     const prevPhase = body.dataset.phase;
     body.dataset.phase = state.phase || 'idle';
     if (title && state.contest) title.textContent = state.contest.title;
@@ -576,10 +584,8 @@
     renderVideo(state.board);
     renderVoice(state.voice);
     if (window.ContestAudio) {
-      window.ContestAudio.render(
-        state.contest ? state.contest.audio : null,
-        state.contest ? state.contest.id : null
-      );
+      window.ContestAudio.render(state.audio || null);
+      if (state.sound) window.ContestAudio.renderSound(state.sound, state.server_now);
     }
     if (state.phase === 'audio' && state.contest) {
       if (prevPhase !== 'audio' || (initial && !intro)) {

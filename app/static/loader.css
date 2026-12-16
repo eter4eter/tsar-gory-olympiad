@@ -25,6 +25,15 @@
   text-align: center;
 }
 
+.screen-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: rgba(7, 5, 18, .96);
+}
+
 @keyframes loader-spin { to { transform: rotate(-360deg); } }
 
 @media (prefers-reduced-motion: reduce) {

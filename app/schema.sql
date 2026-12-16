@@ -87,3 +87,8 @@ CREATE TABLE IF NOT EXISTS audit (
     kind TEXT NOT NULL,
     payload TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);

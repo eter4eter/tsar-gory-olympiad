@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import itertools
 
-from app.domain.media import audio_kind, media_kind
+from app.domain.media import audio_kind, audio_sources, media_kind
 from app.domain.rank import DEFAULT_PLACE_POINTS
 from app.domain.scoring import DEFAULT_MATRIX, MANUAL_RUBRICS
 
@@ -52,16 +52,42 @@ def parse_rubric(kind: str, form, existing: dict) -> dict:
     return rubric
 
 
+def parse_audio_lines(value) -> list[str]:
+    lines = _lines(value)
+    if any(audio_kind(path) is None for path in lines):
+        raise ValueError("аудио — файл mp3, wav, ogg, m4a или aac")
+    return lines
+
+
+def _save_audio_field(form, payload: dict, field: str) -> None:
+    if field not in form:
+        return
+    audios = parse_audio_lines(form.get(field))
+    if audios:
+        payload[field] = audios
+    else:
+        payload.pop(field, None)
+
+
 def parse_payload(form, existing: dict) -> dict:
     payload = dict(existing or {})
-    if "audio" in form:
-        audios = _lines(form.get("audio"))
-        if any(audio_kind(path) is None for path in audios):
-            raise ValueError("аудио — файл mp3, wav, ogg, m4a или aac")
-        if audios:
-            payload["audio"] = audios
+    for field in ("audio", "outro_audio", "quiz_correct_audio", "quiz_partial_audio"):
+        _save_audio_field(form, payload, field)
+    wrong_fields = [name for name in form if name.startswith("quiz_wrong_audio_")]
+    if wrong_fields:
+        raw_wrong = payload.get("quiz_wrong_audio")
+        wrong = dict(raw_wrong) if isinstance(raw_wrong, dict) else {}
+        for name in wrong_fields:
+            team_id = name.removeprefix("quiz_wrong_audio_")
+            audios = parse_audio_lines(form.get(name))
+            if audios:
+                wrong[team_id] = audios
+            else:
+                wrong.pop(team_id, None)
+        if wrong:
+            payload["quiz_wrong_audio"] = wrong
         else:
-            payload.pop("audio", None)
+            payload.pop("quiz_wrong_audio", None)
     if "slides_images" in form:
         images = _lines(form.get("slides_images"))
         seconds = _int(str(form.get("slides_seconds") or "0").strip())
@@ -280,11 +306,14 @@ def contest_view(contest) -> dict:
     for index, value in enumerate((rubric.get("places") or [])[:8]):
         places[index] = _int(value)
     slides = payload.get("slides") or {}
-    raw_audio = payload.get("audio")
-    audio_text = (
-        "\n".join(str(item) for item in raw_audio)
-        if isinstance(raw_audio, list)
-        else str(raw_audio or "")
+    raw_wrong = payload.get("quiz_wrong_audio")
+    wrong = (
+        {
+            team_id: "\n".join(audio_sources(paths))
+            for team_id, paths in raw_wrong.items()
+        }
+        if isinstance(raw_wrong, dict)
+        else {}
     )
     return {
         "contest": contest,
@@ -294,5 +323,9 @@ def contest_view(contest) -> dict:
         "slides": slides,
         "images_text": "\n".join(slides.get("images") or []),
         "voice": payload.get("voice") or [],
-        "audio": audio_text,
+        "audio": "\n".join(audio_sources(payload.get("audio"))),
+        "outro_audio": "\n".join(audio_sources(payload.get("outro_audio"))),
+        "quiz_correct_audio": "\n".join(audio_sources(payload.get("quiz_correct_audio"))),
+        "quiz_partial_audio": "\n".join(audio_sources(payload.get("quiz_partial_audio"))),
+        "quiz_wrong_audio": wrong,
     }

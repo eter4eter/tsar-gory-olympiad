@@ -69,6 +69,43 @@
           <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
         </div>
 
+        <div class="col-12 mt-3" data-media-field>
+          <label>Аудио завершения конкурса, по пути на строку (проигрываются перед показом правильных ответов)
+            <textarea class="form-control font-monospace" name="outro_audio" rows="2"
+                      data-media-target data-media-append="1">{{ view.outro_audio }}</textarea>
+          </label>
+          <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
+        </div>
+
+        {% if contest.kind == 'quiz_board' %}
+          <fieldset class="col-12 mt-3">
+            <legend class="fs-6">Аудио кнопок «Свояка»</legend>
+            <div class="mb-3" data-media-field>
+              <label>Верно, по пути на строку
+                <textarea class="form-control font-monospace" name="quiz_correct_audio" rows="2"
+                          data-media-target data-media-append="1">{{ view.quiz_correct_audio }}</textarea>
+              </label>
+              <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
+            </div>
+            <div class="mb-3" data-media-field>
+              <label>Частично верно, по пути на строку
+                <textarea class="form-control font-monospace" name="quiz_partial_audio" rows="2"
+                          data-media-target data-media-append="1">{{ view.quiz_partial_audio }}</textarea>
+              </label>
+              <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
+            </div>
+            {% for team in teams %}
+              <div class="mb-3" data-media-field>
+                <label>Неверно — аудио для следующей отвечающей команды «{{ team.name }}», по пути на строку
+                  <textarea class="form-control font-monospace" name="quiz_wrong_audio_{{ team.id }}" rows="2"
+                            data-media-target data-media-append="1">{{ view.quiz_wrong_audio.get(team.id, '') }}</textarea>
+                </label>
+                <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
+              </div>
+            {% endfor %}
+          </fieldset>
+        {% endif %}
+
         <fieldset class="col-12 mt-3" data-media-field>
           <legend class="fs-6">Слайдшоу</legend>
           <div class="row g-2">

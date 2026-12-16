@@ -22,6 +22,16 @@ def audio_kind(path: str) -> str | None:
     return "audio" if suffix in AUDIO_SUFFIXES else None
 
 
+def audio_sources(value) -> list[str]:
+    if isinstance(value, str):
+        raw = [value]
+    elif isinstance(value, (list, tuple)):
+        raw = value
+    else:
+        raw = []
+    return [str(item).strip() for item in raw if str(item or "").strip()]
+
+
 def media_items(paths) -> list[dict]:
     items = []
     for path in paths or []:

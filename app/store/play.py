@@ -6,6 +6,8 @@ import secrets
 import sqlite3
 import time
 
+from app.domain.audio import audio_state
+from app.domain.media import audio_sources
 from app.domain.models import Contest
 from app.domain.run import Run, fresh_state
 from app.domain.timer import deadline, is_over
@@ -80,15 +82,8 @@ def open_contest(
             " VALUES(?, ?, ?, ?)",
             (run.id, contest.id, team_id, task_id),
         )
-    raw_audio = (contest.payload or {}).get("audio")
-    if isinstance(raw_audio, str):
-        raw_audio = [raw_audio]
-    audio_srcs = (
-        [str(item).strip() for item in raw_audio if str(item or "").strip()]
-        if isinstance(raw_audio, list)
-        else []
-    )
-    audio = {"srcs": audio_srcs, "started_at": now} if audio_srcs else None
+    audio_srcs = audio_sources((contest.payload or {}).get("audio"))
+    audio = audio_state(audio_srcs, "intro", now, contest.id)
     work_deadline = (
         None
         if audio or contest.kind == "video_question"
@@ -99,6 +94,9 @@ def open_contest(
             "contest_id": contest.id,
             "phase": "audio" if audio else "work",
             "audio": audio,
+            "sound": None,
+            "pending_quiz": None,
+            "quiz_wrong_pending": False,
             "work_deadline": work_deadline,
             "paused_remaining": None,
             "extensions": {},
@@ -125,6 +123,9 @@ def close_contest(conn: sqlite3.Connection, run: Run, now: float) -> Run:
     run.state["phase"] = "collect"
     run.state["paused_remaining"] = None
     run.state["audio"] = None
+    run.state["sound"] = None
+    run.state["pending_quiz"] = None
+    run.state["quiz_wrong_pending"] = False
     save_run(conn, run)
     return run
 
