@@ -149,11 +149,11 @@ async def test_start_olympiad_button_plays_multiple_start_audio_with_orion(
     assert snap["audio"]["srcs"] == ["/media/start1.mp3", "/media/start2.ogg"]
     screen = await client.get("/screen")
     assert 'data-srcs="/media/start1.mp3|/media/start2.ogg"' in screen.text
-    assert "/static/img/orion_animation_smooth.webp" in screen.text
+    assert "/static/img/crystal_orbit_talking.svg" in screen.text
     team = seeded_event["teams"][0]
     team_page = await client.get(f"/team/{team.id}")
     assert 'data-srcs="/media/start1.mp3|/media/start2.ogg"' in team_page.text
-    assert "/static/img/orion_animation_smooth.webp" in team_page.text
+    assert "/static/img/crystal_orbit_talking.svg" in team_page.text
 
     finished = await client.post(
         "/screen/audio/finished", json={"key": audio_key, "stage": "start"}
@@ -252,7 +252,7 @@ async def test_contest_closing_audio_plays_before_correct_answers(
     assert "кетоацидоз" not in page.text
     assert 'data-role="main-scene"' in page.text
     assert 'data-srcs="/media/end1.mp3|/media/end2.ogg"' in page.text
-    assert "/static/img/orion_animation_smooth.webp" in page.text
+    assert "/static/img/crystal_orbit_talking.svg" in page.text
     screen = await client.get("/screen")
     assert 'data-srcs="/media/end1.mp3|/media/end2.ogg"' in screen.text
 

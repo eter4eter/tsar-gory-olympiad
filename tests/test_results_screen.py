@@ -31,7 +31,7 @@ async def test_results_assets_are_served(client):
         "/static/img/back.svg",
         "/static/img/golden_flight_path.svg",
         "/static/img/scene/mountain.svg",
-        "/static/img/orion_yellow.svg",
+        "/static/img/crystal_orbit_talking.svg",
         "/static/img/rockets/ship_team1_blue.svg",
     ]
     for path in paths:
@@ -49,7 +49,10 @@ async def test_results_screen_renders_rating_orion_mountain_path_and_rockets(
     assert page.status_code == 200
     assert 'data-role="results"' in html
     assert ">Результаты<" in html
-    assert "/static/img/orion_yellow.svg" in html
+    assert (
+        'class="results-orion-image" src="/static/img/crystal_orbit_talking.svg"' in html
+    )
+    assert "/static/img/orion_yellow.svg" not in html
     assert "/static/img/scene/mountain.svg" in html
     assert "/static/img/golden_flight_path.svg" in html
     assert html.count('class="results-rocket"') == 8

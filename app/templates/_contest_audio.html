@@ -6,7 +6,7 @@
        data-contest="{{ audio_contest }}"
        data-started="{{ contest_audio.get('started_at') or '' }}"{% endif %}></audio>
 <div class="contest-audio-popup" data-role="contest-audio-popup" hidden>
-  <img src="/static/img/orion_animation_smooth.webp" alt="">
+  <img src="/static/img/crystal_orbit_talking.svg" alt="">
 </div>
 <audio data-role="sound-audio" hidden
        {% if sound_audio %}data-srcs="{{ (sound_audio.get('srcs') or []) | join('|') }}"

@@ -100,7 +100,7 @@ async def test_open_with_audio_waits_for_all_audio_finish_before_work(
     assert 'data-role="contest-audio"' in page.text
     assert 'data-srcs="/media/intro.mp3|/media/rules2.ogg"' in page.text
     assert 'data-audio-kind="free_text"' in page.text
-    assert "/static/img/orion_animation_smooth.webp" in page.text
+    assert "/static/img/crystal_orbit_talking.svg" in page.text
     assert "Что это?" not in page.text
     blocked = await client.post(f"/team/{team.id}/answer", json={"text": "рано"})
     assert blocked.status_code == 409
@@ -108,7 +108,7 @@ async def test_open_with_audio_waits_for_all_audio_finish_before_work(
     screen = await client.get("/screen")
     assert 'data-role="contest-audio"' in screen.text
     assert 'data-srcs="/media/intro.mp3|/media/rules2.ogg"' in screen.text
-    assert "/static/img/orion_animation_smooth.webp" in screen.text
+    assert "/static/img/crystal_orbit_talking.svg" in screen.text
 
     before = time.time()
     finished = await client.post(
@@ -163,7 +163,7 @@ async def test_audio_finish_starts_quiz_board(
 
 
 async def test_audio_asset_is_served_and_popup_has_no_background(client):
-    asset = await client.get("/static/img/orion_animation_smooth.webp")
+    asset = await client.get("/static/img/crystal_orbit_talking.svg")
     assert asset.status_code == 200
     assert len(asset.content) > 100
     css = (ROOT / "app/static/audio.css").read_text(encoding="utf-8")
