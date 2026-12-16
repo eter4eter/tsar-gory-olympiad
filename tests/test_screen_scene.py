@@ -109,6 +109,12 @@ def test_screen_css_shows_timer_over_contest_main_scene():
     assert "z-index: 12;" in rule
 
 
+def test_contest_scene_hides_title_in_top_left_corner():
+    css = (ROOT / "app/static/screen.css").read_text(encoding="utf-8")
+    rule = css.split('[data-main-scene="contest"] .scene-title {', 1)[1]
+    assert "display: none;" in rule.split("}", 1)[0]
+
+
 def test_screen_js_has_contest_intro():
     js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
     assert "INTRO_MS = 2500" in js

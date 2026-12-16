@@ -147,6 +147,8 @@ html, body { height: 100%; margin: 0; }
 
 [data-main-scene="contest"] .slide { display: none; }
 
+[data-main-scene="contest"] .scene-title { display: none; }
+
 [data-phase="results"] .board,
 [data-phase="round_results"] .board,
 [data-phase="final"] .board { display: table; }
