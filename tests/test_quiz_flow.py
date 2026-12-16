@@ -180,6 +180,15 @@ def test_screen_quiz_cells_render_images_and_values():
     assert "setProperty('--quiz-rows'" in grid
 
 
+def test_screen_quiz_grid_groups_same_category_like_team():
+    js = (Path(__file__).resolve().parents[1] / "app/static/screen.js").read_text()
+    grid = js.split("function renderQuizGrid(", 1)[1].split("function renderQuiz(", 1)[0]
+    assert "task.category !== category" not in grid
+    assert "new Map()" in grid
+    assert "rowsByCategory.get(task.category)" in grid
+    assert "setProperty('--quiz-rows', String(rows.length || 1))" in grid
+
+
 def test_quiz_cells_are_unframed_and_rows_fit_screen():
     css = (Path(__file__).resolve().parents[1] / "app/static/quiz.css").read_text()
     board = css.split(".quiz-board {", 1)[1].split("}", 1)[0]

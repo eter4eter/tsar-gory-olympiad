@@ -348,19 +348,19 @@
   }
 
   function renderQuizGrid(tasks) {
-    let category = null;
-    let row = null;
-    let rows = 0;
+    const rows = [];
+    const rowsByCategory = new Map();
     tasks.forEach((task) => {
-      if (task.category !== category) {
-        category = task.category;
+      let row = rowsByCategory.get(task.category);
+      if (!row) {
         row = document.createElement('div');
         row.className = 'quiz-row';
-        rows += 1;
         const head = document.createElement('div');
         head.className = 'quiz-category';
-        head.textContent = category;
+        head.textContent = task.category;
         row.append(head);
+        rowsByCategory.set(task.category, row);
+        rows.push(row);
         quizBox.append(row);
       }
       const cell = document.createElement('div');
@@ -375,7 +375,7 @@
       cell.append(image, value);
       row.append(cell);
     });
-    quizBox.style.setProperty('--quiz-rows', String(rows || 1));
+    quizBox.style.setProperty('--quiz-rows', String(rows.length || 1));
   }
 
   function renderQuiz(board, state) {
