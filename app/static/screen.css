@@ -149,6 +149,9 @@ html, body { height: 100%; margin: 0; }
 
 [data-main-scene="contest"] .scene-title { display: none; }
 
+[data-main-scene="intro"] .scene-description,
+[data-main-scene="contest"] .scene-description { display: none; }
+
 [data-phase="results"] .board,
 [data-phase="round_results"] .board,
 [data-phase="final"] .board { display: table; }
@@ -332,8 +335,12 @@ html, body { height: 100%; margin: 0; }
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: url("/static/img/back.svg") 0 0 / 100% 100% no-repeat;
+  background: #070512 url("/static/img/results/back.svg") 0 0 / 100% 100% no-repeat;
 }
+
+[data-phase="results"] .stage,
+[data-phase="round_results"] .stage,
+[data-phase="final"] .stage { display: none; }
 
 .results-layout {
   position: absolute;
