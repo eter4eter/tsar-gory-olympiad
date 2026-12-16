@@ -47,6 +47,7 @@
   let orbitOffsetMs = 0;
   let intro = null;
   let introTimer = null;
+  let audioHold = false;
 
   function normalizeAngle(angle) {
     const full = Math.PI * 2;
@@ -161,7 +162,7 @@
   }
 
   function startIntro(kind, animate = true) {
-    const persistent = CONTEST_SCENE_KINDS.includes(kind);
+    const persistent = audioHold || CONTEST_SCENE_KINDS.includes(kind);
     if (reducedMotion && !persistent) return;
     const objectName = INTRO_OBJECT_BY_KIND[kind];
     if (!objectName) return;
@@ -213,6 +214,20 @@
     ) {
       videoEl.play().catch(() => {});
     }
+  }
+
+  function startAudioIntro(kind, animate = true) {
+    audioHold = true;
+    startIntro(kind, animate);
+    audioHold = false;
+  }
+
+  function clearAudioIntro() {
+    if (introTimer) clearTimeout(introTimer);
+    introTimer = null;
+    intro = null;
+    stopOrbit();
+    delete body.dataset.mainScene;
   }
 
   function holdContestScene() {
@@ -566,8 +581,16 @@
         state.contest ? state.contest.id : null
       );
     }
-    if (state.phase === 'work' && state.contest) {
-      if (prevPhase !== 'work' || initial) {
+    if (state.phase === 'audio' && state.contest) {
+      if (prevPhase !== 'audio' || (initial && !intro)) {
+        startAudioIntro(state.contest.kind, !initial);
+      }
+    } else if (state.phase === 'work' && state.contest) {
+      if (prevPhase === 'audio' && intro) {
+        if (!CONTEST_SCENE_KINDS.includes(state.contest.kind)) {
+          clearAudioIntro();
+        }
+      } else if (prevPhase !== 'work' || initial) {
         if (CONTEST_SCENE_KINDS.includes(state.contest.kind)) {
           startIntro(state.contest.kind, !initial);
         } else if (!initial && !reducedMotion) {

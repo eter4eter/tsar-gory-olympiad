@@ -14,8 +14,10 @@ def test_audio_kind_is_case_insensitive_and_separate_from_question_media():
     assert audio_kind("/media/intro.png") is None
 
 
-def _add_audio(conn, contest, src="/media/intro.mp3"):
-    update_contest(conn, contest.id, payload={**(contest.payload or {}), "audio": src})
+def _add_audio(conn, contest, srcs=("/media/intro.mp3", "/media/rules2.ogg")):
+    if isinstance(srcs, str):
+        srcs = [srcs]
+    update_contest(conn, contest.id, payload={**(contest.payload or {}), "audio": list(srcs)})
     return get_contest(conn, contest.id)
 
 
@@ -26,10 +28,11 @@ async def test_contests_page_has_audio_upload_for_all_contest_kinds(
     assert page.status_code == 200
     assert page.text.count('name="audio"') >= len(seeded_full["contests"])
     assert 'accept="audio/*"' in page.text
-    assert "Аудио конкурса" in page.text
+    assert 'data-media-append="1"' in page.text
+    assert "Аудио правил" in page.text
 
 
-async def test_contest_audio_saved_and_removed_for_all_contest_kinds(
+async def test_contest_audio_list_saved_and_removed_for_all_contest_kinds(
     master_client, conn, seeded_full
 ):
     for contest in seeded_full["contests"]:
@@ -38,13 +41,16 @@ async def test_contest_audio_saved_and_removed_for_all_contest_kinds(
             "work_seconds": str(contest.work_seconds or 0),
             "round_no": str(contest.round_no),
             "order_no": str(contest.order_no),
-            "audio": "/media/intro.mp3",
+            "audio": "/media/intro.mp3\n/media/rules2.ogg",
         }
         saved = await master_client.post(
             f"/master/contests/{contest.id}", data=data, follow_redirects=False
         )
         assert saved.status_code == 303, contest.kind
-        assert get_contest(conn, contest.id).payload["audio"] == "/media/intro.mp3", contest.kind
+        assert get_contest(conn, contest.id).payload["audio"] == [
+            "/media/intro.mp3",
+            "/media/rules2.ogg",
+        ], contest.kind
         removed = await master_client.post(
             f"/master/contests/{contest.id}",
             data={**data, "audio": ""},
@@ -71,7 +77,7 @@ async def test_contest_audio_rejects_non_audio_file(master_client, seeded_full):
     assert "аудио — файл" in response.text
 
 
-async def test_open_with_audio_waits_for_audio_finish_before_work(
+async def test_open_with_audio_waits_for_all_audio_finish_before_work(
     master_client, client, conn, seeded_event
 ):
     contest = _add_audio(conn, seeded_event["c2"])
@@ -84,11 +90,16 @@ async def test_open_with_audio_waits_for_audio_finish_before_work(
     snap = snapshot(conn, run, "screen")
     assert snap["phase"] == "audio"
     assert snap["work_remaining"] == 0
-    assert snap["contest"]["audio"]["src"] == "/media/intro.mp3"
+    assert snap["contest"]["audio"]["srcs"] == [
+        "/media/intro.mp3",
+        "/media/rules2.ogg",
+    ]
 
     team = seeded_event["teams"][0]
     page = await client.get(f"/team/{team.id}")
     assert 'data-role="contest-audio"' in page.text
+    assert 'data-srcs="/media/intro.mp3|/media/rules2.ogg"' in page.text
+    assert 'data-audio-kind="free_text"' in page.text
     assert "/static/img/orion_animation_smooth.webp" in page.text
     assert "Что это?" not in page.text
     blocked = await client.post(f"/team/{team.id}/answer", json={"text": "рано"})
@@ -96,6 +107,7 @@ async def test_open_with_audio_waits_for_audio_finish_before_work(
 
     screen = await client.get("/screen")
     assert 'data-role="contest-audio"' in screen.text
+    assert 'data-srcs="/media/intro.mp3|/media/rules2.ogg"' in screen.text
     assert "/static/img/orion_animation_smooth.webp" in screen.text
 
     before = time.time()
@@ -115,6 +127,19 @@ async def test_open_with_audio_waits_for_audio_finish_before_work(
     again = await client.post("/screen/audio/finished", json={"contest_id": contest.id})
     assert again.status_code == 200
     assert load_run(conn, run.id).state["work_deadline"] == deadline
+
+
+async def test_open_accepts_legacy_single_audio_string(master_client, conn, seeded_event):
+    contest = seeded_event["c2"]
+    update_contest(
+        conn,
+        contest.id,
+        payload={**(contest.payload or {}), "audio": "/media/legacy.mp3"},
+    )
+    await master_client.post(f"/master/contest/{contest.id}/open", follow_redirects=False)
+    run = find_run(conn, seeded_event["event"].id)
+    assert run.state["phase"] == "audio"
+    assert run.state["audio"]["srcs"] == ["/media/legacy.mp3"]
 
 
 async def test_audio_finish_starts_quiz_board(
@@ -158,9 +183,21 @@ async def test_audio_asset_is_served_and_popup_has_no_background(client):
     assert "ContestAudio" in screen_js
     audio_js = (ROOT / "app/static/contest-audio.js").read_text(encoding="utf-8")
     assert "/screen/audio/finished" in audio_js
-    assert "audioEl.play()" in audio_js
+    assert "audioEl.onended" in audio_js
+    assert "sources" in audio_js
     scene_css = (ROOT / "app/static/scene.css").read_text(encoding="utf-8")
     assert '[data-phase="audio"] .main-scene { display: block; }' in scene_css
+
+
+async def test_audio_keeps_enlarged_contest_planet_intro_until_finished():
+    js = (ROOT / "app/static/screen.js").read_text(encoding="utf-8")
+    assert "function startAudioIntro(kind, animate = true)" in js
+    assert "startAudioIntro(state.contest.kind, !initial);" in js
+    assert "function clearAudioIntro()" in js
+    assert "clearAudioIntro();" in js
+    team_js = (ROOT / "app/static/team-scene.js").read_text(encoding="utf-8")
+    assert "INTRO_SCALE = 2.6" in team_js
+    assert "document.body.dataset.audioKind" in team_js
 
 
 async def test_audio_is_ignored_for_contests_without_audio(master_client, conn, seeded_event):

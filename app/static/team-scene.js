@@ -11,6 +11,15 @@
   const ORBIT_RING_RY = 0.392;
   const ORBIT_SCALE_MIN = 0.7;
   const ORBIT_SCALE_MAX = 1.3;
+  const INTRO_SCALE = 2.6;
+  const INTRO_OBJECT_BY_KIND = {
+    quiz_board: 'black_hole',
+    multi_choice3: 'lava',
+    free_text: 'blue',
+    video_question: 'ocean',
+    single_choice: 'violet'
+  };
+  const audioObject = INTRO_OBJECT_BY_KIND[document.body.dataset.audioKind];
   let orbitFrame = 0;
 
   function orbitGeometry() {
@@ -29,14 +38,18 @@
     if (!orbitRing || !orbitItems.length) return;
     const geometry = orbitGeometry();
     if (!geometry) return;
-    const base = reducedMotion
+    const base = reducedMotion || audioObject
       ? Math.PI / 2
       : ((now % ORBIT_PERIOD_MS) / ORBIT_PERIOD_MS) * Math.PI * 2;
     orbitItems.forEach((item, index) => {
       const theta = base + index * ORBIT_STEP;
       const depth = (Math.sin(theta) + 1) / 2;
-      const scale = ORBIT_SCALE_MIN + (ORBIT_SCALE_MAX - ORBIT_SCALE_MIN) * depth;
-      const front = Math.sin(theta) > 0;
+      let scale = ORBIT_SCALE_MIN + (ORBIT_SCALE_MAX - ORBIT_SCALE_MIN) * depth;
+      let front = Math.sin(theta) > 0;
+      if (audioObject && item.dataset.object === audioObject) {
+        scale = INTRO_SCALE;
+        front = true;
+      }
       item.classList.toggle('is-near', front);
       const x = geometry.cx + geometry.rx * Math.cos(theta);
       const y = geometry.cy + geometry.ry * Math.sin(theta);
@@ -58,5 +71,5 @@
   }
 
   renderOrbit(performance.now());
-  if (!reducedMotion) orbitFrame = requestAnimationFrame(tick);
+  if (!reducedMotion && !audioObject) orbitFrame = requestAnimationFrame(tick);
 })();

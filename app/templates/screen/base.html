@@ -29,6 +29,7 @@
     {% include "screen/quiz.html" %}
     {% include "screen/video.html" %}
     {% include "screen/voice.html" %}
+    {% set contest = state.contest %}
     {% set contest_audio = state.contest.audio if state.contest else none %}
     {% include "_contest_audio.html" %}
     <table class="board" data-role="board">

@@ -5,6 +5,8 @@
 
   let key = '';
   let finishedKey = '';
+  let sources = [];
+  let trackIndex = 0;
 
   function finish(contestId, currentKey) {
     if (!contestId || finishedKey === currentKey) return;
@@ -19,6 +21,8 @@
 
   function stop() {
     key = '';
+    sources = [];
+    trackIndex = 0;
     audioEl.onended = null;
     audioEl.pause();
     audioEl.removeAttribute('src');
@@ -26,20 +30,37 @@
     popup.hidden = true;
   }
 
+  function playCurrent() {
+    if (!sources.length) return;
+    audioEl.src = sources[trackIndex];
+    audioEl.play().catch(() => {});
+  }
+
   function render(audio, contestId) {
-    if (!audio || !audio.src || !contestId) {
+    const list = audio
+      ? (Array.isArray(audio.srcs) ? audio.srcs : audio.src ? [audio.src] : [])
+      : [];
+    if (!list.length || !contestId) {
       stop();
       return;
     }
     const nextKey =
-      contestId + '|' + audio.src + '|' + (audio.started_at || '');
+      contestId + '|' + list.join('|') + '|' + (audio.started_at || '');
     if (nextKey === key) return;
     key = nextKey;
     finishedKey = '';
-    audioEl.src = audio.src;
+    sources = list.filter(Boolean);
+    trackIndex = 0;
     popup.hidden = false;
-    audioEl.onended = () => finish(contestId, nextKey);
-    audioEl.play().catch(() => {});
+    audioEl.onended = () => {
+      trackIndex += 1;
+      if (trackIndex < sources.length) {
+        playCurrent();
+        return;
+      }
+      finish(contestId, nextKey);
+    };
+    playCurrent();
   }
 
   function retry() {
@@ -50,9 +71,12 @@
 
   window.ContestAudio = { render, stop, retry };
 
-  if (audioEl.dataset.src && audioEl.dataset.contest) {
+  if (audioEl.dataset.srcs && audioEl.dataset.contest) {
     render(
-      { src: audioEl.dataset.src, started_at: audioEl.dataset.started || '' },
+      {
+        srcs: audioEl.dataset.srcs.split('|').filter(Boolean),
+        started_at: audioEl.dataset.started || ''
+      },
       audioEl.dataset.contest
     );
   }

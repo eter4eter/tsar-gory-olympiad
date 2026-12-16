@@ -62,8 +62,9 @@
         {% endif %}
 
         <div class="col-12 mt-3" data-media-field>
-          <label>Аудио конкурса (проигрывается при выборе конкурса)
-            <input class="form-control" name="audio" value="{{ view.audio }}" data-media-target>
+          <label>Аудио правил, по пути на строку (проигрываются последовательно при выборе конкурса)
+            <textarea class="form-control font-monospace" name="audio" rows="2"
+                      data-media-target data-media-append="1">{{ view.audio }}</textarea>
           </label>
           <input class="form-control mt-1" type="file" accept="audio/*" data-media-upload>
         </div>

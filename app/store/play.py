@@ -80,8 +80,15 @@ def open_contest(
             " VALUES(?, ?, ?, ?)",
             (run.id, contest.id, team_id, task_id),
         )
-    audio_src = str((contest.payload or {}).get("audio") or "").strip()
-    audio = {"src": audio_src, "started_at": now} if audio_src else None
+    raw_audio = (contest.payload or {}).get("audio")
+    if isinstance(raw_audio, str):
+        raw_audio = [raw_audio]
+    audio_srcs = (
+        [str(item).strip() for item in raw_audio if str(item or "").strip()]
+        if isinstance(raw_audio, list)
+        else []
+    )
+    audio = {"srcs": audio_srcs, "started_at": now} if audio_srcs else None
     work_deadline = (
         None
         if audio or contest.kind == "video_question"

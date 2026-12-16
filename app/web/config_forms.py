@@ -55,11 +55,11 @@ def parse_rubric(kind: str, form, existing: dict) -> dict:
 def parse_payload(form, existing: dict) -> dict:
     payload = dict(existing or {})
     if "audio" in form:
-        audio = str(form.get("audio") or "").strip()
-        if audio:
-            if audio_kind(audio) is None:
-                raise ValueError("аудио — файл mp3, wav, ogg, m4a или aac")
-            payload["audio"] = audio
+        audios = _lines(form.get("audio"))
+        if any(audio_kind(path) is None for path in audios):
+            raise ValueError("аудио — файл mp3, wav, ogg, m4a или aac")
+        if audios:
+            payload["audio"] = audios
         else:
             payload.pop("audio", None)
     if "slides_images" in form:
@@ -280,6 +280,12 @@ def contest_view(contest) -> dict:
     for index, value in enumerate((rubric.get("places") or [])[:8]):
         places[index] = _int(value)
     slides = payload.get("slides") or {}
+    raw_audio = payload.get("audio")
+    audio_text = (
+        "\n".join(str(item) for item in raw_audio)
+        if isinstance(raw_audio, list)
+        else str(raw_audio or "")
+    )
     return {
         "contest": contest,
         "matrix": matrix,
@@ -288,5 +294,5 @@ def contest_view(contest) -> dict:
         "slides": slides,
         "images_text": "\n".join(slides.get("images") or []),
         "voice": payload.get("voice") or [],
-        "audio": payload.get("audio") or "",
+        "audio": audio_text,
     }

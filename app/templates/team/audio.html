@@ -1,5 +1,6 @@
 {% extends "team/base.html" %}
 {% block body_class %} team-scene-page{% endblock %}
+{% block body_attrs %} data-audio-kind="{{ contest.kind }}"{% endblock %}
 {% block content %}
   {% include "_main_scene.html" %}
   {% include "_contest_audio.html" %}

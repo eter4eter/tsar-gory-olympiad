@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/static/scene.css">
   <link rel="stylesheet" href="/static/audio.css">
 </head>
-<body class="team{% block body_class %}{% endblock %}" data-version="{{ version or '' }}">
+<body class="team{% block body_class %}{% endblock %}" data-version="{{ version or '' }}"{% block body_attrs %}{% endblock %}>
   <header class="team-head">
     <span class="dot" style="background: {{ team.color }}"></span>
     <span class="team-name">{{ team.name }}</span>
