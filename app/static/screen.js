@@ -259,11 +259,13 @@
   function renderQuizGrid(tasks) {
     let category = null;
     let row = null;
+    let rows = 0;
     tasks.forEach((task) => {
       if (task.category !== category) {
         category = task.category;
         row = document.createElement('div');
         row.className = 'quiz-row';
+        rows += 1;
         const head = document.createElement('div');
         head.className = 'quiz-category';
         head.textContent = category;
@@ -282,6 +284,7 @@
       cell.append(image, value);
       row.append(cell);
     });
+    quizBox.style.setProperty('--quiz-rows', String(rows || 1));
   }
 
   function renderQuiz(board, state) {

@@ -36,7 +36,7 @@ class Hub:
             while True:
                 try:
                     payload = await asyncio.wait_for(queue.get(), timeout=15)
-                except TimeoutError:
+                except asyncio.TimeoutError:
                     yield ": ping\n\n"
                     continue
                 yield f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"

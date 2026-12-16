@@ -149,6 +149,35 @@ def test_screen_quiz_cells_render_images_and_values():
     assert "quiz-cell-image" in grid
     assert "quiz-cell-value" in grid
     assert "task.value" in grid
+    assert "setProperty('--quiz-rows'" in grid
+
+
+def test_quiz_cells_are_unframed_and_rows_fit_screen():
+    for path, cell_selector, row_selector in (
+        (
+            "app/static/app.css",
+            ".quiz-cell {",
+            ".quiz-row {",
+        ),
+        (
+            "app/static/screen.css",
+            '[data-scene="quiz"] .quiz-cell {',
+            '[data-scene="quiz"] .quiz-row {',
+        ),
+    ):
+        css = (Path(__file__).resolve().parents[1] / path).read_text()
+        cell = css.split(cell_selector, 1)[1].split("}", 1)[0]
+        assert "background: transparent;" in cell
+        assert "border: none;" in cell
+        assert "box-shadow: none;" in cell
+        row = css.split(row_selector, 1)[1].split("}", 1)[0]
+        assert "height: min(" in row
+        assert "--quiz-rows" in row
+
+
+async def test_team_quiz_grid_sets_row_count(client, seeded_quiz):
+    page = await client.get(f"/team/{seeded_quiz['teams'][0].id}")
+    assert 'style="--quiz-rows: 1"' in page.text
 
 
 async def test_screen_board_tasks_include_quiz_image(conn, seeded_quiz):

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Спиральная галактика">
+<title>Спиральная галактика</title>
+<defs>
+  <radialGradient id="planetBase" cx="32%" cy="28%" r="78%"><stop offset="0" stop-color="#d9d9ff"/><stop offset=".22" stop-color="#7774c9"/><stop offset=".58" stop-color="#29265f"/><stop offset="1" stop-color="#09091d"/></radialGradient>
+  <radialGradient id="blueBase" cx="30%" cy="25%" r="80%"><stop offset="0" stop-color="#e4faff"/><stop offset=".2" stop-color="#69d8ff"/><stop offset=".53" stop-color="#2366c9"/><stop offset="1" stop-color="#08132f"/></radialGradient>
+  <radialGradient id="purpleBase" cx="30%" cy="25%" r="80%"><stop offset="0" stop-color="#f5d5ff"/><stop offset=".24" stop-color="#aa65ec"/><stop offset=".62" stop-color="#51248e"/><stop offset="1" stop-color="#160d35"/></radialGradient>
+  <radialGradient id="goldBase" cx="30%" cy="25%" r="78%"><stop offset="0" stop-color="#fff5c3"/><stop offset=".22" stop-color="#ffc75b"/><stop offset=".58" stop-color="#ad4b1f"/><stop offset="1" stop-color="#270d20"/></radialGradient>
+  <radialGradient id="iceBase" cx="30%" cy="25%" r="80%"><stop offset="0" stop-color="#f4ffff"/><stop offset=".25" stop-color="#b5e9ff"/><stop offset=".58" stop-color="#4f8fc9"/><stop offset="1" stop-color="#111d49"/></radialGradient>
+  <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4b5"/><stop offset=".45" stop-color="#ffb72e"/><stop offset="1" stop-color="#8d3c10"/></linearGradient>
+  <linearGradient id="violetLine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f9d6ff"/><stop offset=".5" stop-color="#a24cff"/><stop offset="1" stop-color="#35218c"/></linearGradient>
+  <linearGradient id="blueLine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1ffff"/><stop offset=".45" stop-color="#55d9ff"/><stop offset="1" stop-color="#2863e9"/></linearGradient>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16"/></filter>
+  <clipPath id="sphereClip"><circle cx="256" cy="256" r="150"/></clipPath>
+</defs>
+
+<ellipse cx="256" cy="256" rx="214" ry="116" transform="rotate(-22 256 256)" fill="#7f4cff" opacity=".13" filter="url(#softGlow)"/>
+<ellipse cx="256" cy="256" rx="190" ry="84" transform="rotate(-22 256 256)" fill="none" stroke="#8c5cff" stroke-width="18" opacity=".22" filter="url(#glow)"/>
+<g fill="none" stroke-linecap="round">
+ <path d="M72 286 C98 125 315 66 418 169 C501 252 411 377 276 356 C177 341 160 251 227 205 C287 165 354 192 357 240 C360 278 314 298 281 278" stroke="#6e45e9" stroke-width="27" opacity=".38" filter="url(#glow)"/>
+ <path d="M72 286 C98 125 315 66 418 169 C501 252 411 377 276 356 C177 341 160 251 227 205 C287 165 354 192 357 240 C360 278 314 298 281 278" stroke="#d7b6ff" stroke-width="5" opacity=".86"/>
+ <path d="M96 241 C138 145 286 110 373 174 C442 225 395 319 302 321 C228 323 205 268 250 231 C286 201 326 215 332 244" stroke="#ffcf80" stroke-width="9" opacity=".48"/>
+ <path d="M123 308 C183 370 320 370 391 284" stroke="#62b9ff" stroke-width="4" opacity=".68"/>
+</g>
+<circle cx="256" cy="256" r="48" fill="#fff1cd" opacity=".9" filter="url(#softGlow)"/><circle cx="256" cy="256" r="18" fill="#fff8e4"/><circle cx="256" cy="256" r="8" fill="#ffffff"/>
+<g fill="#f4d8ff"><circle cx="122" cy="178" r="4"/><circle cx="398" cy="185" r="3"/><circle cx="352" cy="339" r="3"/></g>
+
+</svg>

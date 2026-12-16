@@ -76,12 +76,13 @@ def _page(request: Request, conn, team):
     contest = get_contest(conn, run.state["contest_id"])
     attempt = attempt_for(conn, run.id, contest.id, team.id)
     task = get_task(conn, attempt["task_id"]) if attempt else None
+    answer = (attempt["answer"] or {}) if attempt else {}
     deadline = team_deadline(run, team.id)
     context |= {
         "contest": contest,
         "task": task,
-        "selected": (attempt["answer"] or {}).get("selected") or [],
-        "text": (attempt["answer"] or {}).get("text") or "",
+        "selected": answer.get("selected") or [],
+        "text": answer.get("text") or "",
         "submitted": attempt["submitted"] if attempt else False,
         "deadline": deadline,
         "server_now": time.time(),
@@ -105,6 +106,7 @@ def _page(request: Request, conn, team):
         context |= {
             "quiz": quiz,
             "questions": questions,
+            "quiz_rows": len({item["category"] for item in questions}),
             "is_chooser": bool(quiz and quiz.chooser == team.id),
             "quiz_task": current,
             "quiz_media": media_items((current.payload or {}).get("media")) if current else [],
@@ -118,7 +120,6 @@ def _page(request: Request, conn, team):
         }
         return templates.TemplateResponse(request, "team/video_answer.html", context)
     if contest.kind == "free_text":
-        answer = (attempt["answer"] or {}) if attempt else {}
         context |= {
             "hints": (task.payload.get("hints") or []) if task else [],
             "taken": answer.get("hints") or [],

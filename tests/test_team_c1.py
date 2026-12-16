@@ -1,7 +1,7 @@
 import httpx
 
 from app.store.play import attempt_for
-from app.store.teams import update_team
+from app.store.teams import create_team, update_team
 
 
 async def test_c1_flow(client, seeded_c1, conn):
@@ -20,6 +20,13 @@ async def test_c1_rejects_four_selected(client, seeded_c1):
     team = seeded_c1["teams"][0]
     r = await client.post(f"/team/{team.id}/answer", json={"selected": ["a", "b", "c", "d"]})
     assert r.status_code == 400
+
+
+async def test_team_without_assignment_renders_page(client, conn, seeded_open):
+    team = create_team(conn, seeded_open["event"].id, "Новая команда")
+    page = await client.get(f"/team/{team.id}")
+    assert page.status_code == 200
+    assert "Исправленному верить" in page.text
 
 
 async def test_pause_blocks_team_answer(master_client, client, seeded_open):

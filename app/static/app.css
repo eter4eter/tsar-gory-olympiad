@@ -256,8 +256,22 @@ body.team {
 .hint-take:hover { background: rgba(244, 185, 66, .16); }
 .task-hints { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
 
-.quiz-grid { display: flex; flex-direction: column; gap: .5rem; margin: 1.5rem 0; overflow-x: auto; }
-.quiz-row { display: grid; grid-template-columns: 2.5rem repeat(5, minmax(6rem, 1fr)); gap: .5rem; }
+.quiz-grid {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  width: 100%;
+  max-width: 82vh;
+  margin: 1.5rem auto;
+  overflow-x: auto;
+  --quiz-rows: 4;
+}
+.quiz-row {
+  display: grid;
+  grid-template-columns: 2.5rem repeat(5, minmax(6rem, 1fr));
+  gap: .6rem;
+  height: min(9vh, calc((58vh - (var(--quiz-rows) - 1) * .6rem) / var(--quiz-rows)));
+}
 
 .quiz-category {
   display: flex;
@@ -280,15 +294,16 @@ body.team {
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
+  height: 100%;
   padding: 0;
   font: inherit;
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
   color: var(--gold-soft);
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-  border-radius: .5rem;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   text-align: center;
   cursor: pointer;
 }
@@ -308,10 +323,7 @@ body.team {
   color: var(--gold-soft);
   text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
 }
-.quiz-cell:hover:not(.closed):not(:disabled) {
-  border-color: var(--gold);
-  box-shadow: 0 0 18px rgba(244, 185, 66, .22);
-}
+.quiz-cell:hover:not(.closed):not(:disabled) { filter: brightness(1.12); }
 
 .quiz-cell.closed { color: #6b6780; background: transparent; cursor: default; }
 .quiz-cell.closed .quiz-cell-image { opacity: .3; filter: grayscale(1); }

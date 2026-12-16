@@ -28,7 +28,7 @@
       </p>
     {% endif %}
     {% if not quiz_task %}
-      <div class="quiz-grid">
+      <div class="quiz-grid" style="--quiz-rows: {{ quiz_rows }}">
         {% for category, items in questions|groupby("category") %}
           <div class="quiz-row">
             <div class="quiz-category">{{ category }}</div>
